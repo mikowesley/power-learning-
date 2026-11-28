@@ -27,8 +27,8 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] Smart review (spaced repetition), mistake replay (alternate explanations), placement test.
 - [x] Circuit Lab sandbox. Offline + installable (PWA).
 - [x] Stage 2 (levels 5–8): outlet tap game + AC/DC sort, breaker-box wiring game, energy-hog versus + bill reading, safe/danger sort + pro safety order. House Lab sandbox. Plant unlocks after Stage 2.
+- [x] Stage 3 (levels 9–13): generator crank, dam operator (real-time), solar installer, burn-or-not sort + power mix builder, grid battery trader. Snap builds for 9 and 11. Games live in `js/games/power.js`.
 
 ## Next
-- [ ] Stage 3 (levels 9–13): generator crank, dam, solar angle, power-mix builder, battery timing game.
 - [ ] Stage 4 (levels 14–16): transformer/line-loss game, grid-balancing arcade, AI data center planner. City Grid Lab sandbox.
 - [ ] Stage 5 (levels 17–19): utility roles sort, solar business payback planner, final tycoon game.

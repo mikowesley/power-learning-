@@ -1,0 +1,257 @@
+// Stage 3 games: generator crank, dam operator, solar setup, power mix, grid battery.
+import { h, rich } from '../core/ui.js';
+import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
+
+const nextBtn = (box, last, fn) => { const b = h('button.btn.green', { style: { marginTop: '10px' } }, last ? 'Challenge complete! →' : 'Next →'); b.onclick = fn; box.appendChild(b); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+const bulbSVG = (on) => `<svg viewBox="-30 -30 60 70" width="54"><circle r="${on ? 28 : 0}" fill="#FFE45C" opacity="${on * .5}"/><circle r="16" fill="${on > .2 ? '#FFF6B0' : '#C9CFE0'}" stroke="#fff" stroke-width="2.5" opacity="${.5 + on / 2}"/><rect x="-8" y="14" width="16" height="12" rx="3" fill="#9AA3B5"/></svg>`;
+
+// ---------- Generator crank ----------
+export function crankGame(el, cfg, done) {
+  let r = 0;
+  const box = h('div.stack'); el.appendChild(box);
+  function start() {
+    const R = cfg.rounds[r];
+    box.innerHTML = '';
+    let speed = 0, angle = 0, last = null, held = 0, won = false, magnet = 1, coils = 1, raf;
+    const head = h('div.goalbox', h('span.gn', `${r + 1}/${cfg.rounds.length}`), h('div', { html: rich(R.text) }));
+    const wheel = h('div.card.center', { style: { touchAction: 'none', padding: '8px' } });
+    wheel.innerHTML = `<svg viewBox="0 0 260 220" style="width:100%;max-width:360px">
+      <g transform="translate(130 110)">
+        <circle r="92" fill="#2E2680" stroke="#5A51B5" stroke-width="3"/>
+        ${Array.from({ length: 10 }, (_, i) => `<rect x="-8" y="-86" width="16" height="22" rx="4" fill="#E8833A" transform="rotate(${i * 36})"/>`).join('')}
+        <g id="rotor"><rect x="-50" y="-16" width="50" height="32" rx="6" fill="#FF5A6A"/><rect x="0" y="-16" width="50" height="32" rx="6" fill="#3D7BFF"/><text x="-25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">N</text><text x="25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">S</text>
+          <line x1="0" y1="0" x2="0" y2="-62" stroke="#ddd" stroke-width="6"/><circle cx="0" cy="-66" r="13" fill="#FFD23F" stroke="#B07A00" stroke-width="3"/></g>
+        <circle r="6" fill="#fff"/>
+      </g></svg>
+      <div class="small muted">Spin the yellow handle in circles! (Or tap the crank button fast.)</div>`;
+    const bulbs = h('div.row', { style: { justifyContent: 'center', gap: '4px', minHeight: '70px' } });
+    const meter = h('div.meter', h('span', '⚡ Voltage made'), h('span.mv', '0.0 V'));
+    const toggles = h('div.choices', { style: { justifyContent: 'center' } });
+    if (R.boosts) {
+      toggles.append(
+        h('button.choice', { onclick: e => { magnet = magnet === 1 ? 2 : 1; e.currentTarget.classList.toggle('on'); sfx('click'); } }, '🧲 Stronger magnet'),
+        h('button.choice', { onclick: e => { coils = coils === 1 ? 2 : 1; e.currentTarget.classList.toggle('on'); sfx('click'); } }, '🌀 More coil loops'));
+    }
+    const tapBtn = h('button.btn.ghost', '🔄 Crank! (tap fast)');
+    tapBtn.onclick = () => { speed = Math.min(speed + 0.9, 9); };
+    const msg = h('div.statusline.info', `Goal: light ${R.need} bulb${R.need > 1 ? 's' : ''} and keep ${R.need > 1 ? 'them' : 'it'} glowing for 2 seconds.`);
+    box.append(head, wheel, meter, bulbs, toggles, tapBtn, msg);
+    const svg = wheel.querySelector('svg'), rotor = wheel.querySelector('#rotor');
+    const ang = e => { const b = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)); };
+    wheel.addEventListener('pointerdown', e => { last = ang(e); wheel.setPointerCapture(e.pointerId); });
+    wheel.addEventListener('pointermove', e => { if (last == null) return; const a = ang(e); let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; speed = Math.min(9, speed + Math.abs(d) * 1.1); angle += d * 57.3; last = a; e.preventDefault(); });
+    const up = () => { last = null; }; wheel.addEventListener('pointerup', up); wheel.addEventListener('pointercancel', up);
+    let t0 = performance.now();
+    const loop = t => {
+      const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+      speed *= Math.pow(0.35, dt);
+      angle += speed * 60 * dt * 6;
+      rotor.setAttribute('transform', `rotate(${angle})`);
+      const V = speed * magnet * coils * 0.55;
+      meter.querySelector('.mv').textContent = V.toFixed(1) + ' V';
+      const lit = Math.min(R.need, V / 1.5);
+      bulbs.innerHTML = Array.from({ length: R.need }, (_, i) => bulbSVG(Math.max(0, Math.min(1, lit - i)))).join('');
+      if (!won) {
+        if (lit >= R.need - 0.05) { held += dt; if (held > 2) { won = true; sfx('win'); confetti(60); buzz([20, 30, 20]); msg.className = 'statusline ok'; msg.textContent = '✨ ' + R.win; nextBtn(box, r + 1 === cfg.rounds.length, () => { cancelAnimationFrame(raf); r++; r < cfg.rounds.length ? start() : done({ ok: true }); }); } }
+        else held = Math.max(0, held - dt);
+      }
+      if (box.isConnected) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  start();
+}
+
+// ---------- Dam operator ----------
+export function damGame(el, cfg, done) {
+  const box = h('div.stack'); el.appendChild(box);
+  const head = h('div.goalbox', h('span.gn', '🌊'), h('div', { html: rich(cfg.text) }));
+  const scene = h('div.card', { style: { padding: '6px' } });
+  const stats = h('div.gridstat');
+  const gate = h('input.range', { type: 'range', min: 0, max: 100, value: 30, 'aria-label': 'Gate opening' });
+  const msg = h('div.statusline.info', 'Press Start, then slide the gate to match the city\'s demand.');
+  const go = h('button.btn', '▶️ Start the day');
+  box.append(head, scene, stats, h('b', '🚪 Gate opening'), gate, msg, go);
+  const DUR = 24;
+  const demandAt = t => { const hr = t / DUR * 24; return 300 + 160 * Math.exp(-((hr - 8) ** 2) / 6) + 120 * Math.exp(-((hr - 13) ** 2) / 10) + 330 * Math.exp(-((hr - 19) ** 2) / 5); };
+  let level = 80, t = 0, good = 0, running = false;
+  function draw(out, dem) {
+    const ok = Math.abs(out - dem) <= dem * 0.12;
+    scene.innerHTML = `<svg viewBox="0 0 320 150" style="width:100%">
+      <rect x="0" y="0" width="320" height="150" fill="#9FD8FF"/>
+      <rect x="0" y="${130 - level}" width="150" height="${level + 20}" fill="#2B7BD6"/>
+      <polygon points="150,20 175,20 195,150 150,150" fill="#A8A29E" stroke="#78716C" stroke-width="2"/>
+      <rect x="175" y="${118}" width="${8 + gate.value / 5}" height="10" fill="#2B7BD6"/>
+      <circle cx="215" cy="128" r="13" fill="#E5E7EB" stroke="#555" stroke-width="2"/><g transform="translate(215 128)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${gate.value > 2 ? (60 / gate.value).toFixed(2) : 999}s" repeatCount="indefinite"/><rect x="-11" y="-2" width="22" height="4" fill="#555"/><rect x="-2" y="-11" width="4" height="22" fill="#555"/></g></g>
+      <path d="M228 135 Q270 140 320 138 L320 150 L228 150Z" fill="#2B7BD6" opacity="${.3 + gate.value / 150}"/>
+      <text x="70" y="18" font-size="12" font-weight="800" fill="#123">Reservoir ${Math.round(level)}%</text>
+      <text x="300" y="30" text-anchor="end" font-size="22">${ok ? '🏙️' : '🌆'}</text>
+      <text x="300" y="50" text-anchor="end" font-size="11" font-weight="800" fill="${ok ? '#0A7A3B' : '#B3261E'}">${ok ? 'lights on!' : out < dem ? 'flickering!' : 'wasting water!'}</text>
+      <text x="240" y="98" font-size="11" font-weight="900" fill="#123">⏰ ${String(Math.floor(t / DUR * 24)).padStart(2, '0')}:00</text></svg>`;
+    stats.innerHTML = '';
+    stats.append(h('div', h('b', Math.round(out) + ' MW'), h('span', 'your output')), h('div', h('b', { style: { color: ok ? 'var(--green)' : 'var(--red)' } }, Math.round(dem) + ' MW'), h('span', 'city demand')), h('div', h('b', Math.round(good / Math.max(t, 0.01) * 100) + '%'), h('span', 'time matched')));
+  }
+  const output = () => level > 2 ? gate.value * 8 * (0.6 + level / 250) : 0;
+  draw(output(), demandAt(0));
+  gate.oninput = () => { if (!running) draw(output(), demandAt(t)); };
+  go.onclick = () => {
+    go.remove(); running = true; sfx('whoosh'); msg.className = 'statusline info'; msg.textContent = 'Keep your output close to the city demand!';
+    let t0 = performance.now();
+    const loop = now => {
+      const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
+      t += dt;
+      const out = output(), dem = demandAt(t);
+      level = Math.max(0, Math.min(100, level - gate.value * 0.035 * dt + 0.9 * dt));
+      if (Math.abs(out - dem) <= dem * 0.12) good += dt;
+      draw(out, dem);
+      if (t < DUR) requestAnimationFrame(loop);
+      else {
+        const pct = good / DUR;
+        if (pct >= 0.6) { sfx('win'); confetti(70); msg.className = 'statusline ok'; msg.textContent = `✨ You matched demand ${Math.round(pct * 100)}% of the day! Hydro is great at this: gates open and close in minutes.`; nextBtn(box, true, () => done({ ok: true })); }
+        else {
+          sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `You matched demand ${Math.round(pct * 100)}% of the day. Aim for 60%. Tip: open the gate wider for the morning and evening peaks, and save water at night.`;
+          const again = h('button.btn', '🔁 Try the day again'); again.onclick = () => { again.remove(); level = 80; t = 0; good = 0; box.appendChild(go); go.click(); }; box.appendChild(again);
+        }
+      }
+    };
+    requestAnimationFrame(loop);
+  };
+}
+
+// ---------- Solar setup ----------
+export function solarGame(el, cfg, done) {
+  let r = 0;
+  const box = h('div.stack'); el.appendChild(box);
+  const rounds = [
+    { k: 'tilt', text: 'The sun is <b>45° up</b> in the sky. Tilt the panel so it faces the sun head-on. Get output above <b>95%</b>!' },
+    { k: 'shade', text: 'Your panel is in the shade and covered in dust! Fix both problems to get above <b>95%</b>.' },
+    { k: 'face', text: 'You live in the US (the Northern Hemisphere). Which way should a roof\'s solar panels face for the most energy all year?' },
+  ];
+  function start() {
+    const R = rounds[r];
+    box.innerHTML = '';
+    box.append(h('div.goalbox', h('span.gn', `${r + 1}/3`), h('div', { html: R.text })));
+    const msg = h('div.statusline.info', ' ');
+    if (R.k === 'face') {
+      const row = h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' } });
+      [['⬆️', 'North'], ['⬇️', 'South'], ['⬅️', 'West'], ['➡️', 'East']].forEach(([e, d]) => row.appendChild(h('button.btn.ghost', { onclick: () => {
+        if (d === 'South') { sfx('win'); bulbBurst(); msg.className = 'statusline ok'; msg.textContent = '✅ South! In the US, the sun arcs across the southern sky, so south-facing panels catch the most light. West-facing ones make more in the late afternoon, which can help with the evening peak.'; nextBtn(box, true, () => done({ ok: true })); }
+        else { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = d === 'North' ? 'North-facing panels in the US point away from the sun most of the day.' : `${d}-facing works OK, but only catches strong sun for half the day.`; }
+      } }, e + ' ' + d)));
+      box.append(h('div.card.center', { style: { fontSize: '3rem' } }, '🧭🏠☀️'), row, msg);
+      return;
+    }
+    let tilt = 10, shade = R.k === 'shade', dust = R.k === 'shade', won = false;
+    if (R.k === 'shade') tilt = 45;
+    const pic = h('div.card', { style: { padding: '6px' } });
+    const meter = h('div.meter', h('span', '☀️ Panel output'), h('span.mv', '0%'));
+    const ctrl = h('div');
+    box.append(pic, meter, ctrl, msg);
+    if (R.k === 'tilt') { const s = h('input.range', { type: 'range', min: 0, max: 90, value: tilt, 'aria-label': 'Panel tilt' }); s.oninput = () => { tilt = +s.value; draw(); }; ctrl.append(h('b', '📐 Tilt the panel'), s); }
+    else ctrl.append(h('div.choices', h('button.choice', { onclick: e => { if (!shade) return; shade = false; sfx('whoosh'); e.currentTarget.classList.add('on'); draw(); } }, '🌳✂️ Trim the tree'), h('button.choice', { onclick: e => { if (!dust) return; dust = false; sfx('pop'); e.currentTarget.classList.add('on'); draw(); } }, '🧽 Wash the panel')));
+    function draw() {
+      const eff = Math.max(0, Math.cos((tilt - 45) * Math.PI / 180)) * (shade ? 0.3 : 1) * (dust ? 0.85 : 1);
+      const pct = Math.round(eff * 100);
+      pic.innerHTML = `<svg viewBox="0 0 320 170" style="width:100%"><rect width="320" height="170" fill="#BDE7FF"/><rect y="140" width="320" height="30" fill="#7BD66A"/>
+        <circle cx="290" cy="30" r="20" fill="#FFE45C"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${270 - i * 30}" y1="${50 + i * 20}" x2="${190 - i * 30}" y2="${120 + i * 10}" stroke="#FFE45C" stroke-width="3" stroke-dasharray="6 6" opacity=".7"/>`).join('')}
+        <g transform="translate(140 130) rotate(${-tilt})"><rect x="-55" y="-6" width="110" height="12" rx="2" fill="#1E3A8A" stroke="#93C5FD" stroke-width="2"/>${dust ? '<rect x="-55" y="-6" width="110" height="12" fill="#A0855B" opacity=".45"/>' : ''}</g>
+        <line x1="140" y1="130" x2="140" y2="150" stroke="#555" stroke-width="5"/>
+        ${shade ? '<g><rect x="215" y="70" width="12" height="75" fill="#7A4E2D"/><circle cx="221" cy="62" r="42" fill="#2E8B57"/><circle cx="195" cy="80" r="28" fill="#3CA66B"/></g>' : '<rect x="215" y="115" width="12" height="30" fill="#7A4E2D"/>'}
+        <text x="10" y="20" font-size="13" font-weight="900" fill="#123">tilt ${tilt}°</text></svg>`;
+      meter.querySelector('.mv').textContent = pct + '%';
+      if (!won && pct >= 95) {
+        won = true; sfx('win'); confetti(50);
+        msg.className = 'statusline ok'; msg.textContent = R.k === 'tilt' ? '✨ Facing the sun head-on catches the most light. Big solar farms often use trackers that tilt panels all day!' : '✨ Shade is solar\'s worst enemy. Even partial shade can slash output. Clean panels help too.';
+        nextBtn(box, false, () => { r++; start(); });
+      } else if (!won) { msg.className = 'statusline info'; msg.textContent = pct < 50 ? 'Weak output. Keep adjusting!' : 'Getting warmer...'; }
+    }
+    draw();
+  }
+  start();
+}
+
+// ---------- Power mix ----------
+export const SOURCES = [
+  { k: 'gas', e: '🔥', n: 'Natural gas', cost: 3, co2: 4, rel: 1 },
+  { k: 'coal', e: '🪨', n: 'Coal', cost: 4, co2: 9, rel: 1 },
+  { k: 'nuclear', e: '⚛️', n: 'Nuclear', cost: 5, co2: 0, rel: 1 },
+  { k: 'wind', e: '🌬️', n: 'Wind', cost: 2, co2: 0, rel: 0.35 },
+  { k: 'solar', e: '☀️', n: 'Solar', cost: 2, co2: 0, rel: 0.25 },
+  { k: 'hydro', e: '🌊', n: 'Hydro', cost: 2, co2: 0, rel: 0.8, max: 1 },
+];
+export function mixGame(el, cfg, done) {
+  const N = 10;
+  const mix = { gas: 0, coal: 0, nuclear: 0, wind: 0, solar: 0, hydro: 0 };
+  const box = h('div.stack'); el.appendChild(box);
+  const head = h('div.goalbox', h('span.gn', '🏙️'), h('div', { html: 'Build a power mix for a city of 500,000 people using <b>10 power blocks</b>. Hit all three goals!' }));
+  const goals = h('div.stack', { style: { gap: '8px' } });
+  const list = h('div.list');
+  const msg = h('div.statusline.info', 'Tap + and − to add power blocks.');
+  box.append(head, goals, list, msg);
+  let won = false;
+  function draw() {
+    const used = Object.values(mix).reduce((a, b) => a + b, 0);
+    const S = k => SOURCES.reduce((s, x) => s + mix[x.k] * x[k], 0);
+    const rel = S('rel') / N, cost = used ? S('cost') / used : 0, co2 = used ? S('co2') / used : 0;
+    const g = [
+      { n: '💡 Keep the lights on', v: rel, ok: rel >= 0.7 && used === N, txt: `${Math.round(rel * 100)}% reliable (need 70%)`, pct: rel / 0.7 },
+      { n: '💵 Affordable bills', v: cost, ok: used === N && cost <= 3.2, txt: used ? `cost score ${cost.toFixed(1)} (need 3.2 or less)` : 'add blocks', pct: used ? 3.2 / Math.max(cost, 0.1) : 0 },
+      { n: '🌿 Clean air', v: co2, ok: used === N && co2 <= 2.5, txt: used ? `pollution score ${co2.toFixed(1)} (need 2.5 or less)` : 'add blocks', pct: used ? 2.5 / Math.max(co2, 0.1) : 0 },
+    ];
+    goals.innerHTML = '';
+    g.forEach(x => goals.appendChild(h('div.card', { style: { padding: '10px 12px', borderColor: x.ok ? 'var(--green)' : 'var(--line)' } }, h('div.row', { style: { justifyContent: 'space-between' } }, h('b', x.n), h('span', x.ok ? '✅' : '⬜')), h('div.small.muted', x.txt))));
+    list.innerHTML = '';
+    SOURCES.forEach(s => list.appendChild(h('div.li', h('span.le', s.e), h('div.lx', h('b', s.n), h('span', `cost ${s.cost} · pollution ${s.co2} · ${s.rel === 1 ? 'runs anytime' : s.k === 'hydro' ? 'mostly reliable, 1 river max' : 'only when ' + (s.k === 'wind' ? 'windy' : 'sunny')}`)),
+      h('button.iconbtn', { 'aria-label': 'Remove ' + s.n, onclick: () => { if (mix[s.k] > 0) { mix[s.k]--; sfx('click'); draw(); } } }, '−'),
+      h('b', { style: { minWidth: '22px', textAlign: 'center' } }, String(mix[s.k])),
+      h('button.iconbtn', { 'aria-label': 'Add ' + s.n, onclick: () => { if (used >= N) { msg.className = 'statusline warn'; msg.textContent = 'All 10 blocks used. Remove one first.'; sfx('wrong'); return; } if (s.max && mix[s.k] >= s.max) { msg.className = 'statusline warn'; msg.textContent = 'Only 1 hydro block: there\'s just one good river!'; sfx('wrong'); return; } mix[s.k]++; sfx('place'); draw(); } }, '+'))));
+    if (!won && g.every(x => x.ok)) {
+      won = true; sfx('win'); confetti(80);
+      msg.className = 'statusline ok'; msg.textContent = '✨ Balanced! Real grids mix steady sources (nuclear, gas, hydro) with cheap clean ones (wind, solar). The US mix in 2024 was about 43% gas, 18% nuclear, 15% coal, 10% wind, 7% solar, 6% hydro.';
+      nextBtn(box, true, () => done({ ok: true }));
+    } else if (!won) { msg.className = 'statusline info'; msg.textContent = `${N - used} block${N - used === 1 ? '' : 's'} left to place.`; }
+  }
+  draw();
+}
+
+// ---------- Grid battery timing ----------
+export function storageGame(el, cfg, done) {
+  const slots = [
+    { t: '3 AM', price: 30, solar: 0, dem: 3 }, { t: '9 AM', price: 40, solar: 2, dem: 4 }, { t: 'Noon', price: 10, solar: 6, dem: 5 },
+    { t: '3 PM', price: 35, solar: 4, dem: 6 }, { t: '6 PM', price: 150, solar: 1, dem: 9 }, { t: '9 PM', price: 50, solar: 0, dem: 6 },
+  ];
+  const plan = slots.map(() => 0); // +1 charge, -1 discharge
+  const box = h('div.stack'); el.appendChild(box);
+  box.append(h('div.goalbox', h('span.gn', '🔋'), h('div', { html: 'You run a grid battery that holds <b>4 units</b>. Each time slot you can <b>charge 2</b> (buy power) or <b>sell 2</b>. Buy low, sell high, and help the evening peak! Goal: earn <b>$250+</b>.' })));
+  const chart = h('div.card', { style: { padding: '8px' } });
+  const rows = h('div.list');
+  const res = h('div.gridstat');
+  const msg = h('div.statusline.info', 'Tap each time slot to choose: idle → charge → sell.');
+  const run = h('button.btn', '▶️ Run the day');
+  box.append(chart, rows, res, msg, run);
+  function sim() {
+    let soc = 0, cash = 0, err = null;
+    plan.forEach((p, i) => { soc += p * 2; if (soc < 0 && !err) err = `At ${slots[i].t} the battery is empty. You can't sell what you don't have!`; if (soc > 4 && !err) err = `At ${slots[i].t} the battery would overflow. It only holds 4 units.`; cash += -p * 2 * slots[i].price; });
+    return { soc, cash, err };
+  }
+  function draw() {
+    const W = 300, bw = 40;
+    chart.innerHTML = `<svg viewBox="0 0 ${W + 20} 150" style="width:100%"><text x="6" y="14" font-size="11" fill="#BDB6EE" font-weight="800">🟨 solar  🟪 demand  · price per unit</text>
+      ${slots.map((s, i) => { const x = 14 + i * 50; return `<rect x="${x}" y="${130 - s.dem * 11}" width="${bw / 2}" height="${s.dem * 11}" fill="#9B7BFF"/><rect x="${x + bw / 2}" y="${130 - s.solar * 11}" width="${bw / 2}" height="${s.solar * 11}" fill="#FFD23F"/><text x="${x + bw / 2}" y="145" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">${s.t}</text><text x="${x + bw / 2}" y="${124 - s.dem * 11}" text-anchor="middle" font-size="10" fill="${s.price > 100 ? '#FF5A6A' : '#4BE38A'}" font-weight="900">$${s.price}</text>`; }).join('')}</svg>`;
+    rows.innerHTML = '';
+    slots.forEach((s, i) => rows.appendChild(h('button.li', { onclick: () => { plan[i] = plan[i] === 0 ? 1 : plan[i] === 1 ? -1 : 0; sfx('click'); draw(); } },
+      h('span.le', ['⏸️', '🔌', '💰'][plan[i] === 0 ? 0 : plan[i] === 1 ? 1 : 2]), h('div.lx', h('b', s.t), h('span', `Price $${s.price} per unit`)),
+      h('span.pill' + (plan[i] === 1 ? '.c' : plan[i] === -1 ? '.y' : ''), plan[i] === 1 ? 'Charge +2' : plan[i] === -1 ? 'Sell 2' : 'Idle'))));
+    const { soc, cash, err } = sim();
+    res.innerHTML = '';
+    res.append(h('div', h('b', `$${cash}`), h('span', 'profit')), h('div', h('b', `${Math.max(0, Math.min(4, soc))}/4`), h('span', 'charge at end')), h('div', h('b', plan[4] === -1 ? '✅' : '❌'), h('span', 'helped 6 PM peak')));
+    if (err) { msg.className = 'statusline warn'; msg.textContent = err; } else { msg.className = 'statusline info'; msg.textContent = 'Tap slots to plan, then run the day.'; }
+  }
+  run.onclick = () => {
+    const { cash, err } = sim();
+    if (err) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = err; return; }
+    if (cash >= 250 && plan[4] === -1) { sfx('win'); confetti(80); msg.className = 'statusline ok'; msg.textContent = `✨ $${cash} profit! You bought cheap midday solar and sold it at the 6 PM peak. That's exactly how real grid batteries earn money and replace expensive peaker plants.`; run.remove(); nextBtn(box, true, () => done({ ok: true })); }
+    else { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = cash < 250 ? `Only $${cash}. Hint: when is power cheapest? When is it most expensive?` : 'Make sure you sell during the 6 PM peak, when the city needs it most!'; }
+  };
+  draw();
+}

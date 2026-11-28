@@ -83,6 +83,40 @@ const DEV = process.env.DEV || 'iPhone 13';
       }
       return;
     }
+    if (T === 'crank') {
+      for (const R of cfg.rounds) {
+        if (R.boosts) { for (const t of ['Stronger magnet', 'More coil loops']) await p.locator('button.choice', { hasText: t }).click(); }
+        for (let k = 0; k < 90; k++) { await p.locator('button', { hasText: 'Crank!' }).click(); await p.waitForTimeout(40); if (await p.locator('button.btn.green').count()) break; }
+        await shot('crank-' + R.need);
+        await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400);
+      }
+      return;
+    }
+    if (T === 'dam') {
+      await clickText('Start the day');
+      await p.evaluate(() => { const iv = setInterval(() => { const g = document.querySelector('input.range'); if (!g) return clearInterval(iv); const dem = parseFloat([...document.querySelectorAll('.gridstat b')][1]?.textContent || '0'); const lv = parseFloat((document.querySelector('svg text')?.textContent || '').replace(/[^0-9.]/g, '')) || 50; g.value = Math.min(100, dem / (8 * (0.6 + lv / 250))); }, 80); });
+      await p.waitForTimeout(12000); await shot('dam-mid'); await p.waitForTimeout(13500);
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+    }
+    if (T === 'solar') {
+      await p.locator('input.range').evaluate(e => { e.value = 45; e.dispatchEvent(new Event('input')); }); await p.waitForTimeout(300); await shot('solar1');
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300);
+      await p.locator('button.choice').nth(0).click(); await p.locator('button.choice').nth(1).click(); await p.waitForTimeout(300); await shot('solar2');
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300);
+      await p.locator('button', { hasText: 'South' }).click(); await p.waitForTimeout(300);
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+    }
+    if (T === 'mix') {
+      for (const [n, c] of [['Nuclear', 3], ['Natural gas', 3], ['Wind', 2], ['Solar', 1], ['Hydro', 1]]) for (let k = 0; k < c; k++) { await p.locator(`[aria-label="Add ${n}"]`).click(); await p.waitForTimeout(60); }
+      await p.waitForTimeout(300); await shot('mix');
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+    }
+    if (T === 'storage') {
+      const rows = p.locator('.list button.li');
+      for (const [i, n] of [[0, 1], [2, 1], [4, 2], [5, 2]]) for (let k = 0; k < n; k++) { await rows.nth(i).click(); await p.waitForTimeout(80); }
+      await shot('storage'); await clickText('Run the day'); await p.waitForTimeout(300);
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+    }
     throw new Error('no solver for ' + T);
   }
   for (const id of LEVELS) {

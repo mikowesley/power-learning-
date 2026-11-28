@@ -66,3 +66,41 @@ Object.assign(VISUALS, {
   downline: e('⚡〰️🚶‍♂️➡️➡️➡️ 📞911'),
   pro: e('🧤🔒🏷️🧪👷'),
 });
+
+// ---- Stage 3 ----
+const duckPts = [6, 5.6, 5.4, 5.6, 6.4, 7, 6.2, 4.6, 3.4, 2.8, 2.6, 2.8, 3.4, 4.6, 6.8, 8.8, 9.4, 8.6, 7.4];
+Object.assign(VISUALS, {
+  magnet: e('🧲 N⬅️➡️S ✅<br><span style="font-size:2rem">N⬅️ ⬅️N ❌</span>'),
+  faraday: e('🧲↔️🌀 ➡️ ⚡'),
+  generator: svg(`<g transform="translate(160 90)"><circle r="70" fill="#2E2680" stroke="#5A51B5" stroke-width="3"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-7" y="-66" width="14" height="18" rx="3" fill="#E8833A" transform="rotate(${i * 45})"/>`).join('')}
+    <g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.2s" repeatCount="indefinite"/><rect x="-40" y="-12" width="40" height="24" rx="5" fill="#FF5A6A"/><rect x="0" y="-12" width="40" height="24" rx="5" fill="#3D7BFF"/></g></g>
+    ${wave(165, 10, '#FFD23F', 310)}`),
+  morespin: e('🌀💨 + 🧲💪 + 🔁🔁 = ⚡⚡⚡'),
+  spinners: e('♨️ 🌊 🌬️ 🔥 ➡️ 🌀 ➡️ ⚡'),
+  dam: e('🏞️🧱🌊 ➡️ 🌀 ➡️ ⚡'),
+  penstock: svg(`<rect width="320" height="180" fill="#9FD8FF"/><rect x="0" y="40" width="130" height="140" fill="#2B7BD6"/><polygon points="130,20 160,20 190,180 130,180" fill="#A8A29E"/>
+    <path d="M140 120 L210 165" stroke="#1D5FAF" stroke-width="16" stroke-linecap="round"/>${electrons('M140 120 L210 165', 5, 1.5, '#E9FBFF')}
+    <circle cx="225" cy="165" r="14" fill="#E5E7EB" stroke="#555" stroke-width="2"><animateTransform attributeName="transform" type="rotate" from="0 225 165" to="360 225 165" dur=".8s" repeatCount="indefinite"/></circle><line x1="211" y1="165" x2="239" y2="165" stroke="#555" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 225 165" to="360 225 165" dur=".8s" repeatCount="indefinite"/></line>
+    <text x="10" y="30" font-size="13" font-weight="900" fill="#123">reservoir</text><text x="160" y="110" font-size="12" font-weight="900" fill="#123">penstock ↘</text><text x="245" y="150" font-size="12" font-weight="900" fill="#123">turbine</text>`),
+  coulee: e('🏔️🌊 = 6,800 MW 🤯'),
+  hydroprocon: e('✅🔁⚡ &nbsp; ⚠️🏜️🐟'),
+  pumped: e('🌙⬆️💧 &nbsp; ☀️⬇️💧⚡'),
+  panel1: e('☀️ ➡️ 🟦🟦🟦 ➡️ ⚡'),
+  photons: svg(`<rect x="40" y="90" width="240" height="60" rx="6" fill="#1E3A8A" stroke="#93C5FD" stroke-width="3"/>${[0, 1, 2, 3, 4].map(i => `<circle r="6" fill="#FFE45C"><animateMotion dur="1.4s" begin="${i * .28}s" repeatCount="indefinite" path="M${60 + i * 50} 0 L${80 + i * 45} 95"/></circle>`).join('')}
+    ${electrons('M40 165 H280', 7, 2)}<text x="160" y="25" text-anchor="middle" fill="#FFE45C" font-weight="900" font-size="13">photons</text><text x="160" y="125" text-anchor="middle" fill="#fff" font-weight="900" font-size="13">silicon cell</text>`),
+  inverter: e('🟦 DC ➡️ 📦 ➡️ 🏠 AC'),
+  southsun: e('⬇️ South + 📐 tilt + 🚫🌳'),
+  sunday: e('🌅☀️🌇🌙 = ⚡⚡▫️▫️'),
+  wind: svg(`<g transform="translate(160 70)"><line x1="0" y1="0" x2="0" y2="105" stroke="#F9FAFB" stroke-width="7"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite"/>${[0, 120, 240].map(r => `<rect x="-4" y="-62" width="8" height="62" rx="4" fill="#F9FAFB" transform="rotate(${r})"/>`).join('')}</g><circle r="7" fill="#E5E7EB"/></g>`),
+  gas: e('🔥✈️🌀 + ♨️🌀'),
+  coal: e('🪨🔥♨️🌀⚡'),
+  nuclear: e('⚛️💥♨️🌀⚡'),
+  procon: e('🔥👍👎 ⚛️👍👎<br>🪨👍👎 ☀️👍👎'),
+  duck: svg(`<text x="10" y="18" fill="#BDB6EE" font-size="12" font-weight="800">demand minus solar, over 24 hours</text>
+    <path d="M${duckPts.map((v, i) => `${15 + i * 16} ${165 - v * 14}`).join(' L')}" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linejoin="round"/>
+    <text x="150" y="150" fill="#3DE0FF" font-size="13" font-weight="900">belly (noon)</text><text x="245" y="30" fill="#FF5DA2" font-size="13" font-weight="900">neck!</text><text x="285" y="45" font-size="26">🦆</text>`),
+  bess: e('📦📦📦📦<br>🔋🔋🔋🔋'),
+  fast: e('⚡⏱️ 0.1 s'),
+  boom: e('📈🔋 26 GW'),
+  peaker: e('🏭💤 ➡️ 📦🔋'),
+});
