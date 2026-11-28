@@ -54,7 +54,7 @@ export function sfx(name) {
 }
 export function buzz(pattern = 12) {
   if (!S.settings.haptics) return;
-  try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) { }
+  try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate && navigator.vibrate(pattern); } catch (e) { }
 }
 
 // ---- confetti ----

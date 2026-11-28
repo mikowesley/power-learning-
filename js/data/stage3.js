@@ -156,7 +156,7 @@ export const STAGE3 = [
       { title: 'Batteries the size of buildings', visual: 'bess', text: 'Grid [[battery storage]] is like your phone battery, but in shipping-container-sized boxes, sometimes hundreds of them. They charge when power is cheap and plentiful, and discharge when it\'s needed most.' },
       { title: 'Lightning fast', visual: 'fast', text: 'Batteries respond in a fraction of a second, faster than any power plant. That helps keep the grid steady too. Most US grid batteries can run about 4 hours at full power.' },
       { title: 'A battery boom', visual: 'boom', text: 'US grid batteries grew from almost nothing to about 26 [[gigawatts]] by the end of 2024, mostly in California and Texas, and they keep growing fast.' },
-      { title: 'Goodbye, peakers?', visual: 'peaker', text: '[[Pumped storage]] hydro still stores the most energy in the US. Batteries now often replace [[peaker plant|peaker plants]]: expensive plants that only run during the busiest hours.' },
+      { title: 'Goodbye, peakers?', visual: 'peaker', text: '[[Pumped storage]] hydro still stores the most energy in the US. Batteries now often replace [[peaker plants|peaker plant]]: expensive plants that only run during the busiest hours.' },
     ],
     fact: 'On some evenings, California\'s batteries now push out more power than any other single source on its grid.',
     takeaway: 'Batteries store cheap midday solar and release it during the evening peak. They react in a split second, most last about 4 hours, and they\'re booming in the US.',

@@ -104,3 +104,26 @@ Object.assign(VISUALS, {
   boom: e('📈🔋 26 GW'),
   peaker: e('🏭💤 ➡️ 📦🔋'),
 });
+
+// ---- Stage 4 ----
+Object.assign(VISUALS, {
+  towers: e('🏭➡️🗼🗼🗼➡️🏙️'),
+  heatloss: e('➡️➡️ = 🔥<br>➡️➡️➡️➡️ = 🔥🔥🔥🔥'),
+  trick: `<div class="bigemoji" style="font-size:1.4rem;font-weight:900;letter-spacing:0;line-height:1.7">100 MW at 13 kV = <span style="color:#FF5A6A">7,700 A 🔥</span><br>100 MW at 345 kV = <span style="color:#4BE38A">290 A 😎</span></div>`,
+  transformer: svg(`<rect x="130" y="40" width="60" height="100" rx="6" fill="none" stroke="#9CA3AF" stroke-width="8"/>
+    ${Array.from({ length: 4 }, (_, i) => `<ellipse cx="130" cy="${60 + i * 20}" rx="18" ry="6" fill="none" stroke="#E8833A" stroke-width="4"/>`).join('')}
+    ${Array.from({ length: 8 }, (_, i) => `<ellipse cx="190" cy="${52 + i * 11}" rx="18" ry="4" fill="none" stroke="#FFD23F" stroke-width="3"/>`).join('')}
+    <text x="60" y="95" fill="#E8833A" font-weight="900" font-size="13">few loops</text><text x="215" y="95" fill="#FFD23F" font-weight="900" font-size="13">many loops</text><text x="160" y="170" text-anchor="middle" fill="#BDB6EE" font-weight="800" font-size="12">more loops = higher voltage</text>`),
+  chain: e('🏭⬆️🗼⬇️🪵🛢️🏠'),
+  usgrids: svg(`<rect x="20" y="30" width="95" height="110" rx="14" fill="#1F9EC9"/><rect x="120" y="30" width="180" height="110" rx="14" fill="#9B7BFF"/><rect x="110" y="105" width="55" height="50" rx="10" fill="#FF8C42"/>
+    <text x="67" y="90" text-anchor="middle" fill="#fff" font-weight="900" font-size="14">Western</text><text x="230" y="90" text-anchor="middle" fill="#fff" font-weight="900" font-size="14">Eastern</text><text x="137" y="135" text-anchor="middle" fill="#fff" font-weight="900" font-size="12">Texas</text>`),
+  balance: e('🏭⚖️🏙️'),
+  freq: e('💓 60.00 Hz'),
+  control: e('🖥️🧑‍💼📈🗺️'),
+  blackout: e('🌩️🥶🌳 ➡️ 🌑'),
+  dc: e('🏬🖥️🖥️🖥️'),
+  gpu: e('🤖🔥💾💾💾'),
+  growth: e('📈⚡ 4% ➡️ 12%?'),
+  cool: e('❄️💨💧🖥️'),
+  newgrid: e('🔥☀️🌬️🔋🗼⚛️'),
+});

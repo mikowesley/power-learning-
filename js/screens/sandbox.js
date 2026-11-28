@@ -4,11 +4,13 @@ import { sfx } from '../core/fx.js';
 import { say } from '../core/mascot.js';
 import { createBoard } from '../games/circuit.js';
 import { houseLab } from '../games/house.js';
+import { cityLab } from '../games/grid.js';
 import { go } from '../main.js';
 
 export const LABS = {};
 export function registerLab(id, def) { LABS[id] = def; }
 registerLab('house', { run: houseLab });
+registerLab('city', { run: cityLab });
 
 export function sandboxScreen(view, which) {
   if (which === 'circuit') return circuitLab(view);

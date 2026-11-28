@@ -117,6 +117,15 @@ const DEV = process.env.DEV || 'iPhone 13';
       await shot('storage'); await clickText('Run the day'); await p.waitForTimeout(300);
       await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
     }
+    if (T === 'lines') { await p.locator('button.choice', { hasText: '13 kV' }).click(); await p.waitForTimeout(200); await shot('lines-melt'); await p.locator('button.choice', { hasText: '345 kV' }).click(); await p.waitForTimeout(300); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'grid') {
+      await clickText('Start shift');
+      await p.evaluate(() => { const iv = setInterval(() => { const g = document.querySelector('input.range'); if (!g || !g.isConnected) return clearInterval(iv); const b = [...document.querySelectorAll('.gridstat b')].map(x => parseFloat(x.textContent)); const sup = b[0], dem = b[1]; g.value = Math.max(0, Math.min(100, +g.value + (dem - sup) / 15)); const hz = parseFloat(document.querySelector('svg text')?.textContent); if (hz < 59.8) { document.querySelectorAll('.row .btn').forEach(x => x.click()); } }, 100); });
+      await p.waitForTimeout(20000); await shot('grid-mid'); await p.waitForTimeout(21500);
+      await shot('grid-end');
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+    }
+    if (T === 'datacenter') { for (const n of ['Solar farm', 'Wind farm', 'uses less at peak']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('dc'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
     throw new Error('no solver for ' + T);
   }
   for (const id of LEVELS) {
