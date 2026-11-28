@@ -320,3 +320,4 @@ input.search{width:100%;min-height:50px;border-radius:16px;background:#120E3A;bo
   #app{box-shadow:0 0 0 1px var(--line);min-height:100vh}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.wrongshake{animation:shake .35s;border-color:var(--red)!important}

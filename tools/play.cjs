@@ -51,7 +51,39 @@ const DEV = process.env.DEV || 'iPhone 13';
     await p.goto('http://localhost:8123/#/lesson/' + id); await p.waitForTimeout(1500);
     while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); }
     await clickText('Let\'s go');
-    for (let i = 0; i < 4; i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(450); }
+    for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(450); }
+  }
+  const { LEVELS: ALL } = await import('../js/data/levels.js');
+  const { APPS } = await import('../js/data/appliances.js');
+  async function solve(cfg) {
+    const T = cfg.type; await p.waitForTimeout(300); await shot('g-' + T);
+    if (T === 'combo') { for (const part of cfg.parts) { await solve(part); await p.waitForTimeout(400); } return; }
+    if (T === 'sort') {
+      for (const it of cfg.items) { await p.locator('.sortlabels button').nth(it.side === 'l' ? 0 : 1).click(); await p.waitForTimeout(800); }
+      await p.waitForTimeout(500); await clickText('Continue'); return;
+    }
+    if (T === 'outlet') { for (const k of ['ground', 'hot', 'neutral']) { await p.locator(`[data-k="${k}"]`).last().click({ force: true }); await p.waitForTimeout(250); } await clickText('Next'); return; }
+    if (T === 'versus') { for (const R of cfg.rounds) { const w = R.opts[0].c >= R.opts[1].c ? 0 : 1; await p.locator('.stack > div > button.card').nth(w).click(); await p.waitForTimeout(300); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); } return; }
+    if (T === 'bill') { for (const A of cfg.asks) { await p.locator(`.card [data-k="${A.k}"]`).click(); await p.waitForTimeout(250); } await clickText('Continue'); return; }
+    if (T === 'order') { for (const st of cfg.steps) { await p.locator('button.li', { hasText: st.t }).click(); await p.waitForTimeout(250); } await clickText('Continue'); return; }
+    if (T === 'breaker') {
+      for (const R of cfg.rounds) {
+        // backtracking assignment
+        const apps = R.apps.map(id => ({ id, a: APPS[id].w / 120 })).sort((x, y) => y.a - x.a);
+        const load = R.circuits.map(() => 0), asg = [];
+        const bt = i => { if (i === apps.length) return true; for (let c = 0; c < load.length; c++) { if (load[c] + apps[i].a <= R.circuits[c].max) { load[c] += apps[i].a; asg[i] = c; if (bt(i + 1)) return true; load[c] -= apps[i].a; } } return false; };
+        if (!bt(0)) throw new Error('no breaker solution');
+        for (let i = 0; i < apps.length; i++) {
+          await p.locator('.choices > button.choice', { hasText: APPS[apps[i].id].n }).first().click(); await p.waitForTimeout(100);
+          await p.locator('.stack > .stack > button.card').nth(asg[i]).click(); await p.waitForTimeout(150);
+        }
+        await shot('breaker-' + R.apps.length);
+        await clickText('Flip the breakers'); await p.waitForTimeout(300);
+        await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400);
+      }
+      return;
+    }
+    throw new Error('no solver for ' + T);
   }
   for (const id of LEVELS) {
     await startLesson(id);
@@ -108,6 +140,7 @@ const DEV = process.env.DEV || 'iPhone 13';
       await edge('v:0:1'); await clickText('Remove'); await p.waitForTimeout(800); await shot('4-fixed');
       await clickText('Challenge complete');
     }
+    if (id > 4) { await solve(ALL.find(l => l.id === id).challenge); }
     await p.waitForTimeout(500);
     await answerQuiz(String(id), id === 1);
     await finishLesson(id);

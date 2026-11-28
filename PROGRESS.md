@@ -16,7 +16,8 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - `js/main.js` — router, top bar (streak, rank, coins), tab bar, welcome-back bonus, install help, service worker.
 - `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `fx.js` (sounds made in code, confetti, bulb burst), `mascot.js` (Sparky + jokes), `rewards.js` (mystery boxes, missions, Snap builds).
 - `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures).
-- `js/games/` — `circuit.js` (real circuit simulator + drag-and-drop board), `basic.js` (battery stack, watt machine, swipe-sort), `index.js` (registry).
+- `js/games/` — `circuit.js` (real circuit simulator + drag-and-drop board), `basic.js` (battery stack, watt machine, swipe-sort), `house.js` (breaker game + House Lab), `extra.js` (combo, outlet, versus, bill, order), `index.js` (registry). `js/data/appliances.js` = appliance wattages.
+- `tools/check.mjs` checks glossary links and quiz data: `node tools/check.mjs`.
 - `js/screens/` — map, lesson, quiz, review, feed, power (house/plant/Sparky hats), daily, more (notes, glossary, badges, missions, snaps, settings, ranks), sandbox, onboard (welcome + placement test).
 
 ## Done
@@ -25,9 +26,9 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] Streak with shields, daily challenge, mystery boxes, rare badges, ranks, house upgrades, Sparky hats, Spark Feed.
 - [x] Smart review (spaced repetition), mistake replay (alternate explanations), placement test.
 - [x] Circuit Lab sandbox. Offline + installable (PWA).
+- [x] Stage 2 (levels 5–8): outlet tap game + AC/DC sort, breaker-box wiring game, energy-hog versus + bill reading, safe/danger sort + pro safety order. House Lab sandbox. Plant unlocks after Stage 2.
 
 ## Next
-- [ ] Stage 2 (levels 5–8): outlet/AC-DC sort, breaker-box house wiring game, electric bill game, safety game. House Lab sandbox. Plant unlock.
 - [ ] Stage 3 (levels 9–13): generator crank, dam, solar angle, power-mix builder, battery timing game.
 - [ ] Stage 4 (levels 14–16): transformer/line-loss game, grid-balancing arcade, AI data center planner. City Grid Lab sandbox.
 - [ ] Stage 5 (levels 17–19): utility roles sort, solar business payback planner, final tycoon game.

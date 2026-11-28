@@ -31,6 +31,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 // Rich text: **bold**, [[term]] or [[shown text|term]] → tappable glossary word
 export function rich(text) {
   let s = esc(text);
+  s = s.replace(/&lt;(\/?)b&gt;/g, '<$1b>');
   s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => {
     const key = glossKey(b || a);

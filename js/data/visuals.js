@@ -38,3 +38,31 @@ export const VISUALS = {
     <text x="160" y="25" text-anchor="middle" fill="#FF5A6A" font-weight="900" font-size="16">🔥 SHORTCUT! 🔥</text>`),
 };
 export function visual(key, fallback = '⚡') { return VISUALS[key] || e(fallback); }
+
+// ---- Stage 2 ----
+const wave = (y, amp, color, w = 300) => { let d = `M10 ${y}`; for (let x = 10; x <= w; x += 5) d += ` L${x} ${y - amp * Math.sin((x - 10) / 22)}`; return `<path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`; };
+Object.assign(VISUALS, {
+  outlet: e('🔌 = 120 V<br><span style="font-size:2.2rem">🧺🔥 = 240 V</span>'),
+  acdc: svg(`<text x="12" y="30" fill="#FFD23F" font-weight="900" font-size="15">AC: back and forth</text>${wave(70, 30, '#FFD23F')}
+    <circle r="7" fill="#8CF6FF"><animate attributeName="cx" values="120;200;120" dur="1s" repeatCount="indefinite"/><animate attributeName="cy" values="70;70;70" dur="1s" repeatCount="indefinite"/></circle>
+    <text x="12" y="135" fill="#3DE0FF" font-weight="900" font-size="15">DC: one way</text><line x1="10" y1="160" x2="300" y2="160" stroke="#3DE0FF" stroke-width="5"/>${electrons('M10 160 H300', 6, 3)}`),
+  dc: e('🔋📱💻💡☀️<br><span style="font-size:1.6rem">all DC ➡️➡️➡️</span>'),
+  outletface: svg(`<rect x="100" y="10" width="120" height="160" rx="18" fill="#FFFDF7" stroke="#CFC6B4" stroke-width="3"/><rect x="120" y="40" width="80" height="90" rx="30" fill="#F2EEE6"/>
+    <rect x="133" y="55" width="14" height="30" rx="3" fill="#333"/><rect x="173" y="51" width="14" height="38" rx="3" fill="#333"/><path d="M152 115 a8 8 0 0 1 16 0 v8 h-16z" fill="#333"/>
+    <text x="90" y="72" text-anchor="end" fill="#FF8C42" font-weight="900" font-size="14">HOT (short)</text><text x="230" y="72" fill="#fff" font-weight="900" font-size="14">NEUTRAL (tall)</text><text x="230" y="125" fill="#4BE38A" font-weight="900" font-size="14">GROUND (round)</text>`),
+  panel: e('⚡🗼 ➡️ 📟 ➡️ 🧰 ➡️ 🍳🛏️🛁'),
+  wires3: svg(`${[['#222', 'HOT (black)', 50], ['#F5F5F5', 'NEUTRAL (white)', 95], ['#C77B30', 'GROUND (bare copper)', 140]].map(([c, t, y]) => `<rect x="20" y="${y - 10}" width="170" height="20" rx="10" fill="${c}" stroke="#888" stroke-width="1"/><rect x="190" y="${y - 4}" width="30" height="8" fill="#E8833A"/><text x="230" y="${y + 5}" fill="#fff" font-size="13" font-weight="800">${t}</text>`).join('')}`),
+  breaker: svg(`<rect x="90" y="15" width="140" height="150" rx="10" fill="#9CA3AF" stroke="#4B5563" stroke-width="3"/>${[0, 1, 2, 3].map(i => `<rect x="105" y="${28 + i * 34}" width="110" height="26" rx="4" fill="#1F2937"/><rect x="${i === 2 ? 170 : 150}" y="${32 + i * 34}" width="20" height="18" rx="3" fill="${i === 2 ? '#FF5A6A' : '#E5E7EB'}"/><text x="112" y="${46 + i * 34}" fill="#fff" font-size="11" font-weight="800">${['15A', '20A', '15A', '20A'][i]}</text>`).join('')}<text x="240" y="105" fill="#FF5A6A" font-weight="900" font-size="15">TRIPPED!</text>`),
+  fuse: e('🧨 ➡️ 💨<br><span style="font-size:1.5rem">too many amps = melted strip</span>'),
+  ampmath: `<div class="bigemoji" style="font-size:1.6rem;font-weight:900;letter-spacing:0;line-height:1.6">🔥 1,500 W ÷ 120 V = <span style="color:#FFD23F">12.5 A</span><br>🍿 1,200 W ÷ 120 V = <span style="color:#FFD23F">10 A</span><br><span style="color:#FF5A6A">22.5 A &gt; 15 A 💥</span></div>`,
+  speedmiles: e('🚗💨 = watts<br>🛣️📏 = kWh'),
+  meter: e('📟 <span style="font-size:2rem">042,110 kWh</span>'),
+  costmath: `<div class="bigemoji" style="font-size:1.5rem;font-weight:900;letter-spacing:0;line-height:1.6">watts × hours ÷ 1,000 = <span style="color:#3DE0FF">kWh</span><br>kWh × <span style="color:#FFD23F">17¢</span> = <span style="color:#4BE38A">cost</span></div>`,
+  hogs: e('🐷❄️🔥🚿🧺<br><span style="font-size:2rem">vs. 📱💡 (tiny!)</span>'),
+  billparts: e('🧾 = 📌 fixed + ⚡ energy + 🚚 delivery + 🏛️ tax'),
+  body: e('🧍💧⚡ = 🚫'),
+  gfci: e('🛁🔌 TEST · RESET ✅'),
+  strips: e('🔌➕🔌➕🔌 = 🔥🚫'),
+  downline: e('⚡〰️🚶‍♂️➡️➡️➡️ 📞911'),
+  pro: e('🧤🔒🏷️🧪👷'),
+});
