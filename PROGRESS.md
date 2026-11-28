@@ -1,0 +1,38 @@
+# Power Up! — build progress
+
+Live game: https://mikowesley.github.io/power-learning-/ (once GitHub Pages is turned on, see README)
+Branch used for the site: `claude/electricity-learning-game-5h3tx4`
+
+## How this project works (for the next helper)
+- Plain HTML/CSS/JavaScript, no build tools, no accounts, no server. Runs fully in the browser.
+- Progress is saved in the browser's localStorage (key `powerup-save-v1`). Backup/restore code in Settings.
+- Works offline through a service worker (`sw.js`). **After changing any file, run `node tools/build.cjs`** so `sw.js` gets a new version and file list. Otherwise phones keep the old version.
+- Tests: start a server with `python3 -m http.server 8123`, then
+  - `OUT=<folder> node tools/play.cjs` plays levels automatically (`LV=1,2,3,4` picks levels; `PRE='{"1":{"status":"done"}}'` pre-unlocks).
+  - `OUT=<folder> node tools/tour.cjs` screenshots every screen (`DEV=laptop` for laptop size).
+
+## Files
+- `index.html`, `css/app.css` — app shell and all styles (phone first).
+- `js/main.js` — router, top bar (streak, rank, coins), tab bar, welcome-back bonus, install help, service worker.
+- `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `fx.js` (sounds made in code, confetti, bulb burst), `mascot.js` (Sparky + jokes), `rewards.js` (mystery boxes, missions, Snap builds).
+- `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures).
+- `js/games/` — `circuit.js` (real circuit simulator + drag-and-drop board), `basic.js` (battery stack, watt machine, swipe-sort), `house.js` (breaker game + House Lab), `extra.js` (combo, outlet, versus, bill, order), `index.js` (registry). `js/data/appliances.js` = appliance wattages.
+- `tools/check.mjs` checks glossary links and quiz data: `node tools/check.mjs`.
+- `js/screens/` — map, lesson, quiz, review, feed, power (house/plant/Sparky hats), daily, more (notes, glossary, badges, missions, snaps, settings, ranks), sandbox, onboard (welcome + placement test).
+
+## Done
+- [x] Stage 1 (levels 1–4): lessons, hands-on challenges, quizzes, missions, Snap Circuits Jr. builds, cliffhanger.
+- [x] Journey map with zoom ladder, Sparky mascot, glossary everywhere, notes + weekly recap.
+- [x] Streak with shields, daily challenge, mystery boxes, rare badges, ranks, house upgrades, Sparky hats, Spark Feed.
+- [x] Smart review (spaced repetition), mistake replay (alternate explanations), placement test.
+- [x] Circuit Lab sandbox. Offline + installable (PWA).
+- [x] Stage 2 (levels 5–8): outlet tap game + AC/DC sort, breaker-box wiring game, energy-hog versus + bill reading, safe/danger sort + pro safety order. House Lab sandbox. Plant unlocks after Stage 2.
+- [x] Stage 3 (levels 9–13): generator crank, dam operator (real-time), solar installer, burn-or-not sort + power mix builder, grid battery trader. Snap builds for 9 and 11. Games live in `js/games/power.js`.
+- [x] Stage 4 (levels 14–16): line-voltage game + plant-to-plug order, keep-the-grid-alive arcade (frequency dial, events), AI data center planner. City Grid Lab sandbox. Games in `js/games/grid.js`.
+- [x] Stage 5 (levels 17–19): FERC-vs-state sort + rate case game, solar project payback planner + launch steps, final Solar Tycoon (8-year business sim with AI data center PPA). Tycoon replay in Sandbox after level 19. Games in `js/games/biz.js`.
+- [x] Full play-through of all 19 levels tested automatically on a phone-size screen.
+
+## Next (ideas, nothing required)
+- [ ] More Spark Feed cards and daily puzzle types for Stages 3–5.
+- [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).
+- [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
