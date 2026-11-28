@@ -127,3 +127,20 @@ Object.assign(VISUALS, {
   cool: e('❄️💨💧🖥️'),
   newgrid: e('🔥☀️🌬️🔋🗼⚛️'),
 });
+
+// ---- Stage 5 ----
+Object.assign(VISUALS, {
+  threejobs: e('🏭 make ➡️ 🗼 move ➡️ 🏘️ deliver'),
+  owners: e('📈 investors · 🤝 co-ops · 🏛️ cities'),
+  monopoly: e('🪵1️⃣ ➡️ ⚖️ PUC'),
+  ratebase: e('🪵🗼🏭 × ~10% = 💵'),
+  regulators: e('🇺🇸 FERC · 🏛️ State PUC'),
+  bizmodels: e('🏠☀️ 🏢☀️ 🌾☀️ 🔋 🏥'),
+  selling: e('🔁 · 📉 · 📜 · 🏛️'),
+  steps: e('📍🔌📝🤝🏦🏗️✅'),
+  payback: `<div class="bigemoji" style="font-size:1.4rem;font-weight:900;letter-spacing:0;line-height:1.7">payback = <span style="color:#FF8C42">upfront cost</span> ÷ <span style="color:#4BE38A">yearly profit</span><br>$200k ÷ $25k = 8 years</div>`,
+  incentives: e('🧾📅⚠️ check today\'s rules'),
+  mission: e('💼☀️🔋🏥'),
+  year: e('🌩️🔥🤖📉🌑'),
+  win: e('📈 $5M 👑'),
+});

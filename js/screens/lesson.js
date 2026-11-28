@@ -129,7 +129,7 @@ export function lessonScreen(view, id) {
     const prev = S.levels[L.id];
     const first = !prev || prev.status !== 'done';
     const stars = quizScore;
-    const xp = first ? 50 + stars * 10 : 15 + stars * 5;
+    const xp = (first ? 50 + stars * 10 : 15 + stars * 5) + (first && L.id === 19 ? 400 : 0);
     const coins = first ? 20 + stars * 5 : 5 + stars * 2;
     S.levels[L.id] = { ...(prev || {}), status: 'done', stars: Math.max(stars, prev?.stars || 0), at: prev?.at || Date.now(), last: Date.now() };
     S.stats.lessons++;
@@ -195,13 +195,13 @@ export function lessonScreen(view, id) {
     const c = L.cliff;
     confetti(160); sfx('levelup'); buzz([30, 50, 30, 50, 80]);
     body.append(h('div.stack.fadein.cliff',
-      h('span.pill.y', `🏁 Stage ${L.stage} complete!`),
+      h('span.pill.y', c.final ? '🏆 Journey complete!' : `🏁 Stage ${L.stage} complete!`),
       h('h1', `${STAGES[L.stage - 1].e} You beat "${STAGES[L.stage - 1].title}"!`),
-      h('div.silhouette', c.e),
-      h('h2', `Coming up: ${c.next}`),
+      c.final ? h('div', { style: { fontSize: '5rem' } }, c.e) : h('div.silhouette', c.e),
+      h('h2', c.final ? 'You did it!' : `Coming up: ${c.next}`),
       h('p', { html: rich(c.text) }),
       h('div.card', { style: { textAlign: 'left' } }, h('b', '🔓 Unlocked:'), h('ul', c.unlocks.map(u => h('li', u)))),
-      h('button.btn', { onclick: () => { sfx('whoosh'); go('#/map'); } }, `Open Stage ${L.stage + 1} →`)));
+      h('button.btn', { onclick: () => { sfx('whoosh'); go('#/map'); } }, c.final ? 'Back to my journey 👑' : `Open Stage ${L.stage + 1} →`)));
   }
 
   // finished all steps

@@ -17,7 +17,8 @@ const DEV = process.env.DEV || 'iPhone 13';
   const edge = async e => { await p.click(`rect[data-edge="${e}"]`, { force: true }); await p.waitForTimeout(120); };
   const tool = async t => { if (!(await p.locator(`.part.sel[data-type="${t}"]`).count())) await p.click(`.part[data-type="${t}"]`); await p.waitForTimeout(100); };
   const place = async (t, e) => { await tool(t); await edge(e); };
-  async function clickText(t) { while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); } await p.locator('button', { hasText: t }).last().click(); await p.waitForTimeout(350); }
+  async function dismiss() { while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); } }
+  async function clickText(t) { for (let k = 0; k < 6; k++) { await dismiss(); try { await p.locator('button', { hasText: t }).last().click({ timeout: 3000 }); await p.waitForTimeout(350); return; } catch (e) { if (k === 5) throw e; } } }
   async function answerQuiz(prefix, wrongFirst) {
     for (let k = 0; k < 3; k++) {
       await p.waitForSelector('.qtext');
@@ -44,7 +45,7 @@ const DEV = process.env.DEV || 'iPhone 13';
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
     if (await p.locator('text=Build it for real').count()) { await shot(id + '-snap'); await clickText('I built it!'); await p.waitForTimeout(1200); }
-    if (await p.locator('.cliff').count()) { await shot(id + '-cliff'); await clickText('Open Stage'); }
+    if (await p.locator('.cliff').count()) { await shot(id + '-cliff'); await p.locator('.cliff .btn').click(); }
     await p.waitForTimeout(600);
   }
   async function startLesson(id) {
@@ -126,6 +127,22 @@ const DEV = process.env.DEV || 'iPhone 13';
       await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
     }
     if (T === 'datacenter') { for (const n of ['Solar farm', 'Wind farm', 'uses less at peak']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('dc'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'ratecase') { for (const n of ['wooden poles', 'Storm-harden', 'Smart meters', 'data center']) await p.locator('button.li', { hasText: n }).click(); await clickText('Submit'); await p.waitForTimeout(300); await shot('ratecase'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'project') { for (const n of ['Sunny Southwest', 'Net metering', 'Finish by end of 2027']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('project'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'tycoon') {
+      await clickText('Start my company');
+      const cash = async () => { const t = await p.locator('.gridstat b').first().textContent(); const v = parseFloat(t.replace(/[^0-9.]/g, '')) * (t.includes('M') ? 1000 : 1); return t.includes('−') ? -v : v; };
+      for (let y = 1; y <= 8; y++) {
+        await p.locator('.card.glow ~ button.btn.ghost').first().click(); await p.waitForTimeout(200);
+        if (y === 1) { for (let k = 0; k < 4; k++) await clickText('Borrow'); await p.locator('button.li', { hasText: 'Community solar' }).click(); await p.locator('button.li', { hasText: 'Battery' }).click(); }
+        else { if (await cash() >= 1100) await p.locator('button.li', { hasText: 'Battery' }).click(); while (await cash() >= 300) { await p.locator('button.li', { hasText: 'Rooftop' }).click(); await p.waitForTimeout(80); } }
+        if (y === 4) await shot('tycoon-y4');
+        await clickText('End year'); await p.waitForTimeout(250);
+      }
+      await shot('tycoon-end');
+      console.log('TYCOON', await p.locator('.bigstat').textContent());
+      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400); return;
+    }
     throw new Error('no solver for ' + T);
   }
   for (const id of LEVELS) {

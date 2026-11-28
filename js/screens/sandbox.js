@@ -5,12 +5,14 @@ import { say } from '../core/mascot.js';
 import { createBoard } from '../games/circuit.js';
 import { houseLab } from '../games/house.js';
 import { cityLab } from '../games/grid.js';
+import { tycoonGame } from '../games/biz.js';
 import { go } from '../main.js';
 
 export const LABS = {};
 export function registerLab(id, def) { LABS[id] = def; }
 registerLab('house', { run: houseLab });
 registerLab('city', { run: cityLab });
+registerLab('tycoon', { run: v => { v.append(h('h2', '🏆 Solar Tycoon')); tycoonGame(v, {}, () => { toast('👑 Tycoon run complete!'); go('#/sandbox'); }); } });
 
 export function sandboxScreen(view, which) {
   if (which === 'circuit') return circuitLab(view);
@@ -20,6 +22,7 @@ export function sandboxScreen(view, which) {
     { id: 'circuit', e: '🔌', n: 'Circuit Lab', d: 'Batteries, bulbs, switches, LEDs, motors, fuses. Build anything.', open: true },
     { id: 'house', e: '🏠', n: 'House Lab', d: 'Plug in appliances, wire circuits, trip breakers.', need: 6 },
     { id: 'city', e: '🌆', n: 'City Grid Lab', d: 'Place power plants and keep a city lit, day and night.', need: 15 },
+    { id: 'tycoon', e: '🏆', n: 'Solar Tycoon', d: 'Replay the final challenge. Can you beat your best?', need: 19 },
   ];
   const list = h('div.list');
   labs.forEach(l => {

@@ -7,7 +7,7 @@ export const HOUSE_ITEMS = [
   { id: 'thermo', e: '🌡️', n: 'Smart thermostat', cost: 90, save: 10, fact: 'ENERGY STAR certified smart thermostats save about 8% on heating and cooling bills by adjusting when you\'re asleep or away.' },
   { id: 'insul', e: '🧱', n: 'Attic insulation', cost: 120, save: 14, fact: 'Sealing air leaks and adding insulation can cut heating and cooling costs by about 15% on average.' },
   { id: 'heatpump', e: '♨️', n: 'Heat pump', cost: 250, save: 25, fact: 'A heat pump moves heat instead of making it, so it can deliver 2 to 4 times more heat than the electricity it uses. It cools in summer too.' },
-  { id: 'solar', e: '☀️', n: 'Rooftop solar', cost: 300, save: 60, fact: 'A typical US home system is about 7 kW and costs roughly $2.50 to $3.50 per watt installed, so about $18,000 to $25,000 before any incentives.' },
+  { id: 'solar', e: '☀️', n: 'Rooftop solar', cost: 300, save: 60, fact: 'Typical US home solar quotes in 2026 ran about $2.50 to $3 per watt. A 7 kW system is roughly $18,000 to $21,000. The 30% federal homeowner credit ended after 2025, so many people now lease panels or buy the power instead.' },
   { id: 'batt', e: '🔋', n: 'Home battery', cost: 350, save: 10, fact: 'A home battery stores about 10 to 15 kWh. It can keep the fridge, lights and Wi-Fi running during an outage, and can store solar for the evening.' },
   { id: 'ev', e: '🚙', n: 'EV + Level 2 charger', cost: 200, save: -45, fact: 'A 240-volt Level 2 charger adds roughly 20 to 30 miles of range per hour. Your electric bill goes up, but you stop buying gasoline.' },
 ];

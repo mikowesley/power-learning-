@@ -29,6 +29,10 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] Stage 2 (levels 5–8): outlet tap game + AC/DC sort, breaker-box wiring game, energy-hog versus + bill reading, safe/danger sort + pro safety order. House Lab sandbox. Plant unlocks after Stage 2.
 - [x] Stage 3 (levels 9–13): generator crank, dam operator (real-time), solar installer, burn-or-not sort + power mix builder, grid battery trader. Snap builds for 9 and 11. Games live in `js/games/power.js`.
 - [x] Stage 4 (levels 14–16): line-voltage game + plant-to-plug order, keep-the-grid-alive arcade (frequency dial, events), AI data center planner. City Grid Lab sandbox. Games in `js/games/grid.js`.
+- [x] Stage 5 (levels 17–19): FERC-vs-state sort + rate case game, solar project payback planner + launch steps, final Solar Tycoon (8-year business sim with AI data center PPA). Tycoon replay in Sandbox after level 19. Games in `js/games/biz.js`.
+- [x] Full play-through of all 19 levels tested automatically on a phone-size screen.
 
-## Next
-- [ ] Stage 5 (levels 17–19): utility roles sort, solar business payback planner, final tycoon game.
+## Next (ideas, nothing required)
+- [ ] More Spark Feed cards and daily puzzle types for Stages 3–5.
+- [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).
+- [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
