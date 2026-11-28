@@ -1,0 +1,33 @@
+# Power Up! — build progress
+
+Live game: https://mikowesley.github.io/power-learning-/ (once GitHub Pages is turned on, see README)
+Branch used for the site: `claude/electricity-learning-game-5h3tx4`
+
+## How this project works (for the next helper)
+- Plain HTML/CSS/JavaScript, no build tools, no accounts, no server. Runs fully in the browser.
+- Progress is saved in the browser's localStorage (key `powerup-save-v1`). Backup/restore code in Settings.
+- Works offline through a service worker (`sw.js`). **After changing any file, run `node tools/build.cjs`** so `sw.js` gets a new version and file list. Otherwise phones keep the old version.
+- Tests: start a server with `python3 -m http.server 8123`, then
+  - `OUT=<folder> node tools/play.cjs` plays levels automatically (`LV=1,2,3,4` picks levels; `PRE='{"1":{"status":"done"}}'` pre-unlocks).
+  - `OUT=<folder> node tools/tour.cjs` screenshots every screen (`DEV=laptop` for laptop size).
+
+## Files
+- `index.html`, `css/app.css` — app shell and all styles (phone first).
+- `js/main.js` — router, top bar (streak, rank, coins), tab bar, welcome-back bonus, install help, service worker.
+- `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `fx.js` (sounds made in code, confetti, bulb burst), `mascot.js` (Sparky + jokes), `rewards.js` (mystery boxes, missions, Snap builds).
+- `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures).
+- `js/games/` — `circuit.js` (real circuit simulator + drag-and-drop board), `basic.js` (battery stack, watt machine, swipe-sort), `index.js` (registry).
+- `js/screens/` — map, lesson, quiz, review, feed, power (house/plant/Sparky hats), daily, more (notes, glossary, badges, missions, snaps, settings, ranks), sandbox, onboard (welcome + placement test).
+
+## Done
+- [x] Stage 1 (levels 1–4): lessons, hands-on challenges, quizzes, missions, Snap Circuits Jr. builds, cliffhanger.
+- [x] Journey map with zoom ladder, Sparky mascot, glossary everywhere, notes + weekly recap.
+- [x] Streak with shields, daily challenge, mystery boxes, rare badges, ranks, house upgrades, Sparky hats, Spark Feed.
+- [x] Smart review (spaced repetition), mistake replay (alternate explanations), placement test.
+- [x] Circuit Lab sandbox. Offline + installable (PWA).
+
+## Next
+- [ ] Stage 2 (levels 5–8): outlet/AC-DC sort, breaker-box house wiring game, electric bill game, safety game. House Lab sandbox. Plant unlock.
+- [ ] Stage 3 (levels 9–13): generator crank, dam, solar angle, power-mix builder, battery timing game.
+- [ ] Stage 4 (levels 14–16): transformer/line-loss game, grid-balancing arcade, AI data center planner. City Grid Lab sandbox.
+- [ ] Stage 5 (levels 17–19): utility roles sort, solar business payback planner, final tycoon game.

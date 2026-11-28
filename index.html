@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Power Up! Learn Electricity</title>
+<meta name="description" content="A bite-size game that teaches electricity and power from zero, from a light bulb to your own power business.">
+<meta name="theme-color" content="#0E0B2B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Power Up">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar"></header>
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabbar"></nav>
+</div>
+<div id="overlay-root"></div>
+<canvas id="confetti"></canvas>
+<noscript><p style="padding:2rem;color:#fff">Power Up needs JavaScript turned on.</p></noscript>
+<div id="boot-splash"><div class="boot-bolt">⚡</div><div>Charging up…</div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
