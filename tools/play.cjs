@@ -1,11 +1,11 @@
 // Plays through levels automatically to test them.
 const { chromium, devices } = require('playwright');
 const OUT = process.env.OUT, LEVELS = (process.env.LV || '1,2,3,4').split(',').map(Number);
-const DEV = process.env.DEV || 'iPhone 13';
+const DEV = process.env.DEV || 'phone';
 (async () => {
   const { QBANK } = await import('../js/data/levels.js');
   const b = await chromium.launch();
-  const ctx = DEV === 'laptop' ? await b.newContext({ viewport: { width: 1366, height: 800 } }) : await b.newContext({ ...devices[DEV], deviceScaleFactor: 1 });
+  const ctx = DEV === 'laptop' ? await b.newContext({ viewport: { width: 1366, height: 800 } }) : await b.newContext(DEV === 'phone' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { ...devices[DEV], deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message + '\n' + e.stack));

@@ -2,7 +2,7 @@ import { h, rich } from '../core/ui.js';
 import { S, save, award, addXP, log } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
-import { PLACEMENT } from '../data/placement.js';
+import { PLACEMENT, PLACEMENT_MAX_STAGE } from '../data/placement.js';
 import { stageLevels, STAGES } from '../data/levels.js';
 import { runQuiz } from './quiz.js';
 import { go } from '../main.js';
@@ -33,7 +33,7 @@ export function placementScreen(view) {
   const intro = h('div.stack.fadein', { style: { marginTop: '4vh' } },
     h('div.center', { style: { fontSize: '4rem' } }, '🎯'),
     h('h1.center', 'Placement test'),
-    say('10 quick questions, 2 for each stage. Ace both questions in a stage and you can skip it. Guessing is fine, just tap your best answer!', 'happy', 56),
+    say(`${PLACEMENT.length} quick questions, 3 for each of the first ${PLACEMENT_MAX_STAGE} stages. Get all 3 right in a stage to skip it. Stages 4 and 5 are always yours to play. If you're not sure, guessing is fine!`, 'happy', 56),
     h('button.btn', { onclick: start }, 'Start →'),
     h('button.btn.ghost', { onclick: () => go('#/map') }, 'Maybe later'));
   view.append(intro);
@@ -47,7 +47,7 @@ export function placementScreen(view) {
       onAnswer: (q, ok) => { (res[q.stage] ||= []).push(ok); },
       onFinish: () => {
         let passed = 0;
-        for (let s = 1; s <= 5; s++) { if ((res[s] || []).length === 2 && res[s].every(Boolean)) passed = s; else break; }
+        for (let s = 1; s <= PLACEMENT_MAX_STAGE; s++) { const r = res[s] || [], need = PLACEMENT.filter(q => q.stage === s).length; if (r.length === need && r.every(Boolean)) passed = s; else break; }
         for (let s = 1; s <= passed; s++) stageLevels(s).forEach(l => { if (!S.levels[l.id]) S.levels[l.id] = { status: 'skipped', at: Date.now() }; });
         S.placementDone = true; save(); award('placement'); addXP(20); log('placement', { passed });
         body.innerHTML = '';

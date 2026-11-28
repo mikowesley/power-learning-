@@ -115,7 +115,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
   let uid = 0;
   let comps = preset.map(p => ({ id: 'c' + (uid++), type: p.type, edge: p.at, dir: p.dir ?? 1, closed: p.closed ?? false, locked: !!p.locked }));
   const counts = { ...tray };
-  let tool = null, menu = null, last = null;
+  let tool = null, menu = null, last = null, hover = null;
   const W = (cols - 1) * SP + PAD * 2, H = (rows - 1) * SP + PAD * 2;
   const NS = 'http://www.w3.org/2000/svg';
   const wrap = h('div');
@@ -123,7 +123,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   board.appendChild(svg);
-  const status = h('div.statusline.info', 'Tap a part, then tap a spot between two dots. Or drag it!');
+  const status = h('div.statusline.info', 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.');
   const trayEl = h('div.tray');
   wrap.append(board, status, trayEl);
 
@@ -206,7 +206,8 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       const [x, y, rot] = edgeMid(e);
       const free = !taken.has(e);
       s += `<g transform="translate(${x} ${y}) rotate(${rot})">`;
-      if (free) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#BFF5E4" stroke-width="4" stroke-dasharray="6 8" opacity="${tool ? .75 : .28}" stroke-linecap="round"/>`;
+      if (free && e === hover) s += `<rect x="-48" y="-22" width="96" height="44" rx="16" fill="rgba(255,210,63,.25)" stroke="#FFD23F" stroke-width="3"/><line x1="-40" y1="0" x2="40" y2="0" stroke="#FFD23F" stroke-width="7" stroke-linecap="round"/>`;
+      else if (free) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#BFF5E4" stroke-width="4" stroke-dasharray="6 8" opacity="${tool ? .75 : .28}" stroke-linecap="round"/>`;
       s += `</g>`;
     }
     for (const c of comps) {
@@ -258,7 +259,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       status.textContent = sim.maxBulb > 0 && sim.maxBulb < 0.45 ? '🔅 It\'s on, but dim. The push is being shared.' : '✨ It works! Electrons are flowing around a full loop.';
       if (!last?.anyLight && sim.anyLight && !quiet) { sfx('light'); buzz(20); }
     } else if (comps.some(c => c.type === 'switch' && !c.closed)) { status.classList.add('info'); status.textContent = 'The switch is OFF, so the loop has a gap. Tap the switch to flip it.'; }
-    else { status.classList.add('info'); status.textContent = comps.length ? 'No full loop yet. Electrons need a path out of the battery and back again.' : 'Tap a part, then tap a dashed spot between two dots. Or drag it!'; }
+    else { status.classList.add('info'); status.textContent = comps.length ? 'No full loop yet. Electrons need a path out of the battery and back again.' : 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.'; }
     last = sim;
     onChange && onChange(sim, api);
   }
@@ -300,9 +301,9 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     return best;
   }
 
-  // board taps
-  svg.addEventListener('click', e => {
-    const edge = e.target.closest('[data-edge]')?.dataset.edge || edgeAtClient(e.clientX, e.clientY);
+  // board taps: handled on pointerup so quick taps right after a drag still count
+  function boardTap(e) {
+    const edge = e.target.closest?.('[data-edge]')?.dataset.edge || edgeAtClient(e.clientX, e.clientY);
     if (!edge) { closeMenu(); return; }
     const c = comps.find(x => x.edge === edge);
     if (c) {
@@ -311,44 +312,97 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     }
     closeMenu();
     if (tool) place(tool, edge);
-    else { status.className = 'statusline info'; status.textContent = '👇 Pick a part from the tray first.'; sfx('tap'); }
+    else { status.className = 'statusline info'; status.textContent = '👇 Pick a part from the tray first (tap it), then tap a dashed spot.'; sfx('tap'); }
+  }
+  let tapDown = null, lastTap = 0;
+  svg.addEventListener('pointerdown', e => { tapDown = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; });
+  svg.addEventListener('pointerup', e => {
+    const d = tapDown; tapDown = null;
+    if (!d || d.id !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || Date.now() - d.t > 900) return;
+    lastTap = Date.now(); boardTap(e);
   });
+  svg.addEventListener('pointercancel', () => { tapDown = null; });
+  svg.addEventListener('click', e => { if (Date.now() - lastTap < 800) return; boardTap(e); });
 
-  // tray: tap to select, or drag onto the board
+  // tray: tap to select (easy way), or drag onto the board
   let drag = null;
-  trayEl.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.part'); if (!b) return;
-    const type = b.dataset.type;
-    drag = { type, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, id: e.pointerId };
-    b.setPointerCapture?.(e.pointerId);
-  });
-  trayEl.addEventListener('pointermove', e => {
-    if (!drag) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 10) {
-      if (!(counts[drag.type] > 0)) { drag = null; return; }
-      // mostly-horizontal drags scroll the tray instead
-      if (Math.abs(e.clientY - drag.y0) < Math.abs(e.clientX - drag.x0) * 0.8) { drag = null; return; }
-      drag.moved = true; tool = drag.type; renderTray(); render(last || simulate(cols, rows, comps));
-      drag.ghost = h('div.dragghost', PARTS[drag.type].e); document.body.appendChild(drag.ghost);
+  const HINT = 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.';
+  function freeEdgeNear(x, y) {
+    const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+    const m = svg.getScreenCTM(); if (!m) return null;
+    const p = pt.matrixTransform(m.inverse());
+    const taken = new Set(comps.map(c => c.edge));
+    let best = null, bd = SP * 0.6;
+    for (const e of edges) {
+      if (taken.has(e) || (allowed && !allowed.includes(e))) continue;
+      const [ex, ey] = edgeMid(e); const d = Math.hypot(ex - p.x, ey - p.y);
+      if (d < bd) { bd = d; best = e; }
     }
-    if (drag.moved) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; e.preventDefault(); }
-  });
-  const endDrag = e => {
+    return best;
+  }
+  function markSel() { [...trayEl.querySelectorAll('.part')].forEach(b => b.classList.toggle('sel', b.dataset.type === tool)); }
+  function endListeners() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('hashchange', onCancel);
+  }
+  function cancelDrag() {
     if (!drag) return;
     const d = drag; drag = null;
+    endListeners();
     if (d.ghost) d.ghost.remove();
-    if (d.moved) {
-      const edge = edgeAtClient(e.clientX, e.clientY);
-      if (edge && !place(d.type, edge)) { sfx('tap'); }
-      else if (!edge) { renderTray(); render(last); }
-    } else {
-      tool = tool === d.type ? null : (counts[d.type] > 0 ? d.type : null);
-      sfx('tap'); renderTray(); render(last || simulate(cols, rows, comps));
-      if (tool) { status.className = 'statusline info'; status.textContent = `Now tap a dashed spot on the board to place the ${PARTS[tool].n.toLowerCase()}.`; }
+    if (d.mode === 'drag') { hover = null; render(last || simulate(cols, rows, comps)); markSel(); }
+  }
+  function onMove(e) {
+    const d = drag; if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.mode && Math.hypot(dx, dy) > 10) {
+      const r = trayEl.getBoundingClientRect();
+      const inTray = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (inTray && Math.abs(dy) < Math.abs(dx) * 0.8) d.mode = 'scroll';
+      else if (!(counts[d.type] > 0)) { cancelDrag(); return; }
+      else {
+        d.mode = 'drag'; tool = d.type; markSel();
+        d.ghost = h('div.dragghost', PARTS[d.type].e); document.body.appendChild(d.ghost);
+        render(last || simulate(cols, rows, comps));
+      }
     }
-  };
-  trayEl.addEventListener('pointerup', endDrag);
-  trayEl.addEventListener('pointercancel', () => { if (drag?.ghost) drag.ghost.remove(); drag = null; });
+    if (d.mode === 'scroll') { trayEl.scrollLeft = d.sl0 - dx; return; }
+    if (d.mode === 'drag') {
+      d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
+      const cand = freeEdgeNear(e.clientX, e.clientY);
+      if (cand !== hover) { hover = cand; render(last || simulate(cols, rows, comps)); }
+    }
+  }
+  function onUp(e) {
+    const d = drag; if (!d || e.pointerId !== d.id) return;
+    drag = null; endListeners();
+    if (d.ghost) d.ghost.remove();
+    if (d.mode === 'drag') {
+      const edge = freeEdgeNear(e.clientX, e.clientY);
+      hover = null;
+      if (edge && place(d.type, edge)) return;
+      sfx('tap'); render(last || simulate(cols, rows, comps)); markSel();
+      status.className = 'statusline info'; status.textContent = 'Drop it on a dashed spot between two dots. Or just tap a spot now.';
+    } else if (!d.mode) {
+      tool = tool === d.type ? null : (counts[d.type] > 0 ? d.type : null);
+      sfx('tap'); markSel(); render(last || simulate(cols, rows, comps));
+      status.className = 'statusline info';
+      status.textContent = tool ? `Now tap a dashed spot on the board to place the ${PARTS[tool].n.toLowerCase()}.` : (counts[d.type] > 0 ? HINT : `No more ${PARTS[d.type].n.toLowerCase()}s left.`);
+    }
+  }
+  function onCancel() { cancelDrag(); }
+  trayEl.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.part'); if (!b || drag) return;
+    drag = { type: b.dataset.type, x0: e.clientX, y0: e.clientY, mode: null, ghost: null, id: e.pointerId, sl0: trayEl.scrollLeft };
+    const d = drag;
+    b.addEventListener('lostpointercapture', () => setTimeout(() => { if (drag === d) cancelDrag(); }, 0), { once: true });
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('hashchange', onCancel);
+  });
 
   const api = {
     el: wrap,

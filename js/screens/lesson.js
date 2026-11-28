@@ -52,8 +52,24 @@ export function lessonScreen(view, id) {
       h('button.btn', { onclick: () => { sfx('whoosh'); next(); } }, 'Let\'s go! ⚡')));
   }
 
+  // One different fun fact per card. Unseen facts first, so replays show new ones.
+  let factPick = null;
+  function pickFacts(n) {
+    const all = L.facts || [];
+    const seen = new Set(S.factsSeen[L.id] || []);
+    const fresh = all.map((_, i) => i).filter(i => !seen.has(i));
+    const old = all.map((_, i) => i).filter(i => seen.has(i)).sort(() => Math.random() - 0.5);
+    return [...fresh, ...old].slice(0, n);
+  }
+  function markFactSeen(i) {
+    if (i == null) return;
+    const arr = S.factsSeen[L.id] || (S.factsSeen[L.id] = []);
+    if (!arr.includes(i)) { arr.push(i); save(); }
+  }
+
   function learn() {
     const cards = L.cards;
+    if (!factPick) factPick = pickFacts(cards.length);
     const sw = h('div.swiper');
     const dots = h('div.dots', cards.map((_, i) => h('i' + (i === 0 ? '.on' : ''))));
     cards.forEach((c, i) => {
@@ -69,13 +85,24 @@ export function lessonScreen(view, id) {
         h('div.visual', { html: visual(c.visual, L.e) }),
         h('h2', c.title),
         richEl('p', c.text),
-        c.compare ? h('div.compare', { html: '<b>🚰 Think of it like this:</b> ' + rich(c.compare) }) : null);
+        c.compare ? h('div.compare', { html: `<b>${c.ce || '💭'} Think of it like this:</b> ` + rich(c.compare) }) : null);
       sw.appendChild(h('div.slide', card));
     });
     const btn = h('button.btn', 'Next card →');
     let idx = 0;
+    const factText = h('span');
+    const factBox = h('div.card', { style: { marginBottom: '14px', background: 'rgba(255,210,63,.1)', borderColor: 'rgba(255,210,63,.4)' } }, h('b', '🤯 Fun fact: '), factText);
+    const showFact = i => {
+      const fi = factPick[i];
+      if (fi == null) { factBox.style.display = 'none'; return; }
+      factBox.style.display = '';
+      factText.innerHTML = rich(L.facts[fi]);
+      factBox.classList.remove('fadein'); void factBox.offsetWidth; factBox.classList.add('fadein');
+      markFactSeen(fi);
+    };
     const setIdx = i => {
       idx = i; [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+      showFact(i);
       btn.textContent = i === cards.length - 1 ? 'I\'m ready for the challenge! 🎮' : 'Next card →';
     };
     sw.addEventListener('scroll', () => { const i = Math.round(sw.scrollLeft / sw.clientWidth); if (i !== idx) { setIdx(i); sfx('tap'); } }, { passive: true });
@@ -84,8 +111,9 @@ export function lessonScreen(view, id) {
       else { sfx('whoosh'); next(); }
     };
     body.append(h('div.fadein', sw, dots,
-      L.fact ? h('div.card', { style: { marginBottom: '14px', background: 'rgba(255,210,63,.1)', borderColor: 'rgba(255,210,63,.4)' } }, h('b', '🤯 Fun fact: '), h('span', { html: rich(L.fact) })) : null,
+      factBox,
       btn, h('p.center.small.muted', '👆 Swipe sideways · tap blue words for meanings')));
+    showFact(0);
   }
 
   function challenge() {

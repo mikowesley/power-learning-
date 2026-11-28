@@ -28,6 +28,7 @@ function fresh() {
     daily: {}, // dayKey -> {done:true, score}
     feed: { seen: {}, liked: {}, answered: {} },
     words: {}, // glossary term -> first seen ts
+    factsSeen: {}, // levelId -> [fact indexes already shown]
     sandbox: { bulbsLit: 0, shorts: 0 },
     stats: { correct: 0, wrong: 0, mistakesFixed: 0, boxes: 0, lessons: 0 },
     settings: { sound: true, haptics: true },
@@ -35,6 +36,8 @@ function fresh() {
 }
 
 export let S = load();
+// Older versions of the placement test could skip Stages 4-5. Reopen those levels.
+for (let id = 14; id <= 19; id++) if (S.levels[id]?.status === 'skipped') delete S.levels[id];
 
 function load() {
   try {

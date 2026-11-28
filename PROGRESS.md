@@ -32,6 +32,15 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] Stage 5 (levels 17–19): FERC-vs-state sort + rate case game, solar project payback planner + launch steps, final Solar Tycoon (8-year business sim with AI data center PPA). Tycoon replay in Sandbox after level 19. Games in `js/games/biz.js`.
 - [x] Full play-through of all 19 levels tested automatically on a phone-size screen.
 
+## Bug fixes (round 1)
+- [x] Drag and drop on the circuit board works on phones: the tray isn't rebuilt mid-drag, drag listens on `window`, the floating part is always cleaned up (drop, cancel, lost capture, screen change), drops snap to the nearest free spot within 60% of the dot spacing with a yellow highlight, sideways swipes inside the tray still scroll it, and board taps fire on touch release so a quick tap right after a drag counts. "Tap a part, then tap a spot" is the hinted easy way. Test: `tools/dragtest.cjs` (real touch events, 390x844).
+- [x] Fun facts: every level has 5-8 US facts (`facts` list). Each lesson card shows a different one; replays show unseen facts first (saved in `S.factsSeen`). `tools/check.mjs` fails on duplicates, facts of 30+ words, or a wrong count. Test: `tools/factstest.cjs`.
+- [x] Placement test: 9 questions (3 each for Stages 1-3), believable wrong answers, all 3 right needed to skip a stage, can never skip Stages 4-5. Old saves that had skipped levels 14-19 get those levels reopened. Test: `tools/placementtest.cjs`.
+- [x] Map greeting/counter: "finished the whole journey" only when all 19 are done; otherwise "You tested out of N levels. Next up: ..." and "4 done · 8 skipped".
+- [x] All 76 lesson quiz questions now use believable misconceptions as wrong answers (no joke options).
+- [x] "Think of it like this" uses 💭 by default; cards can set their own emoji with `ce` (🚰 for water comparisons). Swipe-sort area has `overflow-x: hidden`. Daily conductor text fixed for aluminum and glass.
+- Test tools now default to a 390x844 phone screen (`DEV=laptop` for laptop).
+
 ## Next (ideas, nothing required)
 - [ ] More Spark Feed cards and daily puzzle types for Stages 3–5.
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).

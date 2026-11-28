@@ -22,7 +22,17 @@ export function mapScreen(view) {
   // greeting
   const hr = new Date().getHours();
   const hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  view.appendChild(say(`${hi}${S.name ? ', <b>' + S.name + '</b>' : ''}! ${cur ? (cur.soon ? 'New levels are on the way! 🚧 Try the Daily Challenge or the Spark Feed.' : `Next up: <b>${cur.e} ${cur.title}</b>. About 2 minutes. Just one?`) : 'You finished the whole journey! 👑 Keep your streak going with reviews and the daily challenge.'}`, 'happy', 58));
+  const all = LEVELS.length;
+  const nDone = LEVELS.filter(l => S.levels[l.id]?.status === 'done').length;
+  const nSkip = LEVELS.filter(l => S.levels[l.id]?.status === 'skipped').length;
+  let msg;
+  if (nDone === all) msg = 'You finished the whole journey! 👑 Keep your streak going with reviews and the daily challenge.';
+  else if (!cur) msg = `You've played or tested out of every level! Play the ${nSkip} you skipped to earn their stars.`;
+  else {
+    const next = cur.soon ? 'New levels are on the way! 🚧 Try the Daily Challenge or the Spark Feed.' : `Next up: <b>${cur.e} ${cur.title}</b>. About 2 minutes. Just one?`;
+    msg = (nSkip ? `You tested out of ${nSkip} level${nSkip > 1 ? 's' : ''}. ` : '') + next;
+  }
+  view.appendChild(say(`${hi}${S.name ? ', <b>' + S.name + '</b>' : ''}! ${msg}`, 'happy', 58));
 
   // daily + review chips
   const doneToday = S.daily[dayKey()]?.done;
@@ -42,7 +52,7 @@ export function mapScreen(view) {
     if (i) ladder.appendChild(h('span.zarrow', '›'));
     ladder.appendChild(h('div.zl' + (i < zi ? '.done' : i === zi ? '.here' : ''), h('i', z.e), z.n));
   });
-  view.appendChild(h('div.sectiontitle', h('h3', '🔍 Your zoom-out journey'), h('span.small.muted', `${Object.values(S.levels).filter(x => x.status === 'done').length}/19 levels`)));
+  view.appendChild(h('div.sectiontitle', h('h3', '🔍 Your zoom-out journey'), h('span.small.muted', nSkip ? `${nDone} done · ${nSkip} skipped` : `${nDone}/${all} levels`)));
   view.appendChild(ladder);
 
   // stages

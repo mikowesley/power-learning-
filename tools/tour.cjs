@@ -1,10 +1,10 @@
 // Visits every screen with a sample save and screenshots it.
 const { chromium, devices } = require('playwright');
-const OUT = process.env.OUT, DEV = process.env.DEV || 'iPhone 13';
+const OUT = process.env.OUT, DEV = process.env.DEV || 'phone';
 const ROUTES = (process.env.ROUTES || 'map,feed,review,power,power-plant,more,missions,notes,glossary,badges,ranks,snaps,settings,daily,sandbox,sandbox/circuit,placement').split(',');
 (async () => {
   const b = await chromium.launch();
-  const ctx = DEV === 'laptop' ? await b.newContext({ viewport: { width: 1366, height: 820 } }) : await b.newContext({ ...devices[DEV], deviceScaleFactor: 1 });
+  const ctx = DEV === 'laptop' ? await b.newContext({ viewport: { width: 1366, height: 820 } }) : await b.newContext(DEV === 'phone' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { ...devices[DEV], deviceScaleFactor: 1 });
   const done = Number(process.env.DONE || 4);
   const levels = {}; for (let i = 1; i <= done; i++) levels[i] = { status: 'done', stars: 1 + (i % 3), at: Date.now() - i * 864e5 };
   const t = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5);

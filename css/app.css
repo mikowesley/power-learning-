@@ -243,7 +243,7 @@ body.fullscreen #view{padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b)
 .device.on{filter:drop-shadow(0 0 22px #FFE45C)}
 
 /* swipe sort */
-.sortarea{position:relative;height:300px;margin:6px 0 10px}
+.sortarea{position:relative;height:300px;margin:6px 0 10px;overflow-x:hidden;overflow-y:visible}
 .sortcard{position:absolute;inset:0 18px;background:linear-gradient(160deg,#3B31A0,#271F75);border:2px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sortcard .se{font-size:4.5rem}
 .sortcard .sl{font-size:1.4rem;font-weight:900;margin-top:8px}

@@ -74,6 +74,7 @@ async function route() {
   if (!S.onboarded && name !== 'welcome' && name !== 'placement' && name !== 'lesson') { location.hash = '#/welcome'; return; }
   if (!routes[name]) name = 'map';
   closeSheet(true);
+  document.querySelectorAll('.dragghost').forEach(g => g.remove());
   document.body.classList.remove('fullscreen');
   view.innerHTML = '';
   view.classList.remove('fadein'); void view.offsetWidth; view.classList.add('fadein');
