@@ -50,7 +50,10 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] `tools/check.mjs` now also syntax-checks every JS file.
 - Tests: `tools/stucktest.cjs` (wrong tries → Show me/Skip → Next on screen, for every challenge; `ONLY=circuit,battery,watts,house,stage3,stage45` picks groups) and `tools/play.cjs` now fails if any Next button is off screen.
 
+## Content round 3
+- [x] Spark Feed: 15 more cards for Stages 3-5 (56 total).
+- [x] Daily challenge: 4 new puzzle types unlocked by progress: Battery Trader (level 13+), Homes Powered (12+), Line Loss Lab (15+), Payback Pro (19). Fixed an old bug where "Battery Tower" could show a "NaN V" answer. Test: `tools/dailytest.cjs` checks 400 days of puzzles.
+
 ## Next (ideas, nothing required)
-- [ ] More Spark Feed cards and daily puzzle types for Stages 3–5.
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).
 - [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
