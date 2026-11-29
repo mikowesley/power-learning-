@@ -2,7 +2,8 @@
 import { h, rich, toast, sheet, closeSheet } from '../core/ui.js';
 import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
 
-const nextBtn = (box, last, fn) => { const b = h('button.btn.green', { style: { marginTop: '10px' } }, last ? 'Challenge complete! →' : 'Next →'); b.onclick = fn; box.appendChild(b); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+import { nextButton, helper } from './assist.js';
+const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
 
 // ---------- Long-distance lines ----------
 export function linesGame(el, cfg, done) {
@@ -15,6 +16,17 @@ export function linesGame(el, cfg, done) {
   const row = h('div.choices', { style: { justifyContent: 'center' } });
   const msg = h('div.statusline.info', 'Higher voltage = less current for the same power.');
   box.append(pic, stats, h('b', '⚡ Line voltage'), row, msg);
+  const linesFinish = (skipped, loss) => {
+    won = true; help.finish();
+    if (!skipped) { sfx('win'); confetti(50); }
+    msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
+    msg.textContent = (skipped ? '⏭️ Skipped. At 345 kV only about 2% is lost. ' : `✨ Only ${loss.toFixed(1)}% lost! `) + 'High voltage means low current, and low current means little heat. Big US lines run at 345 kV to 765 kV.';
+    nextBtn(box, false, () => done({ ok: true }));
+  };
+  const help = helper(box, {
+    showMe: () => { [...row.children].find(b => b.textContent === '345 kV').classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Try the glowing voltage. Way more volts = way fewer amps = way less heat.'; },
+    skip: () => linesFinish(true),
+  });
   function draw(kv) {
     const I = kv ? 100e6 / (kv * 1e3) : 0; // amps (simplified, single line)
     const loss = kv ? Math.min(100, 2380 / (kv * kv) * 100) : 0;
@@ -33,10 +45,10 @@ export function linesGame(el, cfg, done) {
   opts.forEach(kv => row.appendChild(h('button.choice', { onclick: e => {
     [...row.children].forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); sfx('click');
     const { loss, melt } = draw(kv);
-    if (melt) { sfx('zap'); buzz([60, 40, 60]); msg.className = 'statusline warn'; msg.textContent = `At ${kv} kV you'd need over 7,000 amps. The wires would overheat and sag long before the city. Way more volts!`; }
-    else if (loss >= 5) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `${loss.toFixed(0)}% wasted as heat. Lots of current = lots of heat. Go higher!`; }
-    else if (!won) { won = true; sfx('win'); confetti(50); msg.className = 'statusline ok'; msg.textContent = `✨ Only ${loss.toFixed(1)}% lost! High voltage means low current, and low current means little heat. Big US lines run at 345 kV to 765 kV.`; nextBtn(box, false, () => done({ ok: true })); }
-    else { msg.className = 'statusline ok'; msg.textContent = `${loss.toFixed(1)}% lost. Also great!`; }
+    if (won) { msg.className = 'statusline ok'; msg.textContent = `${melt ? 'That one melts!' : loss.toFixed(1) + '% lost.'} Tap Next when you're ready.`; return; }
+    if (melt) { help.miss(); sfx('zap'); buzz([60, 40, 60]); msg.className = 'statusline warn'; msg.textContent = `At ${kv} kV you'd need over 7,000 amps. The wires would overheat and sag long before the city. Way more volts!`; }
+    else if (loss >= 5) { help.miss(); sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `${loss.toFixed(0)}% wasted as heat. Lots of current = lots of heat. Go higher!`; }
+    else linesFinish(false, loss);
   } }, kv + ' kV')));
   draw(0);
 }
@@ -75,12 +87,21 @@ export function gridGame(el, cfg, done) {
     stats.innerHTML = '';
     stats.append(h('div', h('b', Math.round(sup) + ' MW'), h('span', 'supply')), h('div', h('b', Math.round(dem) + ' MW'), h('span', 'demand')), h('div', h('b', `${Math.round(Math.max(0, DUR - t))}s`), h('span', 'left in shift')));
   }
+  let auto = false;
+  const help = helper(box, {
+    idleMs: 90000,
+    showMe: () => { if (running) return; box.querySelectorAll('.againbtn').forEach(b => b.remove()); t = 0; gasOut = 40; gas.value = 40; batt = 0; battLeft = 3; dr = 0; drLeft = 2; inBand = 0; badFor = 0; freq = 60; auto = true; box.appendChild(go); go.click(); msg.textContent = '💡 Autopilot: watch how the gas slider follows demand, and the battery jumps in when a plant trips.'; },
+    skip: () => { running = false; box.querySelectorAll('.againbtn').forEach(b => b.remove()); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Operators raise output when frequency falls below 60 Hz, lower it when it rises, and use batteries and demand response for sudden emergencies.'; nextBtn(box, true, () => done({ ok: true })); },
+  });
+  if (cfg._fails) help.show();
   draw(500, 520);
   go.onclick = () => {
     go.remove(); running = true; sfx('whoosh');
     let t0 = performance.now();
     const loop = now => {
+      if (!running) return;
       const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; t += dt;
+      if (auto) { const need = demandAt(t) - solarAt(t) - nuclear(t) - (batt > 0 ? 150 : 0); gas.value = Math.max(0, Math.min(100, need / 5 + (need / 5 - gasOut) * 0.6)); if (freq < 59.85) { battB.click(); drB.click(); } }
       gasOut += (+gas.value - gasOut) * Math.min(1, dt * 1.2); // gas ramps, not instant
       if (batt > 0) batt -= dt; if (dr > 0) dr -= dt;
       const sup = solarAt(t) + nuclear(t) + gasOut * 5 + (batt > 0 ? 150 : 0);
@@ -100,11 +121,13 @@ export function gridGame(el, cfg, done) {
   };
   function end(win, why) {
     running = false;
-    if (win) { sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete! You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; nextBtn(box, true, () => done({ ok: true })); }
+    if (win) { help.finish(); sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete! You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; nextBtn(box, true, () => done({ ok: true })); }
     else {
       sfx('zap'); buzz([100, 50, 100]); document.body.animate([{ filter: 'brightness(.2)' }, { filter: 'none' }], { duration: 900 });
       msg.className = 'statusline warn'; msg.textContent = why === 'blackout' ? '🌑 BLACKOUT! Frequency stayed too far from 60 Hz, so safety systems cut power. Try again: react faster to the events!' : `Balanced only ${Math.round(inBand / DUR * 100)}% of the time. Aim for 60%.`;
-      const again = h('button.btn', '🔁 Try again'); again.onclick = () => { el.innerHTML = ''; gridGame(el, cfg, done); }; box.appendChild(again);
+      cfg._fails = (cfg._fails || 0) + 1; auto = false;
+      const again = h('button.btn.againbtn', '🔁 Try again'); again.onclick = () => { help.finish(); el.innerHTML = ''; gridGame(el, cfg, done); }; box.insertBefore(again, box.querySelector('.helprow'));
+      help.miss(3);
     }
   }
 }
@@ -128,6 +151,17 @@ export function dcGame(el, cfg, done) {
   const msg = h('div.statusline.info', 'Tap options to add them to your plan.');
   box.append(goals, list, msg);
   let won = false;
+  const dcFinish = skipped => {
+    won = true; help.finish();
+    if (!skipped) { sfx('win'); confetti(80); }
+    msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
+    msg.textContent = (skipped ? '⏭️ Skipped. One plan that works: solar + batteries, a wind contract, and a data center that uses less at peak times. ' : '✨ Plan approved! ') + 'Real utilities mix fast clean power, batteries, flexible data centers and special rates so the new giant customer doesn\'t raise everyone else\'s bills.';
+    nextBtn(box, true, () => done({ ok: true }));
+  };
+  const help = helper(box, {
+    showMe: () => { pick.clear(); ['solarbatt', 'wind', 'flex'].forEach(k => pick.add(k)); sfx('click'); draw(); },
+    skip: () => dcFinish(true),
+  });
   function draw() {
     const P = DC_OPTIONS.filter(o => pick.has(o.k));
     const firm = P.reduce((s, o) => s + o.firm, 0), yrs = P.length ? Math.max(...P.map(o => o.yrs)) : 0, bill = P.reduce((s, o) => s + o.bill, 0), co2 = P.reduce((s, o) => s + o.co2, 0);
@@ -141,14 +175,13 @@ export function dcGame(el, cfg, done) {
     g.forEach(x => goals.appendChild(h('div.card', { style: { padding: '10px 12px', borderColor: x.ok ? 'var(--green)' : 'var(--line)' } }, h('div.row', { style: { justifyContent: 'space-between' } }, h('b', x.n), h('span', x.ok ? '✅' : '⬜')), h('div.small.muted', x.t))));
     list.innerHTML = '';
     DC_OPTIONS.forEach(o => list.appendChild(h('button.li', { style: pick.has(o.k) ? { borderColor: 'var(--yellow)', background: 'var(--card2)' } : {}, onclick: () => {
-      if (pick.has(o.k)) pick.delete(o.k); else { if (pick.size >= 3) { msg.className = 'statusline warn'; msg.textContent = 'Only 3 moves! Remove one first.'; sfx('wrong'); return; } pick.add(o.k); }
+      if (won) return;
+      if (pick.has(o.k)) pick.delete(o.k); else { if (pick.size >= 3) { msg.className = 'statusline warn'; msg.textContent = 'Only 3 moves! Tap one of your picks to remove it first.'; sfx('wrong'); help.miss(); return; } pick.add(o.k); }
       sfx('click'); draw();
+      if (!won && pick.size === 3) help.miss();
     } }, h('span.le', o.e), h('div.lx', h('b', o.n), h('span', o.d)), h('span.check' + (pick.has(o.k) ? '.on' : ''), pick.has(o.k) ? '✓' : ''))));
-    if (!won && g.every(x => x.ok)) {
-      won = true; sfx('win'); confetti(80);
-      msg.className = 'statusline ok'; msg.textContent = '✨ Plan approved! Real utilities mix fast clean power, batteries, flexible data centers and special rates so the new giant customer doesn\'t raise everyone else\'s bills.';
-      nextBtn(box, true, () => done({ ok: true }));
-    } else if (!won) { msg.className = 'statusline info'; msg.textContent = `${pick.size}/3 moves picked.`; }
+    if (!won && g.every(x => x.ok)) dcFinish(false);
+    else if (!won) { msg.className = 'statusline info'; msg.textContent = `${pick.size}/3 moves picked.`; }
   }
   draw();
 }

@@ -3,6 +3,14 @@ import { LEVELS } from '../js/data/levels.js';
 import { GLOSSARY, glossKey } from '../js/data/glossary.js';
 import { FEED } from '../js/data/feed.js';
 let bad = 0;
+// every JS file must at least parse
+import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const jsFiles = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? jsFiles(d + '/' + f.name) : f.name.endsWith('.js') ? [d + '/' + f.name] : []);
+for (const f of jsFiles(new URL('../js', import.meta.url).pathname)) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(f) });
+  if (r.status !== 0) { console.log('SYNTAX ERROR in', f.replace(/.*\/js\//, 'js/'), String(r.stderr).split('\n').slice(0, 5).join('\n')); bad++; }
+}
 const scan = (txt, where) => { for (const m of String(txt).matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) { const k = glossKey(m[2] || m[1]); if (!GLOSSARY[k]) { console.log('MISSING TERM', k, 'in', where); bad++; } } };
 for (const l of LEVELS) {
   if (l.soon) continue;

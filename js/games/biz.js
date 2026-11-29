@@ -2,7 +2,8 @@
 import { h, rich, toast, countUp } from '../core/ui.js';
 import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
 
-const nextBtn = (box, last, fn) => { const b = h('button.btn.green', { style: { marginTop: '10px' } }, last ? 'Challenge complete! →' : 'Next →'); b.onclick = fn; box.appendChild(b); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+import { nextButton, helper } from './assist.js';
+const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
 const money = k => (k < 0 ? '−$' : '$') + (Math.abs(k) >= 1000 ? (Math.abs(k) / 1000).toFixed(2).replace(/\.?0+$/, '') + 'M' : Math.round(Math.abs(k)) + 'k');
 
 // ---------- Rate case ----------
@@ -23,6 +24,11 @@ export function rateCaseGame(el, cfg, done) {
   const msg = h('div.statusline.info', 'Tap investments to add them to your proposal ($ millions).');
   const go = h('button.btn', '📨 Submit to the commission');
   box.append(list, res, msg, go);
+  let rcDone = false;
+  const help = helper(box, {
+    showMe: () => { pick.clear(); ['poles', 'storm', 'meters', 'sub'].forEach(k => pick.add(k)); draw(); go.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Propose only useful, "prudent" investments: poles, storm hardening, smart meters and the data center substation. Now submit!'; },
+    skip: () => { rcDone = true; go.remove(); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Regulators approve useful investments (poles, storm hardening, meters) and reject luxuries like a fancy headquarters. The utility earns about 10% a year on what\'s approved.'; nextBtn(box, false, () => done({ ok: true })); },
+  });
   const calc = (onlyOk) => { let base = 0, bill = 0, rel = 0; RC.forEach(o => { if (!pick.has(o.k) || (onlyOk && !o.ok)) return; base += o.cost; if (!o.dc) bill += o.cost * 0.06; rel += o.rel; }); return { base, profit: base * 0.1, bill, rel }; };
   function draw() {
     list.innerHTML = '';
@@ -33,14 +39,16 @@ export function rateCaseGame(el, cfg, done) {
     res.append(h('div', h('b', `$${c.base}M`), h('span', 'proposed')), h('div', h('b', `$${c.profit.toFixed(1)}M`), h('span', 'yearly profit if approved')), h('div', h('b', `+$${c.bill.toFixed(1)}`), h('span', 'per home, per month')));
   }
   go.onclick = () => {
-    if (!pick.size) { sfx('wrong'); return; }
+    if (rcDone) return;
+    if (!pick.size) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = 'Pick at least one investment first.'; help.miss(); return; }
     const c = calc(true);
     const notes = RC.filter(o => pick.has(o.k)).map(o => `${o.ok ? '✅' : '❌'} ${o.n}: ${o.why}`);
     const win = c.profit >= 12 && c.bill <= 8;
     sfx(win ? 'win' : 'wrong'); if (win) confetti(70);
     msg.className = 'statusline ' + (win ? 'ok' : 'warn');
     msg.innerHTML = `<div style="text-align:left">${notes.map(n => `<div style="margin:4px 0">${n}</div>`).join('')}<div style="margin-top:8px"><b>Approved: $${c.base}M → $${c.profit.toFixed(1)}M/yr profit, +$${c.bill.toFixed(1)}/mo per home.</b> ${win ? 'Deal! You earn money by investing in useful things, and the regulator protects customers.' : c.profit < 12 ? 'Not enough approved investment to hit $12M.' : 'Bills would rise too much. Drop something.'}</div></div>`;
-    if (win) { go.remove(); nextBtn(box, false, () => done({ ok: true })); }
+    if (win) { rcDone = true; help.finish(); go.remove(); nextBtn(box, false, () => done({ ok: true })); }
+    else help.miss();
   };
   draw();
 }
@@ -52,13 +60,18 @@ const CREDITS = [{ k: 'itc', e: '🏁', n: 'Finish by end of 2027 and claim the 
 export function projectGame(el, cfg, done) {
   const box = h('div.stack'); el.appendChild(box);
   const st = { site: null, deal: null, credit: null };
+  let changedPick = false;
   box.append(h('div.goalbox', h('span.gn', '🌞'), h('div', { html: 'Plan a <b>100 kW</b> solar system on a warehouse roof. It costs <b>$200,000</b> to build ($2/watt) and <b>$2,000 a year</b> to maintain. Get the <b>payback under 8 years</b>.' })));
-  const sec = (title, arr, key) => { const wrap = h('div', h('b', title)); const row = h('div.list', { style: { marginTop: '6px' } }); arr.forEach(o => row.appendChild(h('button.li', { 'data-k': o.k, onclick: () => { st[key] = o; sfx('click'); draw(); } }, h('span.le', o.e), h('div.lx', h('b', o.n), h('span', o.d || `${o.y.toLocaleString()} kWh per kW each year`)), h('span.check')))); wrap.appendChild(row); return [wrap, row]; };
+  const sec = (title, arr, key) => { const wrap = h('div', h('b', title)); const row = h('div.list', { style: { marginTop: '6px' } }); arr.forEach(o => row.appendChild(h('button.li', { 'data-k': o.k, onclick: () => { if (won) return; st[key] = o; changedPick = true; sfx('click'); draw(); } }, h('span.le', o.e), h('div.lx', h('b', o.n), h('span', o.d || `${o.y.toLocaleString()} kWh per kW each year`)), h('span.check')))); wrap.appendChild(row); return [wrap, row]; };
   const [w1, r1] = sec('📍 Pick a site', SITES, 'site'), [w2, r2] = sec('🤝 How you\'ll sell the power', DEALS, 'deal'), [w3, r3] = sec('🧾 Federal tax credit', CREDITS, 'credit');
   const res = h('div.card');
   const msg = h('div.statusline.info', 'Make a pick in each section.');
   box.append(w1, w2, w3, res, msg);
   let won = false;
+  const help = helper(box, {
+    showMe: () => { st.site = SITES[0]; st.deal = DEALS[0]; st.credit = CREDITS[0]; sfx('click'); draw(); },
+    skip: () => { won = true; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Sunny site + net metering + the 30% credit = about 6 years. More sun, better prices and incentives all shrink payback.'; nextBtn(box, false, () => done({ ok: true })); },
+  });
   function draw() {
     [[r1, 'site'], [r2, 'deal'], [r3, 'credit']].forEach(([r, k]) => [...r.children].forEach(b => { const on = st[k]?.k === b.dataset.k; b.style.borderColor = on ? 'var(--yellow)' : ''; const c = b.querySelector('.check'); c.classList.toggle('on', on); c.textContent = on ? '✓' : ''; }));
     if (!st.site || !st.deal || !st.credit) { res.innerHTML = '<span class="muted">Your numbers will show up here.</span>'; return; }
@@ -66,8 +79,9 @@ export function projectGame(el, cfg, done) {
     res.innerHTML = '';
     res.append(h('div.gridstat', h('div', h('b', Math.round(kwh / 1000) + 'k kWh'), h('span', 'made per year')), h('div', h('b', '$' + Math.round(profit).toLocaleString()), h('span', 'profit per year')), h('div', h('b', { style: { color: pb <= 8 ? 'var(--green)' : 'var(--red)' } }, pb.toFixed(1) + ' yrs'), h('span', 'payback'))),
       h('p.small.muted', { style: { margin: '8px 0 0' } }, `Payback = upfront cost $${Math.round(cost).toLocaleString()} ÷ profit $${Math.round(profit).toLocaleString()}/yr. Panels usually last 25+ years, so everything after payback is profit.`));
-    if (pb <= 8 && !won) { won = true; sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years! More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; nextBtn(box, false, () => done({ ok: true })); }
-    else if (!won) { msg.className = 'statusline warn'; msg.textContent = `${pb.toFixed(1)} years is too long. Try more sun, a better deal, or the tax credit.`; }
+    if (pb <= 8 && !won) { won = true; help.finish(); sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years! More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; nextBtn(box, false, () => done({ ok: true })); }
+    else if (!won) { msg.className = 'statusline warn'; msg.textContent = `${pb.toFixed(1)} years is too long. Try more sun, a better deal, or the tax credit.`; if (changedPick) help.miss(); }
+    changedPick = false;
   }
   draw();
 }
@@ -141,7 +155,14 @@ export function tycoonGame(el, cfg, done) {
     box.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem' } }, win ? '👑' : '🌱'), h('h2', win ? 'You built a power company!' : 'Not quite a tycoon yet'),
       h('div.bigstat', money(v)), h('p.muted', why || (win ? `Company value after ${YEARS} years, from a $1.5M start. ${s.assets.length} projects, ${s.dc ? 'an AI data center contract, ' : ''}and the lights stayed on.` : `Goal: ${money(GOAL)}. Tip: build early so projects earn for more years, use loans wisely, and pair batteries with solar for the big data center deal.`))));
     if (win) nextBtn(box, true, () => done({ ok: true }));
-    else { const again = h('button.btn', '🔁 Play again'); again.onclick = () => { el.innerHTML = ''; tycoonGame(el, cfg, done); }; box.appendChild(again); }
+    else {
+      const again = h('button.btn', '🔁 Play again'); again.onclick = () => { el.innerHTML = ''; tycoonGame(el, cfg, done); }; box.appendChild(again);
+      const help = helper(box, {
+        showMe: () => { box.querySelector('.tips')?.remove(); box.insertBefore(h('div.card.tips', { html: '<b>💡 A winning plan:</b><br>Year 1: borrow $1M, then build the community solar farm and a battery.<br>Year 3: sign the AI data center deal (you\'ll have both!).<br>Every year after: build a battery when you have $1M+, and rooftops with spare cash.<br>Take hail insurance.' }), again); },
+        skip: () => { box.querySelector('.tips')?.remove(); again.remove(); box.appendChild(h('p.muted', '⏭️ Skipped. You can replay Solar Tycoon anytime from the Sandbox.')); nextBtn(box, true, () => done({ ok: true })); },
+      });
+      help.show();
+    }
   }
   box.append(h('div.goalbox', h('span.gn', '🏆'), h('div', { html: `Start a solar company with <b>$1.5M</b> from investors. Each year: handle a surprise, then build projects. Grow your company value to <b>${money(GOAL)}</b> in <b>${YEARS} years</b> without running out of cash.` })));
   const start = h('button.btn', '🚀 Start my company'); start.onclick = () => { sfx('whoosh'); render('event'); };

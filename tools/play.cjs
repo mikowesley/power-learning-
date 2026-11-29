@@ -17,6 +17,18 @@ const DEV = process.env.DEV || 'phone';
   const edge = async e => { await p.click(`rect[data-edge="${e}"]`, { force: true }); await p.waitForTimeout(120); };
   const tool = async t => { if (!(await p.locator(`.part.sel[data-type="${t}"]`).count())) await p.click(`.part[data-type="${t}"]`); await p.waitForTimeout(100); };
   const place = async (t, e) => { await tool(t); await edge(e); };
+  const offscreen = [];
+  async function clickNext() {
+    await dismiss();
+    const nb = p.locator('.nextbtn').last();
+    await nb.waitFor({ timeout: 6000 });
+    await p.waitForTimeout(650);
+    const r = await nb.boundingBox(), vh = p.viewportSize().height;
+    if (!r || r.y < 0 || r.y + r.height > vh) offscreen.push(`${(await nb.textContent()).trim()} at y=${r && Math.round(r.y)} (${await p.locator('.goalbox').first().textContent().catch(() => '')})`.slice(0, 160));
+    nextCount++;
+    await nb.click(); await p.waitForTimeout(350);
+  }
+  let nextCount = 0;
   async function dismiss() { while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); } }
   async function clickText(t) { for (let k = 0; k < 6; k++) { await dismiss(); try { await p.locator('button', { hasText: t }).last().click({ timeout: 3000 }); await p.waitForTimeout(350); return; } catch (e) { if (k === 5) throw e; } } }
   async function answerQuiz(prefix, wrongFirst) {
@@ -40,7 +52,7 @@ const DEV = process.env.DEV || 'phone';
   }
   async function finishLesson(id) {
     await shot(id + '-reward');
-    await clickText('Continue');
+    await clickNext();
     if (await p.locator('.mbox').count()) { await p.click('.mbox', { force: true }); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
@@ -61,12 +73,12 @@ const DEV = process.env.DEV || 'phone';
     if (T === 'combo') { for (const part of cfg.parts) { await solve(part); await p.waitForTimeout(400); } return; }
     if (T === 'sort') {
       for (const it of cfg.items) { await p.locator('.sortlabels button').nth(it.side === 'l' ? 0 : 1).click(); await p.waitForTimeout(800); }
-      await p.waitForTimeout(500); await clickText('Continue'); return;
+      await p.waitForTimeout(500); await clickNext(); return;
     }
-    if (T === 'outlet') { for (const k of ['ground', 'hot', 'neutral']) { await p.locator(`[data-k="${k}"]`).last().click({ force: true }); await p.waitForTimeout(250); } await clickText('Next'); return; }
-    if (T === 'versus') { for (const R of cfg.rounds) { const w = R.opts[0].c >= R.opts[1].c ? 0 : 1; await p.locator('.stack > div > button.card').nth(w).click(); await p.waitForTimeout(300); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); } return; }
-    if (T === 'bill') { for (const A of cfg.asks) { await p.locator(`.card [data-k="${A.k}"]`).click(); await p.waitForTimeout(250); } await clickText('Continue'); return; }
-    if (T === 'order') { for (const st of cfg.steps) { await p.locator('button.li', { hasText: st.t }).click(); await p.waitForTimeout(250); } await clickText('Continue'); return; }
+    if (T === 'outlet') { for (const k of ['ground', 'hot', 'neutral']) { await p.locator(`[data-k="${k}"]`).last().click({ force: true }); await p.waitForTimeout(250); } await clickNext(); return; }
+    if (T === 'versus') { for (const R of cfg.rounds) { const w = R.opts[0].c >= R.opts[1].c ? 0 : 1; await p.locator('.stack > div > button.card').nth(w).click(); await p.waitForTimeout(300); await clickNext(); await p.waitForTimeout(300); } return; }
+    if (T === 'bill') { for (const A of cfg.asks) { await p.locator(`.card [data-k="${A.k}"]`).click(); await p.waitForTimeout(250); } await clickNext(); return; }
+    if (T === 'order') { for (const st of cfg.steps) { await p.locator('button.li', { hasText: st.t }).click(); await p.waitForTimeout(250); } await clickNext(); return; }
     if (T === 'breaker') {
       for (const R of cfg.rounds) {
         // backtracking assignment
@@ -80,7 +92,7 @@ const DEV = process.env.DEV || 'phone';
         }
         await shot('breaker-' + R.apps.length);
         await clickText('Flip the breakers'); await p.waitForTimeout(300);
-        await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400);
+        await clickNext(); await p.waitForTimeout(400);
       }
       return;
     }
@@ -89,7 +101,7 @@ const DEV = process.env.DEV || 'phone';
         if (R.boosts) { for (const t of ['Stronger magnet', 'More coil loops']) await p.locator('button.choice', { hasText: t }).click(); }
         for (let k = 0; k < 90; k++) { await p.locator('button', { hasText: 'Crank!' }).click(); await p.waitForTimeout(40); if (await p.locator('button.btn.green').count()) break; }
         await shot('crank-' + R.need);
-        await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400);
+        await clickNext(); await p.waitForTimeout(400);
       }
       return;
     }
@@ -97,38 +109,38 @@ const DEV = process.env.DEV || 'phone';
       await clickText('Start the day');
       await p.evaluate(() => { const iv = setInterval(() => { const g = document.querySelector('input.range'); if (!g) return clearInterval(iv); const dem = parseFloat([...document.querySelectorAll('.gridstat b')][1]?.textContent || '0'); const lv = parseFloat((document.querySelector('svg text')?.textContent || '').replace(/[^0-9.]/g, '')) || 50; g.value = Math.min(100, dem / (8 * (0.6 + lv / 250))); }, 80); });
       await p.waitForTimeout(12000); await shot('dam-mid'); await p.waitForTimeout(13500);
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+      await clickNext(); await p.waitForTimeout(300); return;
     }
     if (T === 'solar') {
       await p.locator('input.range').evaluate(e => { e.value = 45; e.dispatchEvent(new Event('input')); }); await p.waitForTimeout(300); await shot('solar1');
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300);
+      await clickNext(); await p.waitForTimeout(300);
       await p.locator('button.choice').nth(0).click(); await p.locator('button.choice').nth(1).click(); await p.waitForTimeout(300); await shot('solar2');
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300);
+      await clickNext(); await p.waitForTimeout(300);
       await p.locator('button', { hasText: 'South' }).click(); await p.waitForTimeout(300);
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+      await clickNext(); await p.waitForTimeout(300); return;
     }
     if (T === 'mix') {
       for (const [n, c] of [['Nuclear', 3], ['Natural gas', 3], ['Wind', 2], ['Solar', 1], ['Hydro', 1]]) for (let k = 0; k < c; k++) { await p.locator(`[aria-label="Add ${n}"]`).click(); await p.waitForTimeout(60); }
       await p.waitForTimeout(300); await shot('mix');
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+      await clickNext(); await p.waitForTimeout(300); return;
     }
     if (T === 'storage') {
       const rows = p.locator('.list button.li');
       for (const [i, n] of [[0, 1], [2, 1], [4, 2], [5, 2]]) for (let k = 0; k < n; k++) { await rows.nth(i).click(); await p.waitForTimeout(80); }
       await shot('storage'); await clickText('Run the day'); await p.waitForTimeout(300);
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+      await clickNext(); await p.waitForTimeout(300); return;
     }
-    if (T === 'lines') { await p.locator('button.choice', { hasText: '13 kV' }).click(); await p.waitForTimeout(200); await shot('lines-melt'); await p.locator('button.choice', { hasText: '345 kV' }).click(); await p.waitForTimeout(300); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'lines') { await p.locator('button.choice', { hasText: '13 kV' }).click(); await p.waitForTimeout(200); await shot('lines-melt'); await p.locator('button.choice', { hasText: '345 kV' }).click(); await p.waitForTimeout(300); await clickNext(); await p.waitForTimeout(300); return; }
     if (T === 'grid') {
       await clickText('Start shift');
       await p.evaluate(() => { const iv = setInterval(() => { const g = document.querySelector('input.range'); if (!g || !g.isConnected) return clearInterval(iv); const b = [...document.querySelectorAll('.gridstat b')].map(x => parseFloat(x.textContent)); const sup = b[0], dem = b[1]; g.value = Math.max(0, Math.min(100, +g.value + (dem - sup) / 15)); const hz = parseFloat(document.querySelector('svg text')?.textContent); if (hz < 59.8) { document.querySelectorAll('.row .btn').forEach(x => x.click()); } }, 100); });
       await p.waitForTimeout(20000); await shot('grid-mid'); await p.waitForTimeout(21500);
       await shot('grid-end');
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return;
+      await clickNext(); await p.waitForTimeout(300); return;
     }
-    if (T === 'datacenter') { for (const n of ['Solar farm', 'Wind farm', 'uses less at peak']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('dc'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
-    if (T === 'ratecase') { for (const n of ['wooden poles', 'Storm-harden', 'Smart meters', 'data center']) await p.locator('button.li', { hasText: n }).click(); await clickText('Submit'); await p.waitForTimeout(300); await shot('ratecase'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
-    if (T === 'project') { for (const n of ['Sunny Southwest', 'Net metering', 'Finish by end of 2027']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('project'); await p.locator('button.btn.green').last().click(); await p.waitForTimeout(300); return; }
+    if (T === 'datacenter') { for (const n of ['Solar farm', 'Wind farm', 'uses less at peak']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('dc'); await clickNext(); await p.waitForTimeout(300); return; }
+    if (T === 'ratecase') { for (const n of ['wooden poles', 'Storm-harden', 'Smart meters', 'data center']) await p.locator('button.li', { hasText: n }).click(); await clickText('Submit'); await p.waitForTimeout(300); await shot('ratecase'); await clickNext(); await p.waitForTimeout(300); return; }
+    if (T === 'project') { for (const n of ['Sunny Southwest', 'Net metering', 'Finish by end of 2027']) await p.locator('button.li', { hasText: n }).click(); await p.waitForTimeout(300); await shot('project'); await clickNext(); await p.waitForTimeout(300); return; }
     if (T === 'tycoon') {
       await clickText('Start my company');
       const cash = async () => { const t = await p.locator('.gridstat b').first().textContent(); const v = parseFloat(t.replace(/[^0-9.]/g, '')) * (t.includes('M') ? 1000 : 1); return t.includes('−') ? -v : v; };
@@ -141,7 +153,7 @@ const DEV = process.env.DEV || 'phone';
       }
       await shot('tycoon-end');
       console.log('TYCOON', await p.locator('.bigstat').textContent());
-      await p.locator('button.btn.green').last().click(); await p.waitForTimeout(400); return;
+      await clickNext(); await p.waitForTimeout(400); return;
     }
     throw new Error('no solver for ' + T);
   }
@@ -152,20 +164,20 @@ const DEV = process.env.DEV || 'phone';
       await shot('1-partial');
       for (const e of ['h:0:0', 'h:0:1', 'h:1:0', 'h:1:1']) await place('wire', e);
       await p.waitForTimeout(700); await shot('1-lit');
-      await clickText('Next task');
+      await clickNext();
       await p.click('rect[data-edge="h:0:1"]', { force: true }); await p.waitForTimeout(200);
       await shot('1-menu');
       await clickText('Remove'); await p.waitForTimeout(800); await shot('1-dark');
-      await clickText('Challenge complete');
+      await clickNext();
     }
     if (id === 2) {
       // round 1: 2 cells
       for (let k = 0; k < 2; k++) { await p.locator('.slots').nth(1).locator('.cell').first().click(); await p.waitForTimeout(100); }
-      await shot('2-r1'); await clickText('Power on'); await p.waitForTimeout(300); await clickText('Next device');
+      await shot('2-r1'); await clickText('Power on'); await p.waitForTimeout(300); await clickNext();
       // round 2: flip preset, add 2
       await p.locator('.slots').first().locator('.cell').first().click();
       for (let k = 0; k < 2; k++) { await p.locator('.slots').nth(1).locator('.cell').first().click(); await p.waitForTimeout(100); }
-      await clickText('Power on'); await p.waitForTimeout(300); await shot('2-r2'); await clickText('Next device');
+      await clickText('Power on'); await p.waitForTimeout(300); await shot('2-r2'); await clickNext();
       // round 3: avoid dead (2nd)
       await p.locator('.slots').nth(1).locator('.cell').nth(1).click(); // dead first to test
       await p.locator('.slots').nth(1).locator('.cell').nth(0).click();
@@ -176,29 +188,29 @@ const DEV = process.env.DEV || 'phone';
       const cells = p.locator('.slots').nth(1).locator('.cell:not(.dead)');
       for (let k = 0; k < 4; k++) { await cells.first().click(); await p.waitForTimeout(100); }
       await clickText('Power on'); await p.waitForTimeout(300);
-      await clickText('Challenge complete');
+      await clickNext();
     }
     if (id === 3) {
       const pick = async (v, a) => { await p.locator('.choice', { hasText: new RegExp('^' + v + ' V$') }).click(); await p.locator('.choice', { hasText: new RegExp('^' + a + ' A$') }).click(); await p.waitForTimeout(200); };
-      await pick(5, 2); await shot('3-r1'); await clickText('Next');
-      await pick(9, 2); await clickText('Next');
-      await pick(20, 3); await clickText('Next');
+      await pick(5, 2); await shot('3-r1'); await clickNext();
+      await pick(9, 2); await clickNext();
+      await pick(20, 3); await clickNext();
       await p.locator('.choice', { hasText: 'Some tie' }).click(); await clickText('Race');
       await p.waitForTimeout(3900); await shot('3-race');
-      await clickText('Challenge complete');
+      await clickNext();
     }
     if (id === 4) {
       await place('switch', 'h:0:1'); await p.waitForTimeout(200); await shot('4-switch-off');
-      await edge('h:0:1'); await p.waitForTimeout(800); await shot('4-switch-on'); await clickText('Next task');
+      await edge('h:0:1'); await p.waitForTimeout(800); await shot('4-switch-on'); await clickNext();
       await place('bulb', 'h:0:0'); await place('bulb', 'h:0:1');
       for (const e of ['v:0:2', 'h:1:1', 'h:1:0']) await place('wire', e);
-      await p.waitForTimeout(800); await shot('4-series'); await clickText('Next task');
+      await p.waitForTimeout(800); await shot('4-series'); await clickNext();
       await place('bulb', 'v:0:1'); await place('bulb', 'v:0:2');
       for (const e of ['h:0:0', 'h:0:1', 'h:1:0', 'h:1:1']) await place('wire', e);
-      await p.waitForTimeout(800); await shot('4-parallel'); await clickText('Next task');
+      await p.waitForTimeout(800); await shot('4-parallel'); await clickNext();
       await p.waitForTimeout(300); await shot('4-short');
       await edge('v:0:1'); await clickText('Remove'); await p.waitForTimeout(800); await shot('4-fixed');
-      await clickText('Challenge complete');
+      await clickNext();
     }
     if (id > 4) { await solve(ALL.find(l => l.id === id).challenge); }
     await p.waitForTimeout(500);
@@ -206,6 +218,7 @@ const DEV = process.env.DEV || 'phone';
     await finishLesson(id);
   }
   await p.goto('http://localhost:8123/#/map'); await p.waitForTimeout(1200); await shot('map');
+  console.log(`Next buttons checked: ${nextCount}, off screen: ${offscreen.length}`); offscreen.forEach(x => console.log('OFFSCREEN ' + x)); if (offscreen.length) errs.push('Next button off screen');
   console.log(errs.join('\n') || 'no errors');
   console.log(await p.evaluate(() => localStorage.getItem('powerup-save-v1').slice(0, 600)));
   await b.close();

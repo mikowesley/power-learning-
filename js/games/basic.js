@@ -2,6 +2,7 @@
 import { h, rich } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
 import { say } from '../core/mascot.js';
+import { nextButton, helper } from './assist.js';
 
 const fmt = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');
 
@@ -28,6 +29,28 @@ export function batteryGame(el, cfg, done) {
     const reset = h('button.btn.ghost.small', { style: { width: '100%' } }, '↩ Empty the holder');
     box.append(head, dev, need, slotRow, meter, h('div.small.muted.center', 'Your batteries:'), trayRow, msg, goBtn, reset);
     const total = () => slots.reduce((s, c) => s + (c ? (c.flip ? -c.v : c.v) : 0), 0);
+    const help = helper(box, {
+      showMe: () => {
+        // empty the holder, un-flip, then fill with good batteries until the push is right
+        slots.forEach((c, i) => { if (c && !c.preset) { tray.push(c); slots[i] = null; } else if (c) c.flip = false; });
+        let t = total();
+        for (let i = 0; i < slots.length && t < R.need - 0.05; i++) {
+          if (slots[i]) continue;
+          const good = tray.find(c => c.v >= 0.5); if (!good) break;
+          slots[i] = { ...good }; tray = tray.filter(x => x !== good); t = total();
+        }
+        draw(); goBtn.classList.add('glowhint');
+        msg.className = 'statusline info'; msg.textContent = `💡 Like this: good batteries, all facing the same way, adding up to ${fmt(R.need)} V. Now tap Power on!`;
+      },
+      skip: () => finish(true),
+    });
+    function finish(skipped) {
+      help.finish();
+      if (!skipped) { dev.classList.add('on'); sfx('win'); buzz([20, 30, 20]); confetti(50); }
+      msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.innerHTML = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
+      goBtn.remove(); reset.remove();
+      nextButton(box, r + 1 < rounds.length ? 'Next device →' : 'Next: the quiz! →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
+    }
     function draw() {
       slotRow.innerHTML = '';
       slots.forEach((c, i) => {
@@ -55,14 +78,9 @@ export function batteryGame(el, cfg, done) {
       const flipped = slots.some(c => c && c.flip);
       const dead = slots.some(c => c && c.v < 0.5);
       if (Math.abs(t - R.need) < 0.05 && slots.every(c => c) && !dead) {
-        dev.classList.add('on'); sfx('win'); buzz([20, 30, 20]); confetti(50);
-        msg.className = 'statusline ok'; msg.innerHTML = '✨ ' + R.win;
-        goBtn.remove(); reset.remove();
-        const next = h('button.btn.green', r + 1 < rounds.length ? 'Next device →' : 'Challenge complete! →');
-        next.onclick = () => { r++; if (r < rounds.length) start(); else done({ ok: true }); };
-        box.appendChild(next);
+        finish(false);
       } else {
-        sfx('wrong'); buzz(30);
+        sfx('wrong'); buzz(30); help.miss();
         msg.className = 'statusline warn';
         if (t > R.need + 0.05) msg.textContent = `Too much push! ${fmt(t)} V could burn it out. It needs ${fmt(R.need)} V.`;
         else if (flipped) msg.textContent = `Only ${fmt(t)} V. One battery is backwards, pushing against the others! Tap it to flip it.`;
@@ -86,7 +104,7 @@ export function wattsGame(el, cfg, done) {
     const R = rounds[r];
     box.innerHTML = '';
     if (R.race) return race(R);
-    let V = null, A = null;
+    let V = null, A = null, hint = null;
     const head = h('div.goalbox', h('span.gn', `${r + 1}/${rounds.length}`), h('div', { html: rich(R.text) }));
     const big = h('div.card.center', { style: { fontSize: '1.5rem', fontWeight: 900 } });
     const vRow = h('div.choices'), aRow = h('div.choices');
@@ -96,21 +114,29 @@ export function wattsGame(el, cfg, done) {
       const W = V != null && A != null ? V * A : null;
       big.innerHTML = `<span style="color:var(--yellow)">${V ?? '?'} V</span> × <span style="color:var(--cyan)">${A ?? '?'} A</span> = <span style="color:var(--green)">${W != null ? fmt(W) : '?'} W</span><div class="small muted" style="font-weight:700">Goal: ${R.target} watts</div>`;
       vRow.innerHTML = ''; aRow.innerHTML = '';
-      cfg.volts.forEach(v => vRow.appendChild(h('button.choice' + (V === v ? '.on' : ''), { onclick: () => { V = v; sfx('click'); check(); } }, v + ' V')));
-      cfg.amps.forEach(a => aRow.appendChild(h('button.choice' + (A === a ? '.on' : ''), { onclick: () => { A = a; sfx('click'); check(); } }, a + ' A')));
+      cfg.volts.forEach(v => vRow.appendChild(h('button.choice' + (V === v ? '.on' : '') + (hint && hint[0] === v ? '.glowhint' : ''), { onclick: () => { V = v; sfx('click'); check(); } }, v + ' V')));
+      cfg.amps.forEach(a => aRow.appendChild(h('button.choice' + (A === a ? '.on' : '') + (hint && hint[1] === a ? '.glowhint' : ''), { onclick: () => { A = a; sfx('click'); check(); } }, a + ' A')));
     };
     let won = false;
+    const sol = (() => { for (const v of cfg.volts) for (const a of cfg.amps) if (Math.abs(v * a - R.target) < 0.01) return [v, a]; })();
+    const help = helper(box, {
+      showMe: () => { hint = sol; draw(); msg.className = 'statusline info'; msg.textContent = `💡 Try the glowing pair: ${sol[0]} V × ${sol[1]} A = ${R.target} W.`; },
+      skip: () => finish(true),
+    });
+    function finish(skipped) {
+      won = true; help.finish();
+      if (!skipped) { sfx('win'); buzz([20, 30, 20]); }
+      msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? `⏭️ Skipped. ${sol[0]} V × ${sol[1]} A = ${R.target} W. ` : '✨ ') + R.win;
+      nextButton(box, 'Next →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
+    }
     const check = () => {
       draw();
       if (V == null || A == null || won) return;
       const W = V * A;
       if (Math.abs(W - R.target) < 0.01) {
-        won = true; sfx('win'); buzz([20, 30, 20]);
-        msg.className = 'statusline ok'; msg.textContent = '✨ ' + R.win;
-        const next = h('button.btn.green', 'Next →');
-        next.onclick = () => { r++; if (r < rounds.length) start(); else done({ ok: true }); };
-        box.appendChild(next); next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        finish(false);
       } else {
+        help.miss();
         msg.className = 'statusline ' + (W > R.target ? 'warn' : 'info');
         msg.textContent = W > R.target ? `${fmt(W)} W is too much. Go lower!` : `${fmt(W)} W is not enough. Go higher!`;
       }
@@ -149,9 +175,7 @@ export function wattsGame(el, cfg, done) {
           sfx(correct ? 'win' : 'right');
           msg.className = 'statusline ok';
           msg.innerHTML = (correct ? '🎯 You called it! ' : '👀 Surprise! ') + R.win;
-          const next = h('button.btn.green', 'Challenge complete! →');
-          next.onclick = () => { r++; if (r < rounds.length) start(); else done({ ok: true }); };
-          box.appendChild(next); next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          nextButton(box, 'Next: the quiz! →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
         }
       };
       requestAnimationFrame(tick);
@@ -214,9 +238,7 @@ export function sortGame(el, cfg, done) {
     area.style.height = 'auto';
     area.appendChild(h('div.card.center', h('div', { style: { fontSize: '3rem' } }, score === items.length ? '🏆' : '👏'), h('h2', `${score} / ${items.length} sorted right!`)));
     if (score === items.length) confetti(60);
-    const next = h('button.btn.green', { style: { marginTop: '12px' } }, 'Continue →');
-    next.onclick = () => done({ ok: true, score, total: items.length });
-    box.appendChild(next);
+    nextButton(box, 'Next →', () => done({ ok: true, score, total: items.length }));
   }
   show();
 }

@@ -2,7 +2,8 @@
 import { h, rich } from '../core/ui.js';
 import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
 
-const nextBtn = (box, last, fn) => { const b = h('button.btn.green', { style: { marginTop: '10px' } }, last ? 'Challenge complete! →' : 'Next →'); b.onclick = fn; box.appendChild(b); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+import { nextButton, helper } from './assist.js';
+const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
 const bulbSVG = (on) => `<svg viewBox="-30 -30 60 70" width="54"><circle r="${on ? 28 : 0}" fill="#FFE45C" opacity="${on * .5}"/><circle r="16" fill="${on > .2 ? '#FFF6B0' : '#C9CFE0'}" stroke="#fff" stroke-width="2.5" opacity="${.5 + on / 2}"/><rect x="-8" y="14" width="16" height="12" rx="3" fill="#9AA3B5"/></svg>`;
 
 // ---------- Generator crank ----------
@@ -36,6 +37,21 @@ export function crankGame(el, cfg, done) {
     tapBtn.onclick = () => { speed = Math.min(speed + 0.9, 9); };
     const msg = h('div.statusline.info', `Goal: light ${R.need} bulb${R.need > 1 ? 's' : ''} and keep ${R.need > 1 ? 'them' : 'it'} glowing for 2 seconds.`);
     box.append(head, wheel, meter, bulbs, toggles, tapBtn, msg);
+    const finish = skipped => {
+      won = true; help.finish(); tapBtn.classList.remove('glowhint');
+      if (!skipped) { sfx('win'); confetti(60); buzz([20, 30, 20]); }
+      msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
+      nextBtn(box, r + 1 === cfg.rounds.length, () => { cancelAnimationFrame(raf); r++; r < cfg.rounds.length ? start() : done({ ok: true }); });
+    };
+    const help = helper(box, {
+      idleMs: 15000,
+      showMe: () => {
+        if (R.boosts) { magnet = 2; coils = 2; toggles.querySelectorAll('button').forEach(b => b.classList.add('on')); }
+        tapBtn.classList.add('glowhint');
+        msg.className = 'statusline info'; msg.textContent = R.boosts ? '💡 Both upgrades are on now. Tap the glowing Crank! button fast and keep going for 2 seconds.' : '💡 Tap the glowing Crank! button fast, about 4 times a second, and keep going for 2 seconds.';
+      },
+      skip: () => finish(true),
+    });
     const svg = wheel.querySelector('svg'), rotor = wheel.querySelector('#rotor');
     const ang = e => { const b = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)); };
     wheel.addEventListener('pointerdown', e => { last = ang(e); wheel.setPointerCapture(e.pointerId); });
@@ -52,7 +68,7 @@ export function crankGame(el, cfg, done) {
       const lit = Math.min(R.need, V / 1.5);
       bulbs.innerHTML = Array.from({ length: R.need }, (_, i) => bulbSVG(Math.max(0, Math.min(1, lit - i)))).join('');
       if (!won) {
-        if (lit >= R.need - 0.05) { held += dt; if (held > 2) { won = true; sfx('win'); confetti(60); buzz([20, 30, 20]); msg.className = 'statusline ok'; msg.textContent = '✨ ' + R.win; nextBtn(box, r + 1 === cfg.rounds.length, () => { cancelAnimationFrame(raf); r++; r < cfg.rounds.length ? start() : done({ ok: true }); }); } }
+        if (lit >= R.need - 0.05) { held += dt; if (held > 2) finish(false); }
         else held = Math.max(0, held - dt);
       }
       if (box.isConnected) raf = requestAnimationFrame(loop);
@@ -92,6 +108,20 @@ export function damGame(el, cfg, done) {
     stats.append(h('div', h('b', Math.round(out) + ' MW'), h('span', 'your output')), h('div', h('b', { style: { color: ok ? 'var(--green)' : 'var(--red)' } }, Math.round(dem) + ' MW'), h('span', 'city demand')), h('div', h('b', Math.round(good / Math.max(t, 0.01) * 100) + '%'), h('span', 'time matched')));
   }
   const output = () => level > 2 ? gate.value * 8 * (0.6 + level / 250) : 0;
+  let auto = false, damDone = false;
+  const damFinish = skipped => {
+    damDone = true; help.finish(); running = false;
+    if (!skipped) { sfx('win'); confetti(70); }
+    msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
+    msg.textContent = skipped ? '⏭️ Skipped. Dam operators open the gates wider for the morning and evening peaks and save water at night.' : `✨ You matched demand ${Math.round(good / DUR * 100)}% of the day! Hydro is great at this: gates open and close in minutes.`;
+    box.querySelectorAll('.againbtn').forEach(b => b.remove());
+    nextBtn(box, true, () => done({ ok: true }));
+  };
+  const help = helper(box, {
+    idleMs: 60000,
+    showMe: () => { if (running) return; box.querySelectorAll('.againbtn').forEach(b => b.remove()); auto = true; level = 80; t = 0; good = 0; box.appendChild(go); go.click(); msg.textContent = '💡 Watch: the gate follows the city\'s demand all day. Wider for the peaks, narrower at night.'; },
+    skip: () => damFinish(true),
+  });
   draw(output(), demandAt(0));
   gate.oninput = () => { if (!running) draw(output(), demandAt(t)); };
   go.onclick = () => {
@@ -100,6 +130,8 @@ export function damGame(el, cfg, done) {
     const loop = now => {
       const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
       t += dt;
+      if (!running) return;
+      if (auto) gate.value = Math.min(100, demandAt(t) / (8 * (0.6 + level / 250)));
       const out = output(), dem = demandAt(t);
       level = Math.max(0, Math.min(100, level - gate.value * 0.035 * dt + 0.9 * dt));
       if (Math.abs(out - dem) <= dem * 0.12) good += dt;
@@ -107,10 +139,11 @@ export function damGame(el, cfg, done) {
       if (t < DUR) requestAnimationFrame(loop);
       else {
         const pct = good / DUR;
-        if (pct >= 0.6) { sfx('win'); confetti(70); msg.className = 'statusline ok'; msg.textContent = `✨ You matched demand ${Math.round(pct * 100)}% of the day! Hydro is great at this: gates open and close in minutes.`; nextBtn(box, true, () => done({ ok: true })); }
+        if (pct >= 0.6) damFinish(false);
         else {
+          running = false; help.miss(3);
           sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `You matched demand ${Math.round(pct * 100)}% of the day. Aim for 60%. Tip: open the gate wider for the morning and evening peaks, and save water at night.`;
-          const again = h('button.btn', '🔁 Try the day again'); again.onclick = () => { again.remove(); level = 80; t = 0; good = 0; box.appendChild(go); go.click(); }; box.appendChild(again);
+          const again = h('button.btn.againbtn', '🔁 Try the day again'); again.onclick = () => { again.remove(); level = 80; t = 0; good = 0; box.appendChild(go); go.click(); }; box.insertBefore(again, box.querySelector('.helprow'));
         }
       }
     };
@@ -132,23 +165,43 @@ export function solarGame(el, cfg, done) {
     box.innerHTML = '';
     box.append(h('div.goalbox', h('span.gn', `${r + 1}/3`), h('div', { html: R.text })));
     const msg = h('div.statusline.info', ' ');
+    let won = false, showMeFn = () => {};
+    const finish = (skipped, text) => {
+      won = true; help.finish();
+      if (!skipped) { sfx('win'); confetti(50); }
+      msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + text;
+      nextBtn(box, r === rounds.length - 1, () => { r++; r < rounds.length ? start() : done({ ok: true }); });
+    };
+    const WIN = { tilt: 'Facing the sun head-on catches the most light. Big solar farms often use trackers that tilt panels all day!', shade: 'Shade is solar\'s worst enemy. Even partial shade can slash output. Clean panels help too.', face: 'South! In the US, the sun arcs across the southern sky, so south-facing panels catch the most light. West-facing ones make more in the late afternoon, which can help with the evening peak.' };
+    const help = helper(box, { showMe: () => showMeFn(), skip: () => finish(true, WIN[R.k]) });
     if (R.k === 'face') {
       const row = h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' } });
       [['⬆️', 'North'], ['⬇️', 'South'], ['⬅️', 'West'], ['➡️', 'East']].forEach(([e, d]) => row.appendChild(h('button.btn.ghost', { onclick: () => {
-        if (d === 'South') { sfx('win'); bulbBurst(); msg.className = 'statusline ok'; msg.textContent = '✅ South! In the US, the sun arcs across the southern sky, so south-facing panels catch the most light. West-facing ones make more in the late afternoon, which can help with the evening peak.'; nextBtn(box, true, () => done({ ok: true })); }
-        else { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = d === 'North' ? 'North-facing panels in the US point away from the sun most of the day.' : `${d}-facing works OK, but only catches strong sun for half the day.`; }
+        if (won) return;
+        if (d === 'South') { bulbBurst(); finish(false, WIN.face); }
+        else { sfx('wrong'); help.miss(); msg.className = 'statusline warn'; msg.textContent = d === 'North' ? 'North-facing panels in the US point away from the sun most of the day.' : `${d}-facing works OK, but only catches strong sun for half the day.`; }
       } }, e + ' ' + d)));
-      box.append(h('div.card.center', { style: { fontSize: '3rem' } }, '🧭🏠☀️'), row, msg);
+      box.insertBefore(h('div.card.center', { style: { fontSize: '3rem' } }, '🧭🏠☀️'), box.querySelector('.helprow'));
+      box.insertBefore(row, box.querySelector('.helprow')); box.insertBefore(msg, box.querySelector('.helprow'));
+      showMeFn = () => { [...row.children].find(b => b.textContent.includes('South')).classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Think about where the sun is at noon in the US sky. Try the glowing one!'; };
       return;
     }
-    let tilt = 10, shade = R.k === 'shade', dust = R.k === 'shade', won = false;
+    let tilt = 10, shade = R.k === 'shade', dust = R.k === 'shade';
     if (R.k === 'shade') tilt = 45;
     const pic = h('div.card', { style: { padding: '6px' } });
     const meter = h('div.meter', h('span', '☀️ Panel output'), h('span.mv', '0%'));
     const ctrl = h('div');
-    box.append(pic, meter, ctrl, msg);
-    if (R.k === 'tilt') { const s = h('input.range', { type: 'range', min: 0, max: 90, value: tilt, 'aria-label': 'Panel tilt' }); s.oninput = () => { tilt = +s.value; draw(); }; ctrl.append(h('b', '📐 Tilt the panel'), s); }
-    else ctrl.append(h('div.choices', h('button.choice', { onclick: e => { if (!shade) return; shade = false; sfx('whoosh'); e.currentTarget.classList.add('on'); draw(); } }, '🌳✂️ Trim the tree'), h('button.choice', { onclick: e => { if (!dust) return; dust = false; sfx('pop'); e.currentTarget.classList.add('on'); draw(); } }, '🧽 Wash the panel')));
+    [pic, meter, ctrl, msg].forEach(x => box.insertBefore(x, box.querySelector('.helprow')));
+    if (R.k === 'tilt') {
+      const s = h('input.range', { type: 'range', min: 0, max: 90, value: tilt, 'aria-label': 'Panel tilt' });
+      s.oninput = () => { tilt = +s.value; draw(); };
+      s.onchange = () => { if (!won) help.miss(); };
+      ctrl.append(h('b', '📐 Tilt the panel'), s);
+      showMeFn = () => { tilt = 45; s.value = 45; msg.textContent = '💡 The sun is 45° up, so tilt the panel to 45° to face it head-on.'; draw(); };
+    } else {
+      ctrl.append(h('div.choices', h('button.choice', { onclick: e => { if (!shade) return; shade = false; sfx('whoosh'); e.currentTarget.classList.add('on'); draw(); } }, '🌳✂️ Trim the tree'), h('button.choice', { onclick: e => { if (!dust) return; dust = false; sfx('pop'); e.currentTarget.classList.add('on'); draw(); } }, '🧽 Wash the panel')));
+      showMeFn = () => { ctrl.querySelectorAll('button:not(.on)').forEach(b => b.classList.add('glowhint')); msg.className = 'statusline info'; msg.textContent = '💡 Tap both glowing buttons: trim the tree and wash the panel.'; };
+    }
     function draw() {
       const eff = Math.max(0, Math.cos((tilt - 45) * Math.PI / 180)) * (shade ? 0.3 : 1) * (dust ? 0.85 : 1);
       const pct = Math.round(eff * 100);
@@ -159,11 +212,8 @@ export function solarGame(el, cfg, done) {
         ${shade ? '<g><rect x="215" y="70" width="12" height="75" fill="#7A4E2D"/><circle cx="221" cy="62" r="42" fill="#2E8B57"/><circle cx="195" cy="80" r="28" fill="#3CA66B"/></g>' : '<rect x="215" y="115" width="12" height="30" fill="#7A4E2D"/>'}
         <text x="10" y="20" font-size="13" font-weight="900" fill="#123">tilt ${tilt}°</text></svg>`;
       meter.querySelector('.mv').textContent = pct + '%';
-      if (!won && pct >= 95) {
-        won = true; sfx('win'); confetti(50);
-        msg.className = 'statusline ok'; msg.textContent = R.k === 'tilt' ? '✨ Facing the sun head-on catches the most light. Big solar farms often use trackers that tilt panels all day!' : '✨ Shade is solar\'s worst enemy. Even partial shade can slash output. Clean panels help too.';
-        nextBtn(box, false, () => { r++; start(); });
-      } else if (!won) { msg.className = 'statusline info'; msg.textContent = pct < 50 ? 'Weak output. Keep adjusting!' : 'Getting warmer...'; }
+      if (!won && pct >= 95) finish(false, WIN[R.k]);
+      else if (!won) { msg.className = 'statusline info'; msg.textContent = pct < 50 ? 'Weak output. Keep adjusting!' : 'Getting warmer...'; }
     }
     draw();
   }
@@ -189,6 +239,16 @@ export function mixGame(el, cfg, done) {
   const msg = h('div.statusline.info', 'Tap + and − to add power blocks.');
   box.append(head, goals, list, msg);
   let won = false;
+  const mixFinish = skipped => {
+    won = true; help.finish();
+    if (!skipped) { sfx('win'); confetti(80); }
+    msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ Balanced! ') + 'Real grids mix steady sources (nuclear, gas, hydro) with cheap clean ones (wind, solar). The US mix in 2024 was about 43% gas, 18% nuclear, 15% coal, 10% wind, 7% solar, 6% hydro.';
+    nextBtn(box, true, () => done({ ok: true }));
+  };
+  const help = helper(box, {
+    showMe: () => { Object.assign(mix, { gas: 3, coal: 0, nuclear: 3, wind: 2, solar: 1, hydro: 1 }); draw(); },
+    skip: () => mixFinish(true),
+  });
   function draw() {
     const used = Object.values(mix).reduce((a, b) => a + b, 0);
     const S = k => SOURCES.reduce((s, x) => s + mix[x.k] * x[k], 0);
@@ -202,17 +262,19 @@ export function mixGame(el, cfg, done) {
     g.forEach(x => goals.appendChild(h('div.card', { style: { padding: '10px 12px', borderColor: x.ok ? 'var(--green)' : 'var(--line)' } }, h('div.row', { style: { justifyContent: 'space-between' } }, h('b', x.n), h('span', x.ok ? '✅' : '⬜')), h('div.small.muted', x.txt))));
     list.innerHTML = '';
     SOURCES.forEach(s => list.appendChild(h('div.li', h('span.le', s.e), h('div.lx', h('b', s.n), h('span', `cost ${s.cost} · pollution ${s.co2} · ${s.rel === 1 ? 'runs anytime' : s.k === 'hydro' ? 'mostly reliable, 1 river max' : 'only when ' + (s.k === 'wind' ? 'windy' : 'sunny')}`)),
-      h('button.iconbtn', { 'aria-label': 'Remove ' + s.n, onclick: () => { if (mix[s.k] > 0) { mix[s.k]--; sfx('click'); draw(); } } }, '−'),
+      h('button.iconbtn', { 'aria-label': 'Remove ' + s.n, onclick: () => { if (mix[s.k] > 0) { mix[s.k]--; changed = true; sfx('click'); draw(); } } }, '−'),
       h('b', { style: { minWidth: '22px', textAlign: 'center' } }, String(mix[s.k])),
-      h('button.iconbtn', { 'aria-label': 'Add ' + s.n, onclick: () => { if (used >= N) { msg.className = 'statusline warn'; msg.textContent = 'All 10 blocks used. Remove one first.'; sfx('wrong'); return; } if (s.max && mix[s.k] >= s.max) { msg.className = 'statusline warn'; msg.textContent = 'Only 1 hydro block: there\'s just one good river!'; sfx('wrong'); return; } mix[s.k]++; sfx('place'); draw(); } }, '+'))));
-    if (!won && g.every(x => x.ok)) {
-      won = true; sfx('win'); confetti(80);
-      msg.className = 'statusline ok'; msg.textContent = '✨ Balanced! Real grids mix steady sources (nuclear, gas, hydro) with cheap clean ones (wind, solar). The US mix in 2024 was about 43% gas, 18% nuclear, 15% coal, 10% wind, 7% solar, 6% hydro.';
-      nextBtn(box, true, () => done({ ok: true }));
-    } else if (!won) { msg.className = 'statusline info'; msg.textContent = `${N - used} block${N - used === 1 ? '' : 's'} left to place.`; }
+      h('button.iconbtn', { 'aria-label': 'Add ' + s.n, onclick: () => { if (used >= N) { msg.className = 'statusline warn'; msg.textContent = 'All 10 blocks used. Remove one first.'; sfx('wrong'); return; } if (s.max && mix[s.k] >= s.max) { msg.className = 'statusline warn'; msg.textContent = 'Only 1 hydro block: there\'s just one good river!'; sfx('wrong'); return; } mix[s.k]++; changed = true; sfx('place'); draw(); } }, '+'))));
+    if (!won && g.every(x => x.ok)) mixFinish(false);
+    else if (!won) {
+      msg.className = 'statusline info'; msg.textContent = `${N - used} block${N - used === 1 ? '' : 's'} left to place.`;
+      if (used === N && changed) { help.miss(); msg.textContent = 'All 10 blocks are placed, but a goal isn\'t met yet. Swap a block or two.'; }
+    }
+    changed = false;
   }
   draw();
 }
+let changed = false;
 
 // ---------- Grid battery timing ----------
 export function storageGame(el, cfg, done) {
@@ -229,6 +291,18 @@ export function storageGame(el, cfg, done) {
   const msg = h('div.statusline.info', 'Tap each time slot to choose: idle → charge → sell.');
   const run = h('button.btn', '▶️ Run the day');
   box.append(chart, rows, res, msg, run);
+  let stDone = false;
+  const stFinish = (skipped, cash) => {
+    stDone = true; help.finish(); run.remove();
+    if (!skipped) { sfx('win'); confetti(80); }
+    msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
+    msg.textContent = skipped ? '⏭️ Skipped. The trick: charge when power is cheap (like noon) and sell at the 6 PM peak.' : `✨ $${cash} profit! You bought cheap midday solar and sold it at the 6 PM peak. That's exactly how real grid batteries earn money and replace expensive peaker plants.`;
+    nextBtn(box, true, () => done({ ok: true }));
+  };
+  const help = helper(box, {
+    showMe: () => { [1, 0, 1, 0, -1, -1].forEach((v, i) => plan[i] = v); draw(); run.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Charge at 3 AM and noon (cheap), sell at 6 PM and 9 PM (expensive). Now tap Run the day!'; },
+    skip: () => stFinish(true),
+  });
   function sim() {
     let soc = 0, cash = 0, err = null;
     plan.forEach((p, i) => { soc += p * 2; if (soc < 0 && !err) err = `At ${slots[i].t} the battery is empty. You can't sell what you don't have!`; if (soc > 4 && !err) err = `At ${slots[i].t} the battery would overflow. It only holds 4 units.`; cash += -p * 2 * slots[i].price; });
@@ -249,9 +323,10 @@ export function storageGame(el, cfg, done) {
   }
   run.onclick = () => {
     const { cash, err } = sim();
-    if (err) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = err; return; }
-    if (cash >= 250 && plan[4] === -1) { sfx('win'); confetti(80); msg.className = 'statusline ok'; msg.textContent = `✨ $${cash} profit! You bought cheap midday solar and sold it at the 6 PM peak. That's exactly how real grid batteries earn money and replace expensive peaker plants.`; run.remove(); nextBtn(box, true, () => done({ ok: true })); }
-    else { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = cash < 250 ? `Only $${cash}. Hint: when is power cheapest? When is it most expensive?` : 'Make sure you sell during the 6 PM peak, when the city needs it most!'; }
+    if (stDone) return;
+    if (err) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = err; help.miss(); return; }
+    if (cash >= 250 && plan[4] === -1) stFinish(false, cash);
+    else { sfx('wrong'); help.miss(); msg.className = 'statusline warn'; msg.textContent = cash < 250 ? `Only $${cash}. Hint: when is power cheapest? When is it most expensive?` : 'Make sure you sell during the 6 PM peak, when the city needs it most!'; }
   };
   draw();
 }

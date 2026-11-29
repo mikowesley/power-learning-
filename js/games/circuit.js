@@ -2,6 +2,7 @@
 // Parts sit on the edges between grid dots. Solved with nodal analysis.
 import { h } from '../core/ui.js';
 import { sfx, buzz } from '../core/fx.js';
+import { nextButton, helper } from './assist.js';
 
 export const PARTS = {
   battery: { e: '🔋', n: 'Battery', note: '3 V' },
@@ -111,11 +112,12 @@ export function simulate(cols, rows, comps) {
 // ---------- Board UI ----------
 const SP = 110, PAD = 46;
 
-export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = false, onChange, allowed }) {
+export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = false, onChange, onEvent, allowed }) {
   let uid = 0;
   let comps = preset.map(p => ({ id: 'c' + (uid++), type: p.type, edge: p.at, dir: p.dir ?? 1, closed: p.closed ?? false, locked: !!p.locked }));
   const counts = { ...tray };
-  let tool = null, menu = null, last = null, hover = null;
+  let tool = null, menu = null, last = null, hover = null, mark = null;
+  const ev = (k, x) => { if (k === 'place' || k === 'remove') mark = null; onEvent && onEvent(k, x); };
   const W = (cols - 1) * SP + PAD * 2, H = (rows - 1) * SP + PAD * 2;
   const NS = 'http://www.w3.org/2000/svg';
   const wrap = h('div');
@@ -202,12 +204,13 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF7A8"/><stop offset=".5" stop-color="#FFD23F" stop-opacity=".6"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient>
       <radialGradient id="redglow"><stop offset="0" stop-color="#FF8080"/><stop offset="1" stop-color="#FF3030" stop-opacity="0"/></radialGradient></defs>`;
     const taken = new Set(comps.map(c => c.edge));
+    const canPlace = !!tool || Object.values(counts).some(n => n > 0);
     for (const e of edges) {
       const [x, y, rot] = edgeMid(e);
       const free = !taken.has(e);
       s += `<g transform="translate(${x} ${y}) rotate(${rot})">`;
       if (free && e === hover) s += `<rect x="-48" y="-22" width="96" height="44" rx="16" fill="rgba(255,210,63,.25)" stroke="#FFD23F" stroke-width="3"/><line x1="-40" y1="0" x2="40" y2="0" stroke="#FFD23F" stroke-width="7" stroke-linecap="round"/>`;
-      else if (free) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#BFF5E4" stroke-width="4" stroke-dasharray="6 8" opacity="${tool ? .75 : .28}" stroke-linecap="round"/>`;
+      else if (free && canPlace) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#BFF5E4" stroke-width="4" stroke-dasharray="6 8" opacity="${tool ? .75 : .28}" stroke-linecap="round"/>`;
       s += `</g>`;
     }
     for (const c of comps) {
@@ -218,6 +221,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
         s += `<rect x="${lx - 21}" y="${ly - 10}" width="42" height="20" rx="7" fill="${c.closed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="13" font-weight="900" text-anchor="middle" fill="#0E0B2B">${c.closed ? 'ON' : 'OFF'}</text>`;
       }
     }
+    if (mark) { const [x, y, rot] = edgeMid(mark); s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="markpulse" x="-52" y="-28" width="104" height="56" rx="20" fill="rgba(61,224,255,.18)" stroke="#3DE0FF" stroke-width="5"/></g>`; }
     for (let n = 0; n < cols * rows; n++) { const [x, y] = nodeXY(n); s += `<circle cx="${x}" cy="${y}" r="8" fill="#D8FFF1" stroke="#1E5F4E" stroke-width="3"/>`; }
     // hit areas on top
     for (const e of edges) {
@@ -272,6 +276,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     if (counts[type] !== Infinity) counts[type]--;
     if (counts[type] === 0) tool = null;
     sfx('place'); buzz(8);
+    ev('place', { type, edge });
     renderTray(); update();
     return true;
   }
@@ -282,11 +287,11 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     const r = board.getBoundingClientRect();
     menu = h('div.popmenu', { style: { left: (clientX - r.left) + 'px', top: (clientY - r.top) + 'px' } });
     const act = (label, fn) => menu.appendChild(h('button', { onclick: e => { e.stopPropagation(); fn(); closeMenu(); renderTray(); update(); } }, label));
-    if (c.type === 'switch') act(c.closed ? '⏻ Turn OFF' : '⏻ Turn ON', () => { c.closed = !c.closed; sfx('click'); });
-    if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); });
+    if (c.type === 'switch') act(c.closed ? '⏻ Turn OFF' : '⏻ Turn ON', () => { c.closed = !c.closed; sfx('click'); ev('toggle', c); });
+    if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); ev('flip', c); });
     if (c.burnt) act('💡 New bulb', () => { c.burnt = false; sfx('place'); });
     if (c.blown) act('🧨 New fuse', () => { c.blown = false; sfx('place'); });
-    if (!c.locked) act('🗑️ Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.type] !== undefined && counts[c.type] !== Infinity) counts[c.type]++; else if (counts[c.type] === undefined && !sandbox) counts[c.type] = 1; sfx('whoosh'); });
+    if (!c.locked) act('🗑️ Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.type] !== undefined && counts[c.type] !== Infinity) counts[c.type]++; else if (counts[c.type] === undefined && !sandbox) counts[c.type] = 1; sfx('whoosh'); ev('remove', c); });
     if (!menu.children.length) { menu = null; return; }
     act('✖', () => { });
     board.appendChild(menu);
@@ -307,12 +312,16 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     if (!edge) { closeMenu(); return; }
     const c = comps.find(x => x.edge === edge);
     if (c) {
-      if (c.type === 'switch' && !tool) { c.closed = !c.closed; sfx('click'); buzz(10); closeMenu(); update(); return; }
+      if (c.type === 'switch' && !tool) { c.closed = !c.closed; sfx('click'); buzz(10); closeMenu(); ev('toggle', c); update(); return; }
       openMenu(c, e.clientX, e.clientY); return;
     }
     closeMenu();
     if (tool) place(tool, edge);
-    else { status.className = 'statusline info'; status.textContent = '👇 Pick a part from the tray first (tap it), then tap a dashed spot.'; sfx('tap'); }
+    else {
+      status.className = 'statusline info'; sfx('tap');
+      status.textContent = Object.values(counts).some(n => n > 0) ? '👇 Pick a part from the tray first (tap it), then tap a dashed spot.' : 'Nothing to add in this step. Tap a part that\'s already on the board.';
+      ev('emptytap', edge);
+    }
   }
   let tapDown = null, lastTap = 0;
   svg.addEventListener('pointerdown', e => { tapDown = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; });
@@ -385,6 +394,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       if (edge && place(d.type, edge)) return;
       sfx('tap'); render(last || simulate(cols, rows, comps)); markSel();
       status.className = 'statusline info'; status.textContent = 'Drop it on a dashed spot between two dots. Or just tap a spot now.';
+      ev('dropfail');
     } else if (!d.mode) {
       tool = tool === d.type ? null : (counts[d.type] > 0 ? d.type : null);
       sfx('tap'); markSel(); render(last || simulate(cols, rows, comps));
@@ -412,6 +422,10 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     clear: () => { comps = comps.filter(c => c.locked); renderTray(); update(true); },
     refresh: () => update(true),
     setStatus: (cls, txt) => { status.className = 'statusline ' + cls; status.textContent = txt; },
+    highlight: e => { mark = e; render(last || simulate(cols, rows, comps)); },
+    selectTool: t => { if (counts[t] > 0) { tool = t; markSel(); render(last || simulate(cols, rows, comps)); } },
+    get counts() { return counts; },
+    lock: () => { comps.forEach(c => c.locked = true); tool = null; Object.keys(counts).forEach(k => counts[k] = 0); renderTray(); render(last || simulate(cols, rows, comps)); },
   };
   renderTray(); update(true);
   return api;
@@ -446,7 +460,8 @@ export const GOALS = {
   fuseBlown: (s, b) => b.comps.some(c => c.type === 'fuse' && c.blown),
 };
 
-// Challenge runner: a list of tasks played one after another
+// Challenge runner: a list of tasks played one after another.
+// Every task ends with a big Next button. After 3 wrong tries (or 40 s) "Show me" and "Skip" appear.
 export function circuitChallenge(el, cfg, done) {
   const tasks = cfg.tasks;
   let i = 0;
@@ -458,25 +473,71 @@ export function circuitChallenge(el, cfg, done) {
     head.innerHTML = '';
     head.append(h('span.gn', `${i + 1}/${tasks.length}`), h('div', { html: t.text }));
     holder.innerHTML = '';
-    let finished = false;
-    const b = createBoard({
+    let finished = false, actions = 0, pending = null, lastShort = null, b = null;
+    const area = h('div');
+    const sol = t.solution || [];
+    const help = helper(area, { showMe: () => showMe(), skip: () => complete(true) });
+    const PN = k => (PARTS[k]?.n || k).toLowerCase();
+    function showMe() {
+      const comps = b.comps;
+      for (const st of sol) {
+        const at = st.at || st.remove || st.toggle;
+        const here = comps.find(c => c.edge === at);
+        if (st.type) {
+          if (here && here.type === st.type) continue;
+          if (here && !here.locked) { b.highlight(at); b.setStatus('info', `💡 Something else is in the glowing spot. Tap it and choose Remove first.`); return; }
+          if (b.counts[st.type] > 0) { b.selectTool(st.type); b.highlight(at); b.setStatus('info', `💡 Put the ${PN(st.type)} in the glowing spot. (It's already picked for you: just tap the spot.)`); return; }
+          const stray = comps.find(c => c.type === st.type && !c.locked && !sol.some(x => x.type === st.type && x.at === c.edge));
+          if (stray) { b.highlight(stray.edge); b.setStatus('info', `💡 This ${PN(st.type)} is in the wrong spot. Tap it, choose Remove, then tap Show me again.`); return; }
+        } else if (st.remove) {
+          if (!here) continue;
+          b.highlight(at); b.setStatus('info', '💡 Tap the glowing wire and choose Remove.'); return;
+        } else if (st.toggle) {
+          if (here?.closed) continue;
+          b.highlight(at); b.setStatus('info', '💡 Tap the glowing switch to turn it ON.'); return;
+        }
+      }
+      const extra = b.comps.find(c => !c.locked && !sol.some(x => (x.at || x.toggle) === c.edge));
+      if (extra) { b.highlight(extra.edge); b.setStatus('info', '💡 This part isn\'t needed. Tap it and choose Remove.'); return; }
+      b.setStatus('info', '💡 Almost there! Check that every part is in its glowing spot.');
+    }
+    function complete(skipped) {
+      if (finished) return;
+      finished = true;
+      help.finish();
+      b.highlight(null);
+      if (skipped) b.lock();
+      if (!skipped) { sfx('win'); buzz([20, 30, 20]); }
+      b.setStatus(skipped ? 'info' : 'ok', (skipped ? '⏭️ Skipped. ' : '') + (t.win || '🎉 Nailed it!'));
+      nextButton(area, i + 1 < tasks.length ? 'Next →' : 'Next: the quiz! →', () => { i++; if (i < tasks.length) start(); else done({ ok: true }); });
+    }
+    b = createBoard({
       cols: t.cols || 3, rows: t.rows || 2, tray: t.tray || {}, preset: t.preset || [],
+      onEvent: (k) => {
+        if (finished) return;
+        if (k === 'emptytap' || k === 'dropfail') help.miss();
+        else { actions++; pending = k; }
+      },
       onChange: (s, board) => {
         if (finished) return;
-        if (GOALS[t.goal](s, board)) {
-          finished = true;
-          setTimeout(() => {
-            sfx('win'); buzz([20, 30, 20]);
-            board.setStatus('ok', t.win || '🎉 Nailed it!');
-            const next = h('button.btn.green', { style: { marginTop: '12px' } }, i + 1 < tasks.length ? 'Next task →' : 'Challenge complete! →');
-            next.onclick = () => { i++; if (i < tasks.length) start(); else done({ ok: true }); };
-            holder.appendChild(next);
-            next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }, 500);
+        const won = GOALS[t.goal](s, board);
+        const k = pending; pending = null;
+        if (won) { complete(false); return; }
+        if (k) {
+          if (k === 'remove' && t.goal === 'dark' && s.anyLight) { board.setStatus('warn', 'That wire wasn\'t part of the bulb\'s loop. Try one of the wires connected to the bulb or battery.'); help.miss(); }
+          else if (k === 'remove' && t.goal === 'fixShort' && s.short) { board.setStatus('warn', 'That wasn\'t the shortcut. Look for the wire that lets current skip the bulb.'); help.miss(); }
+          else if (s.short && !lastShort && t.goal !== 'fixShort') help.miss();
+          else if (s.justBurnt) help.miss();
+          else if (sol.length && actions > sol.length + 2) help.miss();
+          if ((k === 'place' || k === 'flip' || k === 'toggle') && Object.keys(board.counts).length && !Object.values(board.counts).some(n => n > 0)) {
+            board.setStatus('warn', 'All the parts are on the board, but it\'s not right yet. Tap a part to move or remove it, or tap Show me.');
+            help.show();
+          }
         }
+        lastShort = s.short;
       },
     });
-    holder.appendChild(b.el);
+    holder.append(b.el, area);
   }
   start();
 }

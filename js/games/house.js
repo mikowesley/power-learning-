@@ -1,6 +1,7 @@
 // Breaker-box game: put appliances on circuits without tripping breakers.
 import { h, rich, toast } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
+import { nextButton, helper } from './assist.js';
 
 import { APPS } from '../data/appliances.js';
 export { APPS };
@@ -23,6 +24,29 @@ export function breakerGame(el, cfg, done) {
     const msg = h('div.statusline.info', 'Tap an appliance, then tap a circuit to plug it in.');
     const go = h('button.btn', '⚡ Flip the breakers ON');
     box.append(head, circEl, h('b', 'Appliances to plug in:'), trayEl, msg, go);
+    // a working layout, found by trying every option (used by "Show me")
+    function solution() {
+      const all = [...tray, ...circuits.flatMap(c => c.items)].sort((a, b) => b.w - a.w);
+      const load = circuits.map(() => 0), asg = [];
+      const bt = k => { if (k === all.length) return true; for (let c = 0; c < load.length; c++) { if (load[c] + amps(all[k].w) <= circuits[c].max) { load[c] += amps(all[k].w); asg[k] = c; if (bt(k + 1)) return true; load[c] -= amps(all[k].w); } } return false; };
+      return bt(0) ? all.map((it, k) => [it, asg[k]]) : null;
+    }
+    function finish(skipped) {
+      help.finish(); go.remove();
+      if (!skipped) { sfx('win'); confetti(60); buzz([20, 30, 20]); }
+      msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
+      nextButton(box, r + 1 < cfg.rounds.length ? 'Next room →' : 'Next: the quiz! →', () => { r++; if (r < cfg.rounds.length) start(); else done({ ok: true }); });
+    }
+    const help = helper(box, {
+      showMe: () => {
+        const sol = solution(); if (!sol) return;
+        circuits.forEach(c => { c.items = []; c.tripped = false; c.ok = false; }); tray = []; sel = null; tested = false;
+        sol.forEach(([it, c]) => circuits[c].items.push(it));
+        draw(); go.classList.add('glowhint');
+        msg.className = 'statusline info'; msg.textContent = '💡 Here\'s a layout that works: the big loads are split up so no circuit goes over its limit. Now flip the breakers ON!';
+      },
+      skip: () => finish(true),
+    });
     function draw() {
       circEl.innerHTML = '';
       circuits.forEach(c => {
@@ -48,7 +72,7 @@ export function breakerGame(el, cfg, done) {
     }
     function reset() { if (tested) { circuits.forEach(c => { c.tripped = false; c.ok = false; }); tested = false; } }
     go.onclick = () => {
-      if (tray.length) { msg.className = 'statusline warn'; msg.textContent = `Plug in everything first! ${tray.length} appliance${tray.length > 1 ? 's' : ''} left.`; sfx('wrong'); return; }
+      if (tray.length) { msg.className = 'statusline warn'; msg.textContent = `Plug in everything first! ${tray.length} appliance${tray.length > 1 ? 's' : ''} left. Tap one, then tap a circuit.`; sfx('wrong'); help.miss(); return; }
       tested = true;
       let bad = 0;
       circuits.forEach(c => { const a = c.items.reduce((s, it) => s + amps(it.w), 0); c.tripped = a > c.max; c.ok = !c.tripped; if (c.tripped) bad++; });
@@ -56,15 +80,9 @@ export function breakerGame(el, cfg, done) {
       if (bad) {
         sfx('zap'); buzz([80, 40, 80]);
         msg.className = 'statusline warn';
-        msg.textContent = `CLICK! ${bad} breaker${bad > 1 ? 's' : ''} tripped. Too many amps on one circuit heats the wires. Move something!`;
-      } else {
-        sfx('win'); confetti(60); buzz([20, 30, 20]);
-        msg.className = 'statusline ok'; msg.textContent = '✨ ' + R.win;
-        go.remove();
-        const next = h('button.btn.green', r + 1 < cfg.rounds.length ? 'Next room →' : 'Challenge complete! →');
-        next.onclick = () => { r++; if (r < cfg.rounds.length) start(); else done({ ok: true }); };
-        box.appendChild(next);
-      }
+        msg.textContent = `CLICK! ${bad} breaker${bad > 1 ? 's' : ''} tripped. Too many amps on one circuit heats the wires. Tap an appliance chip to unplug it and move it.`;
+        help.miss();
+      } else finish(false);
     };
     draw();
   }

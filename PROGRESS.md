@@ -41,6 +41,15 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 - [x] "Think of it like this" uses 💭 by default; cards can set their own emoji with `ce` (🚰 for water comparisons). Swipe-sort area has `overflow-x: hidden`. Daily conductor text fixed for aluminum and glass.
 - Test tools now default to a 390x844 phone screen (`DEV=laptop` for laptop).
 
+## Bug fixes (round 2): nobody gets stuck in a challenge
+- [x] Shared helper `js/games/assist.js`: `nextButton()` (big green Next that scrolls on screen the moment a step is done; the last one says "Next: the quiz!") and `helper()` ("💡 Show me" + "Skip this step" after 3 wrong tries, or after 40 seconds with no progress).
+- [x] Every challenge type uses them: circuit, battery, watt machine, swipe-sort, outlet, versus, bill, order, breaker, crank, dam, solar, power mix, battery trader, power lines, grid arcade, data center, rate case, solar project, Solar Tycoon. Show me highlights or demonstrates the answer (glowing spot/button/line, or an autopilot run for the dam and grid games).
+- [x] Lesson 1 "break the loop": no fake dashed "wires" when there's nothing to place, a clear message when tapping an empty spot, a hint if a removed wire wasn't in the bulb's loop, and "The loop is broken, so electrons stop flowing!" with the Next button right away. Circuit tasks have a `solution` list in the stage data for Show me.
+- [x] Circuit boards that are full but wrong (all parts used) show Show me/Skip right away.
+- [x] Router race fixed: quickly switching screens no longer leaves the old screen's content on the page.
+- [x] `tools/check.mjs` now also syntax-checks every JS file.
+- Tests: `tools/stucktest.cjs` (wrong tries → Show me/Skip → Next on screen, for every challenge; `ONLY=circuit,battery,watts,house,stage3,stage45` picks groups) and `tools/play.cjs` now fails if any Next button is off screen.
+
 ## Next (ideas, nothing required)
 - [ ] More Spark Feed cards and daily puzzle types for Stages 3–5.
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).

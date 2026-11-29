@@ -45,7 +45,8 @@ function streakSheet() {
 }
 
 const routes = {};
-function lazy(path, name) { return async (...a) => { const m = await import(path); return m[name](...a); }; }
+// Each route loads its screen module first; the screen only draws if it's still the latest route.
+function lazy(path, name) { return async () => (await import(path))[name]; }
 Object.assign(routes, {
   map: lazy('./screens/map.js', 'mapScreen'),
   lesson: lazy('./screens/lesson.js', 'lessonScreen'),
@@ -73,6 +74,9 @@ async function route() {
   let [, name, arg] = (location.hash || '#/map').split('/');
   if (!S.onboarded && name !== 'welcome' && name !== 'placement' && name !== 'lesson') { location.hash = '#/welcome'; return; }
   if (!routes[name]) name = 'map';
+  let screen;
+  try { screen = await routes[name](); } catch (e) { screen = null; console.error(e); }
+  if (my !== routing) return; // a newer navigation started while this one loaded
   closeSheet(true);
   document.querySelectorAll('.dragghost').forEach(g => g.remove());
   document.body.classList.remove('fullscreen');
@@ -80,7 +84,7 @@ async function route() {
   view.classList.remove('fadein'); void view.offsetWidth; view.classList.add('fadein');
   drawTop(); drawTabs(TAB_OF[name]);
   window.scrollTo(0, 0);
-  try { await routes[name](view, arg); }
+  try { if (!screen) throw new Error('screen failed to load'); await screen(view, arg); }
   catch (e) {
     console.error(e);
     if (my === routing) { view.innerHTML = ''; view.append(h('div.card.center', h('h2', '😵 Oops, something sparked.'), h('p.muted', 'Try going back to the map. Your progress is safe.'), h('button.btn', { onclick: () => go('#/map') }, 'Back to the map'))); }
