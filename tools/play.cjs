@@ -52,7 +52,7 @@ const DEV = process.env.DEV || 'phone';
   }
   async function finishLesson(id) {
     await shot(id + '-reward');
-    await clickNext();
+    await clickText('Continue');
     if (await p.locator('.mbox').count()) { await p.click('.mbox', { force: true }); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
