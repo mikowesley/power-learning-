@@ -1,5 +1,5 @@
 import { h, rich, richEl, toast, sheet, closeSheet, modal, showTerm, plain } from '../core/ui.js';
-import { S, save, award, exportSave, importSave, resetSave, rankInfo, RANKS } from '../core/store.js';
+import { S, save, award, exportSave, importSave, resetSave, rankInfo, RANKS, streakNow } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
 import { LEVELS, levelById } from '../data/levels.js';
@@ -52,7 +52,7 @@ export function notesScreen(view) {
   const reviews = wk.filter(x => x.k === 'review');
   const rc = reviews.reduce((s, r) => s + r.score, 0), rn = reviews.reduce((s, r) => s + r.n, 0);
   const missions = wk.filter(x => x.k === 'mission').length, snaps = wk.filter(x => x.k === 'snap').length, dailies = wk.filter(x => x.k === 'daily').length;
-  const recapText = () => [`⚡ What I learned this week (Power Up!)`, ...lessons.map(l => `• ${l.title}: ${plain(l.takeaway)}`), words.length ? `📖 New words: ${words.join(', ')}` : '', rn ? `🧠 Reviews: ${rc}/${rn} right` : '', missions ? `🔎 Missions done: ${missions}` : '', snaps ? `🧩 Real circuits built: ${snaps}` : '', `🔥 Streak: ${S.streak.count} day(s)`].filter(Boolean).join('\n');
+  const recapText = () => [`⚡ What I learned this week (Power Up!)`, ...lessons.map(l => `• ${l.title}: ${plain(l.takeaway)}`), words.length ? `📖 New words: ${words.join(', ')}` : '', rn ? `🧠 Reviews: ${rc}/${rn} right` : '', missions ? `🔎 Missions done: ${missions}` : '', snaps ? `🧩 Real circuits built: ${snaps}` : '', `🔥 Streak: ${streakNow().count} day(s)`].filter(Boolean).join('\n');
   const recap = h('div.card', { style: { borderColor: 'var(--yellow)' } },
     h('div.row', { style: { justifyContent: 'space-between' } }, h('h2', { style: { margin: 0 } }, '🗓️ What I learned this week'), h('span.pill.y', 'Last 7 days')),
     lessons.length ? h('div', lessons.map(l => h('div.snapstep', h('span', { style: { fontSize: '1.4rem' } }, l.e), h('div', h('b', l.title), h('div.small', { html: rich(l.takeaway) }))))) : h('p.muted', 'No lessons yet this week. One 2-minute lesson and this fills up!'),
@@ -61,7 +61,8 @@ export function notesScreen(view) {
     h('button.btn.ghost.small', { style: { width: '100%', marginTop: '10px' }, onclick: async () => { const t = recapText(); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('📋 Copied!'); } } catch (e) { } } }, '📤 Share or copy my recap'));
   view.appendChild(recap);
 
-  view.append(h('div.sectiontitle', h('h3', '✏️ My notes'), h('span.small.muted', `${S.notes.length} saved`)));
+  const countEl = h('span.small.muted');
+  view.append(h('div.sectiontitle', h('h3', '✏️ My notes'), countEl));
   const ta = h('textarea.note', { placeholder: 'Write something you want to remember… e.g. "Watts = volts × amps"', maxlength: 600 });
   const add = h('button.btn.small', { style: { width: '100%', marginTop: '8px' } }, '➕ Save note');
   add.onclick = () => {
@@ -71,6 +72,7 @@ export function notesScreen(view) {
   const list = h('div.list', { style: { marginTop: '12px' } });
   view.append(ta, add, list);
   function render() {
+    countEl.textContent = `${S.notes.length} saved`;
     list.innerHTML = '';
     if (!S.notes.length) list.appendChild(h('p.muted.small', 'Tip: tap the ☆ on any lesson card or 🔖 in the Spark Feed to save it here.'));
     S.notes.forEach(n => list.appendChild(h('div.li', h('span.le', n.src ? (n.src.startsWith('feed') ? '🔖' : '⭐') : '✏️'),

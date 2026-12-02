@@ -21,7 +21,7 @@ export function sandboxScreen(view, which) {
   const labs = [
     { id: 'circuit', e: '🔌', n: 'Circuit Lab', d: 'Batteries, bulbs, switches, LEDs, motors, fuses. Build anything.', open: true },
     { id: 'house', e: '🏠', n: 'House Lab', d: 'Plug in appliances, wire circuits, trip breakers.', need: 6 },
-    { id: 'city', e: '🌆', n: 'City Grid Lab', d: 'Place power plants and keep a city lit, day and night.', need: 15 },
+    { id: 'city', e: '🌆', n: 'City Grid Lab', d: 'Place power plants and keep a city lit, day and night.', need: 13 },
     { id: 'tycoon', e: '🏆', n: 'Solar Tycoon', d: 'Replay the final challenge. Can you beat your best?', need: 19 },
   ];
   const list = h('div.list');

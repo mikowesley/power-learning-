@@ -80,6 +80,7 @@ export function gridGame(el, cfg, done) {
     go.remove(); running = true; sfx('whoosh');
     let t0 = performance.now();
     const loop = now => {
+      if (!box.isConnected) return;
       const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; t += dt;
       gasOut += (+gas.value - gasOut) * Math.min(1, dt * 1.2); // gas ramps, not instant
       if (batt > 0) batt -= dt; if (dr > 0) dr -= dt;

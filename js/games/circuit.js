@@ -146,7 +146,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
            <rect x="${plusRight ? 32 : -38}" y="-7" width="6" height="14" rx="2" fill="#ccc"/>
            <text x="${plusRight ? 25 : -25}" y="6" font-size="18" font-weight="900" text-anchor="middle" fill="#fff" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? 25 : -25} 0)"` : ''}>+</text>
            <text x="${plusRight ? -20 : 20}" y="6" font-size="18" font-weight="900" text-anchor="middle" fill="#fff" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? -20 : 20} 0)"` : ''}>−</text>
-           <text x="${plusRight ? 2 : 2}" y="5" font-size="11" font-weight="900" text-anchor="middle" fill="#D9FFE8" ${c.edge[0] === 'v' ? 'transform="rotate(-90 2 0)"' : ''}>3V</text>`;
+           <text x="${plusRight ? -2 : 2}" y="5" font-size="11" font-weight="900" text-anchor="middle" fill="#D9FFE8" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? -2 : 2} 0)"` : ''}>3V</text>`;
         if (sim.short && I > 2) body += `<g class="smoke"><circle cx="0" cy="-26" r="9" fill="#bbb" opacity=".7"/><circle cx="8" cy="-34" r="7" fill="#ddd" opacity=".6"/></g>`;
         break;
       }
@@ -276,15 +276,17 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
   }
 
   function closeMenu() { if (menu) { menu.remove(); menu = null; } }
-  function openMenu(c, clientX, clientY) {
+  function openMenu(c, clientX, clientY, { removeOnly = false } = {}) {
     closeMenu();
     const r = board.getBoundingClientRect();
     menu = h('div.popmenu', { style: { left: (clientX - r.left) + 'px', top: (clientY - r.top) + 'px' } });
     const act = (label, fn) => menu.appendChild(h('button', { onclick: e => { e.stopPropagation(); fn(); closeMenu(); renderTray(); update(); } }, label));
-    if (c.type === 'switch') act(c.closed ? '⏻ Turn OFF' : '⏻ Turn ON', () => { c.closed = !c.closed; sfx('click'); });
-    if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); });
-    if (c.burnt) act('💡 New bulb', () => { c.burnt = false; sfx('place'); });
-    if (c.blown) act('🧨 New fuse', () => { c.blown = false; sfx('place'); });
+    if (!removeOnly) {
+      if (c.type === 'switch') act(c.closed ? '⏻ Turn OFF' : '⏻ Turn ON', () => { c.closed = !c.closed; sfx('click'); });
+      if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); });
+      if (c.burnt) act('💡 New bulb', () => { c.burnt = false; sfx('place'); });
+      if (c.blown) act('🧨 New fuse', () => { c.blown = false; sfx('place'); });
+    }
     if (!c.locked) act('🗑️ Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.type] !== undefined && counts[c.type] !== Infinity) counts[c.type]++; else if (counts[c.type] === undefined && !sandbox) counts[c.type] = 1; sfx('whoosh'); });
     if (!menu.children.length) { menu = null; return; }
     act('✖', () => { });
@@ -306,7 +308,11 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     if (!edge) { closeMenu(); return; }
     const c = comps.find(x => x.edge === edge);
     if (c) {
-      if (c.type === 'switch' && !tool) { c.closed = !c.closed; sfx('click'); buzz(10); closeMenu(); update(); return; }
+      if (c.type === 'switch' && !tool) {
+        c.closed = !c.closed; sfx('click'); buzz(10); closeMenu(); update();
+        if (!c.locked) openMenu(c, e.clientX, e.clientY, { removeOnly: true });
+        return;
+      }
       openMenu(c, e.clientX, e.clientY); return;
     }
     closeMenu();
@@ -356,6 +362,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     sim: () => simulate(cols, rows, comps),
     simWith: fn => { const copy = comps.map(c => ({ ...c })); fn(copy); return simulate(cols, rows, copy.filter(c => !c._gone)); },
     clear: () => { comps = comps.filter(c => c.locked); renderTray(); update(true); },
+    closeMenu,
     refresh: () => update(true),
     setStatus: (cls, txt) => { status.className = 'statusline ' + cls; status.textContent = txt; },
   };
@@ -411,7 +418,9 @@ export function circuitChallenge(el, cfg, done) {
         if (finished) return;
         if (GOALS[t.goal](s, board)) {
           finished = true;
+          board.closeMenu();
           setTimeout(() => {
+            board.closeMenu();
             sfx('win'); buzz([20, 30, 20]);
             board.setStatus('ok', t.win || '🎉 Nailed it!');
             const next = h('button.btn.green', { style: { marginTop: '12px' } }, i + 1 < tasks.length ? 'Next task →' : 'Challenge complete! →');

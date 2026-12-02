@@ -8,12 +8,20 @@ import { currentLevel } from './map.js';
 import { go } from '../main.js';
 
 const money = x => x < 1 ? `${Math.round(x * 100)}¢` : `$${x.toFixed(2)}`;
-function numOpts(rnd, right, fmt, spread = [0.5, 2, 1.5, 0.25, 3, 10]) {
+function numOpts(rnd, right, fmt, spread = [0.5, 2, 1.5, 0.25, 3, 10], candidates = null) {
   const set = new Set([fmt(right)]);
+  const pool = candidates ? candidates.slice() : spread.map(f => right * f);
+  const fallbacks = [0.5, 2, 1.5, 0.25, 3, 4, 5, 10, 0.2];
   let k = 0;
-  while (set.size < 4 && k < 30) { const f = spread[Math.floor(rnd() * spread.length)]; set.add(fmt(right * f)); k++; }
-  const arr = [...set];
-  return { o: arr, a: 0 };
+  while (set.size < 4 && k < 40) {
+    const v = pool.length ? pool[Math.floor(rnd() * pool.length)] : right * fallbacks[Math.floor(rnd() * fallbacks.length)];
+    if (Number.isFinite(v) && v >= 0) set.add(fmt(v));
+    k++;
+  }
+  for (const f of fallbacks) { if (set.size >= 4) break; const v = right ? right * f : f * 3; if (Number.isFinite(v) && v >= 0) set.add(fmt(v)); }
+  let bump = 1;
+  while (set.size < 4) { set.add(fmt(right + bump)); bump++; }
+  return { o: [...set], a: 0 };
 }
 
 const APPLIANCES = [['microwave', '🍿', 1200], ['hair dryer', '💇', 1800], ['space heater', '🔥', 1500], ['toaster', '🍞', 900], ['coffee maker', '☕', 1000], ['TV', '📺', 120], ['gaming console', '🎮', 180], ['window AC', '❄️', 1000], ['LED bulb', '💡', 9], ['laptop', '💻', 60], ['vacuum', '🧹', 1200], ['electric kettle', '🫖', 1500]];
@@ -34,16 +42,16 @@ export function dailyPuzzle(key = dayKey()) {
   let title, e, kind = 'quiz', sort;
   if (type === 'watts') {
     title = 'Watt Wizard'; e = '⚡';
-    make(i => { const V = [5, 9, 12, 15, 20][Math.floor(rnd() * 5)], A = [1, 1.5, 2, 3, 5][Math.floor(rnd() * 5)]; const W = V * A; const { o, a } = numOpts(rnd, W, x => `${Math.round(x * 10) / 10} W`, [V / W + 1, 0.5, 2, (V + A) / W]); return { q: `A charger gives **${V} V** at **${A} A**. How many watts?`, o, a, ex: `Watts = volts × amps = ${V} × ${A} = ${W} W.` }; });
+    make(i => { const V = [5, 9, 12, 15, 20][Math.floor(rnd() * 5)], A = [1, 1.5, 2, 3, 5][Math.floor(rnd() * 5)]; const W = V * A; const { o, a } = numOpts(rnd, W, x => `${Math.round(x * 10) / 10} W`, [V / W + 1, 0.5, 2, (V + A) / W, 1.5]); return { q: `A charger gives **${V} V** at **${A} A**. How many watts?`, o, a, ex: `Watts = volts × amps = ${V} × ${A} = ${W} W.` }; });
   } else if (type === 'series') {
     title = 'Battery Tower'; e = '🔋';
-    make(i => { const n = 2 + Math.floor(rnd() * 5), flip = i === 2 ? 1 : 0; const V = (n - 2 * flip) * 1.5; const { o, a } = numOpts(rnd, V, x => `${Math.round(x * 10) / 10} V`, [n * 1.5 / V, 0.5, 2, 1.5 / V]); return { q: `You stack **${n}** AA batteries (1.5 V each) in series${flip ? ', but **one is backward**' : ''}. Total volts?`, o, a, ex: flip ? `${n - 1} batteries push forward, 1 pushes back: (${n - 1} − 1) × 1.5 = ${V} V.` : `${n} × 1.5 V = ${V} V. In series, volts add up.` }; });
+    make(i => { const n = 2 + Math.floor(rnd() * 5), flip = i === 2 ? 1 : 0; const V = (n - 2 * flip) * 1.5; const { o, a } = numOpts(rnd, V, x => `${Math.round(x * 10) / 10} V`, null, [n * 1.5, (n - 1) * 1.5, (n + 1) * 1.5, 1.5, V + 1.5, Math.max(1.5, V - 1.5), 3, 4.5, 6]); return { q: `You stack **${n}** AA batteries (1.5 V each) in series${flip ? ', but **one is backward**' : ''}. Total volts?`, o, a, ex: flip ? `${n - 1} batteries push forward, 1 pushes back: (${n - 1} − 1) × 1.5 = ${V} V.` : `${n} × 1.5 V = ${V} V. In series, volts add up.` }; });
   } else if (type === 'amps') {
     title = 'Amp Detective'; e = '🔌';
     make(i => { const [n, em, W] = APPLIANCES[Math.floor(rnd() * 8)]; const A = W / 120; const { o, a } = numOpts(rnd, A, x => `${Math.round(x * 10) / 10} A`, [0.5, 2, 120 / A / 10, 3]); return { q: `${em} A **${W} W** ${n} plugs into a 120 V outlet. About how many amps does it pull?`, o, a, ex: `Amps = watts ÷ volts = ${W} ÷ 120 = ${Math.round(A * 10) / 10} A.` }; });
   } else if (type === 'cost') {
     title = 'Bill Detective'; e = '🧾';
-    make(i => { const [n, em, W] = APPLIANCES[Math.floor(rnd() * APPLIANCES.length)]; const hrs = [1, 2, 3, 4, 5, 8][Math.floor(rnd() * 6)]; const kwh = W * hrs / 1000; const cost = kwh * 0.17; const { o, a } = numOpts(rnd, cost, money, [10, 0.1, 2, 0.5, 5]); return { q: `${em} You run a **${W} W** ${n} for **${hrs} hour${hrs > 1 ? 's' : ''}**. At 17¢ per kWh, what does it cost?`, o, a, ex: `${W} W × ${hrs} h = ${kwh} kWh. ${kwh} × $0.17 = ${money(cost)}.` }; });
+    make(i => { const [n, em, W] = APPLIANCES[Math.floor(rnd() * APPLIANCES.length)]; const hrs = (W < 100 ? [10, 20, 30, 50, 100] : [1, 2, 3, 4, 5, 8])[Math.floor(rnd() * (W < 100 ? 5 : 6))]; const kwh = Math.round(W * hrs) / 1000; const cost = kwh * 0.17; const { o, a } = numOpts(rnd, cost, money, [10, 0.1, 2, 0.5, 5, 3]); return { q: `${em} You run a **${W} W** ${n} for **${hrs} hour${hrs > 1 ? 's' : ''}**. At 17¢ per kWh, what does it cost?`, o, a, ex: `${W} W × ${hrs} h = ${kwh} kWh. ${kwh} × $0.17 = ${money(cost)}.` }; });
   } else if (type === 'breaker') {
     title = 'Breaker Brain'; e = '🧰';
     make(i => { const pick2 = [APPLIANCES[Math.floor(rnd() * 5)], APPLIANCES[5 + Math.floor(rnd() * 7)]]; const W = pick2[0][2] + pick2[1][2]; const A = W / 120; const trips = A > 15; return { q: `On one **15 A** circuit you run a ${pick2[0][1]} ${pick2[0][2]} W ${pick2[0][0]} and a ${pick2[1][1]} ${pick2[1][2]} W ${pick2[1][0]} at the same time. Does the breaker trip?`, o: trips ? ['Yes, it trips', 'No, it\'s fine'] : ['No, it\'s fine', 'Yes, it trips'], a: 0, ex: `${W} W ÷ 120 V = ${Math.round(A * 10) / 10} A. ${trips ? 'That\'s over 15 A, so the breaker trips to protect the wires.' : 'That\'s under 15 A, so it\'s OK.'}` }; });

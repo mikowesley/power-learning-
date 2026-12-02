@@ -1,4 +1,4 @@
-import { h, rich, sheet, closeSheet, toast } from '../core/ui.js';
+import { h, esc, rich, sheet, closeSheet, toast } from '../core/ui.js';
 import { S, dayKey, dueReviews, mistakeList } from '../core/store.js';
 import { sfx } from '../core/fx.js';
 import { sparkySVG, say, pick, JOKES } from '../core/mascot.js';
@@ -22,7 +22,7 @@ export function mapScreen(view) {
   // greeting
   const hr = new Date().getHours();
   const hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  view.appendChild(say(`${hi}${S.name ? ', <b>' + S.name + '</b>' : ''}! ${cur ? (cur.soon ? 'New levels are on the way! 🚧 Try the Daily Challenge or the Spark Feed.' : `Next up: <b>${cur.e} ${cur.title}</b>. About 2 minutes. Just one?`) : 'You finished the whole journey! 👑 Keep your streak going with reviews and the daily challenge.'}`, 'happy', 58));
+  view.appendChild(say(`${hi}${S.name ? ', <b>' + esc(S.name) + '</b>' : ''}! ${cur ? (cur.soon ? 'New levels are on the way! 🚧 Try the Daily Challenge or the Spark Feed.' : `Next up: <b>${cur.e} ${cur.title}</b>. About 2 minutes. Just one?`) : 'You finished the whole journey! 👑 Keep your streak going with reviews and the daily challenge.'}`, 'happy', 58));
 
   // daily + review chips
   const doneToday = S.daily[dayKey()]?.done;

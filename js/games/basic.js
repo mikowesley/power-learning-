@@ -49,7 +49,7 @@ export function batteryGame(el, cfg, done) {
       });
       meter.querySelector('.mv').textContent = fmt(total()) + ' V';
     }
-    reset.onclick = () => { slots.forEach((c, i) => { if (c && !c.preset) { tray.push(c); slots[i] = null; } }); slots.forEach(c => { if (c?.preset) { } }); sfx('whoosh'); draw(); };
+    reset.onclick = () => { slots.forEach((c, i) => { if (c && !c.preset) { c.flip = false; tray.push(c); slots[i] = null; } }); sfx('whoosh'); draw(); };
     goBtn.onclick = () => {
       const t = total();
       const flipped = slots.some(c => c && c.flip);
@@ -140,6 +140,7 @@ export function wattsGame(el, cfg, done) {
       const t0 = performance.now();
       const dur = 3500;
       const tick = t => {
+        if (!box.isConnected) return;
         const k = (t - t0) / dur;
         lanes.forEach((l, i) => { l.fill.style.width = Math.min(100, k * 100 * rates[i] / R.phoneMax) + '%'; });
         if (k < 1) requestAnimationFrame(tick);

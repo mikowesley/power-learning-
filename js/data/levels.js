@@ -30,7 +30,7 @@ export const ZOOMS = [
   { k: 'bulb', e: '💡', n: 'Bulb' }, { k: 'phone', e: '📱', n: 'Phone' }, { k: 'house', e: '🏠', n: 'House' },
   { k: 'plant', e: '🏭', n: 'Plant' }, { k: 'street', e: '🛣️', n: 'Street' }, { k: 'grid', e: '🗺️', n: 'Grid' }, { k: 'business', e: '💼', n: 'Business' },
 ];
-export const ZOOM_OF = { 1: 'bulb', 2: 'bulb', 3: 'phone', 4: 'bulb', 5: 'house', 6: 'house', 7: 'house', 8: 'house', 9: 'plant', 10: 'plant', 11: 'plant', 12: 'plant', 13: 'plant', 14: 'street', 15: 'grid', 16: 'grid', 17: 'business', 18: 'business', 19: 'business' };
+export const ZOOM_OF = { 1: 'bulb', 2: 'bulb', 3: 'phone', 4: 'phone', 5: 'house', 6: 'house', 7: 'house', 8: 'house', 9: 'plant', 10: 'plant', 11: 'plant', 12: 'plant', 13: 'plant', 14: 'street', 15: 'grid', 16: 'grid', 17: 'business', 18: 'business', 19: 'business' };
 
 // Every quiz question gets a stable id like "L3q2"
 export const QBANK = {};

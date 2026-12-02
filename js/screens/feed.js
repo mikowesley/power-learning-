@@ -1,5 +1,5 @@
 import { h, rich, shuffle, toast } from '../core/ui.js';
-import { S, save, addXP, addCoins, award, markPlayed } from '../core/store.js';
+import { S, save, addXP, addCoins, award, markPlayed, today } from '../core/store.js';
 import { sfx, buzz, bulbBurst } from '../core/fx.js';
 import { FEED, FEED_COLORS } from '../data/feed.js';
 import { currentLevel } from './map.js';
@@ -22,11 +22,17 @@ export function feedScreen(view) {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
       const id = en.target.dataset.id;
-      if (id && !S.feed.seen[id]) {
-        S.feed.seen[id] = Date.now(); addXP(2); save();
-        const cnt = Object.keys(S.feed.seen).length;
-        if (cnt >= 25) award('scroller');
-        if (cnt === 3) markPlayed();
+      if (id) {
+        if (!S.feed.seen[id]) {
+          S.feed.seen[id] = Date.now(); addXP(2); save();
+          if (Object.keys(S.feed.seen).length >= 25) award('scroller');
+        }
+        const t = today();
+        if (S.feed.day !== t) { S.feed.day = t; S.feed.dayIds = {}; }
+        if (!S.feed.dayIds[id]) {
+          S.feed.dayIds[id] = 1; save();
+          if (Object.keys(S.feed.dayIds).length >= 3) markPlayed();
+        }
       }
       if (en.target === feed.lastElementChild) addMore();
     }
