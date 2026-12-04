@@ -89,7 +89,7 @@ export function lessonScreen(view, id) {
       sw.appendChild(h('div.slide', card));
     });
     const btn = h('button.btn', 'Next card →');
-    let idx = 0;
+    let idx = 0, lock = 0;
     const factText = h('span');
     const factBox = h('div.card', { style: { marginBottom: '14px', background: 'rgba(255,210,63,.1)', borderColor: 'rgba(255,210,63,.4)' } }, h('b', '🤯 Fun fact: '), factText);
     const showFact = i => {
@@ -105,10 +105,18 @@ export function lessonScreen(view, id) {
       showFact(i);
       btn.textContent = i === cards.length - 1 ? 'I\'m ready for the challenge! 🎮' : 'Next card →';
     };
-    sw.addEventListener('scroll', () => { const i = Math.round(sw.scrollLeft / sw.clientWidth); if (i !== idx) { setIdx(i); sfx('tap'); } }, { passive: true });
+    sw.addEventListener('scroll', () => {
+      if (Date.now() < lock || !sw.clientWidth) return;
+      const i = Math.round(sw.scrollLeft / sw.clientWidth);
+      if (i !== idx) { setIdx(i); sfx('tap'); }
+    }, { passive: true });
     btn.onclick = () => {
-      if (idx < cards.length - 1) { sw.scrollTo({ left: (idx + 1) * sw.clientWidth, behavior: 'smooth' }); setIdx(idx + 1); }
-      else { sfx('whoosh'); next(); }
+      if (idx < cards.length - 1) {
+        const nextIdx = idx + 1;
+        lock = Date.now() + 450;
+        sw.scrollTo({ left: nextIdx * sw.clientWidth, behavior: 'smooth' });
+        setIdx(nextIdx); sfx('tap');
+      } else { sfx('whoosh'); next(); }
     };
     body.append(h('div.fadein', sw, dots,
       factBox,

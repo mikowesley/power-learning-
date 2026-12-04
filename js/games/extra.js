@@ -29,11 +29,11 @@ export function outletGame(el, cfg, done) {
   pic.innerHTML = `<svg viewBox="0 0 200 260" style="max-width:220px;width:70%">
     <rect x="20" y="10" width="160" height="240" rx="18" fill="#FFFDF7" stroke="#CFC6B4" stroke-width="3"/>
     ${[0, 1].map(k => `<g transform="translate(0 ${k * 115})"><rect x="45" y="22" width="110" height="98" rx="40" fill="#F6F2EA" stroke="#D8D0C0" stroke-width="2"/>
-      <rect data-k="hot" x="66" y="40" width="22" height="42" rx="4" fill="#3A3530" style="cursor:pointer"/>
-      <rect data-k="neutral" x="112" y="36" width="22" height="50" rx="4" fill="#3A3530" style="cursor:pointer"/>
+      <rect data-k="neutral" x="66" y="36" width="22" height="50" rx="4" fill="#3A3530" style="cursor:pointer"/>
+      <rect data-k="hot" x="112" y="40" width="22" height="42" rx="4" fill="#3A3530" style="cursor:pointer"/>
       <path data-k="ground" d="M88 104 a12 12 0 0 1 24 0 v10 h-24 z" fill="#3A3530" style="cursor:pointer"/></g>`).join('')}
     <circle cx="100" cy="128" r="6" fill="#D8D0C0"/>
-    ${[0, 1].map(k => `<g transform="translate(0 ${k * 115})"><rect data-k="hot" x="56" y="30" width="42" height="62" fill="transparent"/><rect data-k="neutral" x="102" y="26" width="42" height="70" fill="transparent"/><rect data-k="ground" x="78" y="94" width="44" height="28" fill="transparent"/></g>`).join('')}
+    ${[0, 1].map(k => `<g transform="translate(0 ${k * 115})"><rect data-k="neutral" x="56" y="26" width="42" height="70" fill="transparent"/><rect data-k="hot" x="102" y="30" width="42" height="62" fill="transparent"/><rect data-k="ground" x="78" y="94" width="44" height="28" fill="transparent"/></g>`).join('')}
   </svg>`;
   const msg = h('div.statusline.info', 'A standard US outlet: 120 volts, usually on a 15 or 20 amp circuit.');
   el.append(head, pic, msg);

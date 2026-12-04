@@ -99,7 +99,7 @@ export function gridGame(el, cfg, done) {
     go.remove(); running = true; sfx('whoosh');
     let t0 = performance.now();
     const loop = now => {
-      if (!running) return;
+      if (!running || !box.isConnected) return;
       const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; t += dt;
       if (auto) { const need = demandAt(t) - solarAt(t) - nuclear(t) - (batt > 0 ? 150 : 0); gas.value = Math.max(0, Math.min(100, need / 5 + (need / 5 - gasOut) * 0.6)); if (freq < 59.85) { battB.click(); drB.click(); } }
       gasOut += (+gas.value - gasOut) * Math.min(1, dt * 1.2); // gas ramps, not instant

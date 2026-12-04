@@ -101,7 +101,7 @@ const EVENTS = [
   { e: '🔥', t: 'Heat wave! Prices spike in the evening peak.', ch: [{ t: 'Sell everything we can!', fx: s => { const b = s.assets.filter(a => a.k === 'batt').length; s.cash += b * 150; s.log = b ? `Batteries cashed in: +${money(b * 150)}` : 'No batteries to sell from. Missed out!'; return s; } }] },
   { e: '📉', t: 'The state cuts net metering credits for new rooftop projects. Rooftop earnings drop 25%.', ch: [{ t: 'Switch new rooftops to PPAs', fx: s => { s.log = 'Smart move: PPA prices are locked in.'; return s; } }] },
   { e: '🌑', t: 'A big storm knocks out the grid for a day!', ch: [{ t: 'Activate microgrids', fx: s => { const m = s.assets.some(a => a.k === 'micro'); if (m) { s.rep += 2; s.cash += 100; s.log = '🏥 The hospital stayed lit! Bonus contract: +$100k and great reputation.'; } else { s.log = 'No microgrid this time. The town remembers who kept the lights on.'; } return s; } }] },
-  { e: '🏦', t: 'Interest rates rise. Your loans get pricier.', ch: [{ t: 'Pay down part of the loan ($300k)', fx: s => { if (s.loan > 0 && s.cash >= 300) { s.cash -= 300; s.loan = Math.max(0, s.loan - 300); s.log = 'Loan reduced.'; } else s.log = 'Nothing to pay down.'; return s; } }, { t: 'Keep the cash', fx: s => { s.rate = 0.09; s.log = 'Interest is now 9%.'; return s; } }] },
+  { e: '🏦', t: 'Interest rates rise. Your loans get pricier.', ch: [{ t: 'Pay down part of the loan ($300k)', fx: s => { if (s.loan > 0 && s.cash >= 300) { s.cash -= 300; s.loan = Math.max(0, s.loan - 300); s.log = 'Loan reduced and rate locked at 7%.'; } else { s.rate = 0.09; s.log = 'Nothing to pay down. Interest is now 9%.'; } return s; } }, { t: 'Keep the cash', fx: s => { s.rate = 0.09; s.log = 'Interest is now 9%.'; return s; } }] },
   { e: '🏁', t: 'Last year! Investors are watching your company\'s value.', ch: [{ t: 'Let\'s finish strong', fx: s => s }] },
 ];
 export function tycoonGame(el, cfg, done) {
@@ -130,7 +130,8 @@ export function tycoonGame(el, cfg, done) {
         if (s.cash < p.cost) { toast(`Not enough cash. Take a loan or wait for profits.`); sfx('wrong'); return; }
         s.cash -= p.cost; s.assets.push({ k, left: p.build, ready: false, y: s.year }); s.built++; sfx('place'); buzz(10); render('build');
       } }, h('span.le', p.e), h('div.lx', h('b', p.n), h('span', p.d)), h('span.pill.y', money(p.cost)))));
-      box.appendChild(h('div.row', h('button.btn.ghost.small', { onclick: () => { if (s.loan >= 2000) { toast('🏦 The bank says no more loans (max $2M).'); return; } s.loan += 500; s.cash += 500; sfx('coin'); render('build'); } }, '🏦 Borrow $500k'), h('button.btn.small', { onclick: endYear }, 'End year ▶')));
+      const canBorrow = Math.min(500, 2000 - s.loan);
+      box.appendChild(h('div.row', h('button.btn.ghost.small', { onclick: () => { if (canBorrow <= 0) { toast('🏦 The bank says no more loans (max $2M).'); return; } s.loan += canBorrow; s.cash += canBorrow; sfx('coin'); render('build'); } }, `🏦 Borrow ${money(canBorrow || 500)}`), h('button.btn.small', { onclick: endYear }, 'End year ▶')));
     }
   }
   function endYear() {

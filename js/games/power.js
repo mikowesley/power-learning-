@@ -128,6 +128,7 @@ export function damGame(el, cfg, done) {
     go.remove(); running = true; sfx('whoosh'); msg.className = 'statusline info'; msg.textContent = 'Keep your output close to the city demand!';
     let t0 = performance.now();
     const loop = now => {
+      if (!box.isConnected) return;
       const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
       t += dt;
       if (!running) return;
@@ -175,6 +176,7 @@ export function solarGame(el, cfg, done) {
     const WIN = { tilt: 'Facing the sun head-on catches the most light. Big solar farms often use trackers that tilt panels all day!', shade: 'Shade is solar\'s worst enemy. Even partial shade can slash output. Clean panels help too.', face: 'South! In the US, the sun arcs across the southern sky, so south-facing panels catch the most light. West-facing ones make more in the late afternoon, which can help with the evening peak.' };
     const help = helper(box, { showMe: () => showMeFn(), skip: () => finish(true, WIN[R.k]) });
     if (R.k === 'face') {
+      let won = false;
       const row = h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' } });
       [['⬆️', 'North'], ['⬇️', 'South'], ['⬅️', 'West'], ['➡️', 'East']].forEach(([e, d]) => row.appendChild(h('button.btn.ghost', { onclick: () => {
         if (won) return;
@@ -283,6 +285,7 @@ export function storageGame(el, cfg, done) {
     { t: '3 PM', price: 35, solar: 4, dem: 6 }, { t: '6 PM', price: 150, solar: 1, dem: 9 }, { t: '9 PM', price: 50, solar: 0, dem: 6 },
   ];
   const plan = slots.map(() => 0); // +1 charge, -1 discharge
+  let won = false;
   const box = h('div.stack'); el.appendChild(box);
   box.append(h('div.goalbox', h('span.gn', '🔋'), h('div', { html: 'You run a grid battery that holds <b>4 units</b>. Each time slot you can <b>charge 2</b> (buy power) or <b>sell 2</b>. Buy low, sell high, and help the evening peak! Goal: earn <b>$250+</b>.' })));
   const chart = h('div.card', { style: { padding: '8px' } });
@@ -313,7 +316,7 @@ export function storageGame(el, cfg, done) {
     chart.innerHTML = `<svg viewBox="0 0 ${W + 20} 150" style="width:100%"><text x="6" y="14" font-size="11" fill="#BDB6EE" font-weight="800">🟨 solar  🟪 demand  · price per unit</text>
       ${slots.map((s, i) => { const x = 14 + i * 50; return `<rect x="${x}" y="${130 - s.dem * 11}" width="${bw / 2}" height="${s.dem * 11}" fill="#9B7BFF"/><rect x="${x + bw / 2}" y="${130 - s.solar * 11}" width="${bw / 2}" height="${s.solar * 11}" fill="#FFD23F"/><text x="${x + bw / 2}" y="145" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">${s.t}</text><text x="${x + bw / 2}" y="${124 - s.dem * 11}" text-anchor="middle" font-size="10" fill="${s.price > 100 ? '#FF5A6A' : '#4BE38A'}" font-weight="900">$${s.price}</text>`; }).join('')}</svg>`;
     rows.innerHTML = '';
-    slots.forEach((s, i) => rows.appendChild(h('button.li', { onclick: () => { plan[i] = plan[i] === 0 ? 1 : plan[i] === 1 ? -1 : 0; sfx('click'); draw(); } },
+    slots.forEach((s, i) => rows.appendChild(h('button.li', { onclick: () => { if (won) return; plan[i] = plan[i] === 0 ? 1 : plan[i] === 1 ? -1 : 0; sfx('click'); draw(); } },
       h('span.le', ['⏸️', '🔌', '💰'][plan[i] === 0 ? 0 : plan[i] === 1 ? 1 : 2]), h('div.lx', h('b', s.t), h('span', `Price $${s.price} per unit`)),
       h('span.pill' + (plan[i] === 1 ? '.c' : plan[i] === -1 ? '.y' : ''), plan[i] === 1 ? 'Charge +2' : plan[i] === -1 ? 'Sell 2' : 'Idle'))));
     const { soc, cash, err } = sim();
@@ -322,6 +325,7 @@ export function storageGame(el, cfg, done) {
     if (err) { msg.className = 'statusline warn'; msg.textContent = err; } else { msg.className = 'statusline info'; msg.textContent = 'Tap slots to plan, then run the day.'; }
   }
   run.onclick = () => {
+    if (won) return;
     const { cash, err } = sim();
     if (stDone) return;
     if (err) { sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = err; help.miss(); return; }

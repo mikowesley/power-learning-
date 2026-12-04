@@ -3,11 +3,12 @@ import { S, save, spend, award, log, emit } from '../core/store.js';
 import { sfx, confetti, buzz } from '../core/fx.js';
 import { say, sparky, HAT_LIST } from '../core/mascot.js';
 import { HOUSE_ITEMS, PLANT_ITEMS, HAT_COSTS } from '../data/shop.js';
+import { stageLevels } from '../data/levels.js';
 
 let tab = 'house', night = false;
 
 export function powerScreen(view, sub) {
-  if (sub) tab = sub;
+  if (sub === 'house' || sub === 'plant' || sub === 'sparky') tab = sub;
   const segs = h('div.segs', ['house', 'plant', 'sparky'].map(t => h('button' + (tab === t ? '.on' : ''), { onclick: () => { tab = t; sfx('tap'); rerender(); } }, { house: '🏠 My house', plant: '🏭 My plant', sparky: '⚡ Sparky' }[t])));
   const body = h('div');
   view.append(h('h1', '🏗️ My Power'), segs, body);
@@ -62,7 +63,8 @@ function house(body) {
 }
 
 function plant(body) {
-  const unlocked = S.badges.stage2 || Object.keys(S.owned).some(k => k.startsWith('p_'));
+  const stage2Done = stageLevels(2).every(l => S.levels[l.id]?.status === 'done' || S.levels[l.id]?.status === 'skipped');
+  const unlocked = S.badges.stage2 || stage2Done || Object.keys(S.owned).some(k => k.startsWith('p_'));
   if (!unlocked) {
     body.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem', filter: 'brightness(0) drop-shadow(0 0 14px #9B7BFF)' } }, '🏭'),
       h('h2', 'Your own power plant'), h('p.muted', 'Finish Stage 2: Your house to unlock it. Then you\'ll lease land, connect to the grid, build solar rows, batteries and a wind turbine, and watch your megawatts grow.'), say('Save up your coins! The good stuff costs a few hundred. 😉', 'happy', 52)));
@@ -101,13 +103,13 @@ function shopRow(it, prefix, after) {
 }
 
 function sparkyTab(body) {
-  body.append(h('div.card.center', sparky('party', 120), h('h2', 'Dress up Sparky'), h('p.muted', 'Hats show up everywhere Sparky goes. Some only come from mystery boxes!')));
+  body.append(h('div.card.center', sparky('party', 120), h('h2', 'Dress up Sparky'), h('p.muted', 'Hats show up everywhere Sparky goes. Buy them here or find most of them in mystery boxes!')));
   const list = h('div.list', { style: { marginTop: '12px' } });
   list.appendChild(h('div.shopitem', h('div.si', '🚫'), h('div.sx', h('b', 'No hat')), h('button.btn.small' + (S.hat ? '.ghost' : ''), { onclick: () => { S.hat = null; save(); sfx('tap'); body.innerHTML = ''; sparkyTab(body); } }, S.hat ? 'Wear' : 'Wearing')));
   HAT_LIST.forEach(x => {
     const owned = !!S.owned['hat_' + x.id];
     const cost = HAT_COSTS[x.id];
-    list.appendChild(h('div.shopitem', h('div.si', x.e), h('div.sx', h('b', x.n), h('span', owned ? (S.hat === x.id ? 'Wearing now' : 'Owned') : 'Buy or find in a mystery box')),
+    list.appendChild(h('div.shopitem', h('div.si', x.e), h('div.sx', h('b', x.n), h('span', owned ? (S.hat === x.id ? 'Wearing now' : 'Owned') : (x.id === 'crown' ? 'Shop exclusive' : 'Buy or find in a mystery box'))),
       owned ? h('button.btn.small' + (S.hat === x.id ? '' : '.ghost'), { onclick: () => { S.hat = x.id; save(); sfx('pop'); body.innerHTML = ''; sparkyTab(body); emit('stats'); } }, S.hat === x.id ? 'Wearing' : 'Wear')
         : h('button.btn.small' + (S.coins >= cost ? '' : '.ghost'), { onclick: () => { if (!spend(cost)) { toast(`🪙 Need ${cost - S.coins} more coins`); sfx('wrong'); return; } S.owned['hat_' + x.id] = true; S.hat = x.id; save(); sfx('levelup'); confetti(50); body.innerHTML = ''; sparkyTab(body); } }, `🪙 ${cost}`)));
   });

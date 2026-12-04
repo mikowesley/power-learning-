@@ -16,7 +16,7 @@ export function breakerGame(el, cfg, done) {
     const R = cfg.rounds[r];
     const circuits = R.circuits.map(c => ({ ...c, items: [] }));
     let tray = R.apps.map((id, i) => ({ id, key: i, ...APPS[id] }));
-    let sel = null, tested = false;
+    let sel = null, tested = false, won = false;
     box.innerHTML = '';
     const head = h('div.goalbox', h('span.gn', `${r + 1}/${cfg.rounds.length}`), h('div', { html: rich(R.text) }));
     const circEl = h('div.stack', { style: { gap: '10px' } });
@@ -32,7 +32,7 @@ export function breakerGame(el, cfg, done) {
       return bt(0) ? all.map((it, k) => [it, asg[k]]) : null;
     }
     function finish(skipped) {
-      help.finish(); go.remove();
+      won = true; help.finish(); go.remove();
       if (!skipped) { sfx('win'); confetti(60); buzz([20, 30, 20]); }
       msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
       nextButton(box, r + 1 < cfg.rounds.length ? 'Next room →' : 'Next: the quiz! →', () => { r++; if (r < cfg.rounds.length) start(); else done({ ok: true }); });
@@ -59,6 +59,7 @@ export function breakerGame(el, cfg, done) {
           h('div.small.muted', `${f1(a)} A of ${c.max} A`),
           h('div.choices', { style: { marginTop: '6px', minHeight: '10px' } }, c.items.map(it => h('span.choice', { style: { minHeight: '40px', fontSize: '.85rem', padding: '6px 10px' }, 'data-k': it.key }, `${it.e} ${it.w} W`))));
         card.onclick = e => {
+          if (won) return;
           const chip = e.target.closest('[data-k]');
           if (chip) { const it = c.items.find(x => x.key == chip.dataset.k); c.items = c.items.filter(x => x !== it); tray.push(it); reset(); sfx('whoosh'); draw(); return; }
           if (!sel) { msg.className = 'statusline info'; msg.textContent = '👇 Pick an appliance first (tap one below).'; sfx('tap'); return; }
@@ -68,10 +69,11 @@ export function breakerGame(el, cfg, done) {
       });
       trayEl.innerHTML = '';
       if (!tray.length) trayEl.appendChild(h('span.small.muted', 'All plugged in! Now flip the breakers.'));
-      tray.forEach(it => trayEl.appendChild(h('button.choice' + (sel === it ? '.on' : ''), { onclick: () => { sel = sel === it ? null : it; sfx('tap'); draw(); } }, `${it.e} ${it.n}`, h('div.small', { style: { fontWeight: 700, opacity: .8 } }, `${it.w} W = ${f1(amps(it.w))} A`))));
+      tray.forEach(it => trayEl.appendChild(h('button.choice' + (sel === it ? '.on' : ''), { onclick: () => { if (won) return; sel = sel === it ? null : it; sfx('tap'); draw(); } }, `${it.e} ${it.n}`, h('div.small', { style: { fontWeight: 700, opacity: .8 } }, `${it.w} W = ${f1(amps(it.w))} A`))));
     }
     function reset() { if (tested) { circuits.forEach(c => { c.tripped = false; c.ok = false; }); tested = false; } }
     go.onclick = () => {
+      if (won) return;
       if (tray.length) { msg.className = 'statusline warn'; msg.textContent = `Plug in everything first! ${tray.length} appliance${tray.length > 1 ? 's' : ''} left. Tap one, then tap a circuit.`; sfx('wrong'); help.miss(); return; }
       tested = true;
       let bad = 0;

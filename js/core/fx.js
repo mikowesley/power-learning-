@@ -95,8 +95,9 @@ export function bulbBurst() {
 
 export function coinFly(fromEl, count = 6, emoji = '🪙') {
   const target = document.querySelector('#coinchip');
-  if (!fromEl || !target || getComputedStyle(target).display === 'none') return;
+  if (!fromEl || !target) return;
   const a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+  if ((!b.width && !b.height) || (!a.width && !a.height)) return;
   for (let i = 0; i < count; i++) {
     const c = document.createElement('div');
     c.className = 'coinfly'; c.textContent = emoji;
