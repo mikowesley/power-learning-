@@ -54,25 +54,25 @@ const OUT = process.env.OUT || '.';
   const wiresLeft = +(await p.locator('.part[data-type="wire"] .cnt').textContent());
   for (const e of ['h:0:0', 'h:0:1', 'h:1:0', 'h:1:1']) { if (await p.locator(`.part[data-type="wire"] .cnt`).textContent() === '0') break; await drag('wire', e, [-15, 12]); }
   await p.waitForTimeout(600);
-  check(/It works/.test(await status()) || await p.locator('button', { hasText: 'Next task' }).count() > 0, 'loop completed with drag-and-drop (wires left before: ' + wiresLeft + ')');
+  check(/It works/.test(await status()) || await p.locator('.nextbtn').count() > 0, 'loop completed with drag-and-drop (wires left before: ' + wiresLeft + ')');
   await p.screenshot({ path: OUT + '/drag-l1.png' });
   // tap-tap still works on task 2
-  await p.locator('button', { hasText: 'Next task' }).click(); await p.waitForTimeout(300);
+  await p.locator('.nextbtn').click(); await p.waitForTimeout(300);
   await p.locator('rect[data-edge="h:0:1"]').tap({ force: true }); await p.waitForTimeout(200);
   await p.locator('.popmenu button', { hasText: 'Remove' }).tap(); await p.waitForTimeout(800);
-  check(await p.locator('button', { hasText: 'Challenge complete' }).count() === 1, 'level 1 task 2 done (tap menu works)');
+  check(await p.locator('.nextbtn').count() === 1, 'level 1 task 2 done (tap menu works)');
   // ---- Level 4 ----
   await toChallenge(4);
   await p.screenshot({ path: OUT + '/drag-l4a.png' }); await drag('switch', 'h:0:1', [10, -20]); await p.screenshot({ path: OUT + '/drag-l4b.png' });
   check(await p.locator('svg text', { hasText: 'OFF' }).count() === 1, 'level 4: switch dropped by drag');
   await p.locator('rect[data-edge="h:0:1"]').tap({ force: true }); await p.waitForTimeout(900); await p.screenshot({ path: OUT + '/drag-l4c.png' });
-  check(await p.locator('button', { hasText: 'Next task' }).count() === 1, 'level 4 task 1 solved');
-  await p.locator('button', { hasText: 'Next task' }).click(); await p.waitForTimeout(300);
+  check(await p.locator('.nextbtn').count() === 1, 'level 4 task 1 solved');
+  await p.locator('.nextbtn').click(); await p.waitForTimeout(300);
   // tap-tap for series
   await p.locator('.part[data-type="bulb"]').tap(); await p.locator('rect[data-edge="h:0:0"]').tap({ force: true }); await p.locator('rect[data-edge="h:0:1"]').tap({ force: true });
   for (const e of ['v:0:2', 'h:1:1', 'h:1:0']) await drag('wire', e, [8, 8]);
   await p.waitForTimeout(900);
-  check(await p.locator('button', { hasText: 'Next task' }).count() === 1, 'level 4 task 2 (series) solved with tap + drag mix');
+  check(await p.locator('.nextbtn').count() === 1, 'level 4 task 2 (series) solved with tap + drag mix');
   // ---- Sandbox ----
   await p.goto('http://localhost:8123/#/sandbox/circuit'); await p.waitForTimeout(800);
   const sl0 = await p.locator('.tray').evaluate(t => t.scrollLeft);

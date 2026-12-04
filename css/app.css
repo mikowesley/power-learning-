@@ -328,3 +328,30 @@ input.search{width:100%;min-height:50px;border-radius:16px;background:#120E3A;bo
 .markpulse{animation:mk 1s ease-in-out infinite}
 .glowhint{outline:4px solid var(--cyan)!important;outline-offset:3px;animation:glowp 1s ease-in-out infinite}
 @keyframes glowp{50%{outline-color:rgba(61,224,255,.15)}}
+
+/* ===== Workshop ===== */
+#tabbar .tab{font-size:.66rem}
+.bench{display:flex;flex-direction:column;gap:10px}
+.benchtools{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meterbtn{min-height:44px;font-size:.9rem}
+.meterbtn.on{background:var(--yellow);color:#2A1A00;border-color:#FFF1B0}
+.benchboard{background:linear-gradient(160deg,#5C3A1E,#3E2612);border-color:#8A5A2B;box-shadow:inset 0 0 0 6px rgba(0,0,0,.12)}
+.powerbtn{min-height:68px;font-size:1.35rem;letter-spacing:1px;background:linear-gradient(#FF6B5E,#E0473A);color:#fff;box-shadow:0 6px 0 #9A2A20}
+.powerbtn:active{box-shadow:0 2px 0 #9A2A20}
+.powerbtn.on{background:linear-gradient(#5CF09A,#2FBF71);color:#06301A;box-shadow:0 6px 0 #1E7F4A}
+.bin .binpart{min-width:84px;height:92px}
+.binpart .bn{font-size:.7rem;line-height:1.1;text-align:center;padding:0 4px}
+.binpart .bc{font-size:.66rem;color:var(--yellow)}
+.meterpanel{background:#F2C230;border-radius:18px;padding:10px;border:3px solid #9C7A10;box-shadow:0 5px 0 #7A5F0C;color:#2A1A00}
+.meterbody{display:flex;gap:10px;align-items:stretch}
+.lcd{flex:1;background:#B8C9A3;border-radius:12px;border:3px solid #5E6B4F;padding:6px 10px;font-family:ui-monospace,Menlo,monospace;display:flex;flex-direction:column;justify-content:center;min-height:72px}
+.lcdval{font-size:2rem;font-weight:900;color:#1D2415;letter-spacing:1px;line-height:1}
+.lcdunit{font-size:.7rem;font-weight:900;color:#3B4630;letter-spacing:2px}
+.meterdial{display:flex;flex-direction:column;gap:6px}
+.dialbtn{width:54px;min-height:30px;flex:1;border-radius:10px;background:#2A2A2A;color:#fff;font-weight:900;font-size:1rem;border:2px solid #111}
+.dialbtn.on{background:#E0473A;border-color:#fff}
+.meterhint{margin-top:8px;font-weight:800;color:#3A2A00}
+.buildrow .buildnum{width:48px;height:48px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.lockedrow{opacity:.6}
+.realworld{border-color:var(--cyan)}
+.safetyrow{background:rgba(255,90,106,.1);border-radius:12px;padding:6px 8px}

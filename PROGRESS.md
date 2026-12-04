@@ -1,7 +1,7 @@
 # Power Up! — build progress
 
 Live game: https://mikowesley.github.io/power-learning-/ (once GitHub Pages is turned on, see README)
-Branch used for the site: `claude/electricity-learning-game-5h3tx4`
+Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushed to **both** that branch and `main`, so the site updates whichever one GitHub Pages publishes from.
 
 ## How this project works (for the next helper)
 - Plain HTML/CSS/JavaScript, no build tools, no accounts, no server. Runs fully in the browser.
@@ -53,6 +53,43 @@ Branch used for the site: `claude/electricity-learning-game-5h3tx4`
 ## Content round 3
 - [x] Spark Feed: 15 more cards for Stages 3-5 (56 total).
 - [x] Daily challenge: 4 new puzzle types unlocked by progress: Battery Trader (level 13+), Homes Powered (12+), Line Loss Lab (15+), Payback Pro (19). Fixed an old bug where "Battery Tower" could show a "NaN V" answer. Test: `tools/dailytest.cjs` checks 400 days of puzzles.
+
+## Workshop
+A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a part in the parts bin, tap where it goes, press POWER ON. Works: it lights, spins and shows current as moving dots. Wrong: a fun fail (dim bulb, pop, smoke) plus a hint. A virtual multimeter (volts, amps, ohms) is taught in build 1 and used everywhere after. Each build: 1-3 stars (works / works efficiently / under budget), a "Real world" card (uses, jobs, one safety rule), and a shareable picture card. Progress is saved in the browser like the rest of the game. Code lives in `js/workshop/` and `js/screens/workshop.js`.
+
+**Unlock rule:** a build opens when its game level is done (or tested out) AND the previous build is finished.
+
+| # | Build | Unlocks after level |
+|---|---|---|
+| 1 | Flashlight (+ multimeter lesson) | 1 The light bulb |
+| 2 | Holiday lights: series vs parallel | 4 Circuits |
+| 3 | Fix a broken lamp (multimeter detective) | 4 Circuits |
+| 4 | Circuit board: LED, resistor, button | 4 Circuits |
+| 5 | Build a battery: lemon and coin cells | 2 Batteries |
+| 6 | Phone repair shop | 5 The outlet (chargers, AC/DC) |
+| 7 | Electromagnet | 9 Magnets & generators |
+| 8 | Motor and generator | 9 Magnets & generators |
+| 9 | Wind turbine | 12 Wind, gas, coal & nuclear |
+| 10 | Water wheel / mini hydro | 10 Dams |
+| 11 | Solar panel | 11 Solar panels |
+| 12 | Charge controller + battery bank | 13 Giant batteries |
+| 13 | Off-grid cabin | 13 Giant batteries |
+| 14 | House circuit safety (virtual only) | 8 Safety |
+| 15 | Mini power grid tycoon | 15 The grid |
+| 16 | AI data center quote | 16 AI & the new demand |
+
+**Stages (each one tested at phone width, then pushed):**
+- [x] W1: Workbench, circuit engine, POWER ON + fun fails, multimeter, stars, Real-world card, share card, Workshop tab. Builds 1-3.
+  - Files: `js/workshop/engine.js` (DC solver: Ohm's law, series/parallel, LEDs, bulb pop, fuses, shorts, "open" faults), `parts.js` (catalog + costs), `bench.js` (workbench: bin, tap-to-place, POWER ON, multimeter V/A/Ω, highlights), `string.js` (holiday light string builder), `builds.js` (build steps, goals, Show me answers, star rules, Real world cards), `js/screens/workshop.js` (hub, runner, finish screen, canvas share card).
+  - Saved in `S.workshop.builds[n] = { stars, at, last, plays }`. Badges: First Build, Perfect Build, Tinkerer.
+  - A "new build unlocked" toast after the matching lesson, and a Workshop shortcut card on the Journey map.
+  - Test: `tools/workshoptest.cjs` (hub, builds 1-3 with fun fails, meter readings, stars, share card, saved progress, Show me).
+  - Merged `main`'s "Fix gameplay, progression, diagram, and UI bugs" commit with the earlier fixes; all old tests pass on the merged code (`dragtest` updated for the "Next →" button).
+- [ ] W2: Builds 4-6, Workshop Sandbox (unlocks after 3 builds), Daily Fix.
+- [ ] W3: Builds 7-10.
+- [ ] W4: Builds 11-13.
+- [ ] W5: Builds 14-16.
+- [ ] Bonus (ask first): e-bike/EV battery pack, small solar business mode, "Build it for real" kit steps.
 
 ## Next (ideas, nothing required)
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).

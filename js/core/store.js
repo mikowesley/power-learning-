@@ -29,6 +29,7 @@ function fresh() {
     feed: { seen: {}, liked: {}, answered: {} },
     words: {}, // glossary term -> first seen ts
     factsSeen: {}, // levelId -> [fact indexes already shown]
+    workshop: { builds: {} }, // build number -> { stars, at, last, plays }
     sandbox: { bulbsLit: 0, shorts: 0 },
     stats: { correct: 0, wrong: 0, mistakesFixed: 0, boxes: 0, lessons: 0 },
     settings: { sound: true, haptics: true },

@@ -12,7 +12,7 @@ const tabbar = document.getElementById('tabbar');
 export function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 
 const TABS = [
-  ['#/map', '🗺️', 'Journey'], ['#/feed', '📰', 'Feed'], ['#/review', '🧠', 'Review'], ['#/power', '🏗️', 'My Power'], ['#/more', '☰', 'More'],
+  ['#/map', '🗺️', 'Journey'], ['#/workshop', '🛠️', 'Workshop'], ['#/feed', '📰', 'Feed'], ['#/review', '🧠', 'Review'], ['#/power', '🏗️', 'Power'], ['#/more', '☰', 'More'],
 ];
 
 function drawTop() {
@@ -65,13 +65,14 @@ Object.assign(routes, {
   sandbox: lazy('./screens/sandbox.js', 'sandboxScreen'),
   welcome: lazy('./screens/onboard.js', 'welcomeScreen'),
   placement: lazy('./screens/onboard.js', 'placementScreen'),
+  workshop: lazy('./screens/workshop.js', 'workshopScreen'),
 });
-const TAB_OF = { map: '#/map', feed: '#/feed', review: '#/review', power: '#/power', more: '#/more', missions: '#/more', notes: '#/more', glossary: '#/more', badges: '#/more', ranks: '#/more', snaps: '#/more', settings: '#/more', daily: '#/map', sandbox: '#/more' };
+const TAB_OF = { workshop: '#/workshop', map: '#/map', feed: '#/feed', review: '#/review', power: '#/power', more: '#/more', missions: '#/more', notes: '#/more', glossary: '#/more', badges: '#/more', ranks: '#/more', snaps: '#/more', settings: '#/more', daily: '#/map', sandbox: '#/more' };
 
 let routing = 0;
 async function route() {
   const my = ++routing;
-  let [, name, arg] = (location.hash || '#/map').split('/');
+  let [, name, ...args] = (location.hash || '#/map').split('/');
   if (!S.onboarded && name !== 'welcome' && name !== 'placement' && name !== 'lesson') { location.hash = '#/welcome'; return; }
   if (!routes[name]) name = 'map';
   let screen;
@@ -84,7 +85,7 @@ async function route() {
   view.classList.remove('fadein'); void view.offsetWidth; view.classList.add('fadein');
   drawTop(); drawTabs(TAB_OF[name]);
   window.scrollTo(0, 0);
-  try { if (!screen) throw new Error('screen failed to load'); await screen(view, arg); }
+  try { if (!screen) throw new Error('screen failed to load'); await screen(view, ...args); }
   catch (e) {
     console.error(e);
     if (my === routing) { view.innerHTML = ''; view.append(h('div.card.center', h('h2', '😵 Oops, something sparked.'), h('p.muted', 'Try going back to the map. Your progress is safe.'), h('button.btn', { onclick: () => go('#/map') }, 'Back to the map'))); }
