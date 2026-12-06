@@ -1,11 +1,10 @@
 // Bonus Stage 6: Batteries from first principles (levels 20-22).
 // Challenges live in js/battery/games.js. Pictures are added to the shared VISUALS table below.
-import { VISUALS } from '../data/visuals.js';
+import { VISUALS, svg } from '../data/visuals.js';
 
 export const STAGE6_INFO = { n: 6, title: 'Batteries from first principles', e: '🔋', color: ['#C9A21F', '#6E5408'], blurb: 'Bonus: inside a cell, chemistries, cost', bonus: true };
 export const STAGE6_OUTLINE = [[20, 6, 'Inside a cell', '🔬'], [21, 6, 'Chemistries', '⚗️'], [22, 6, 'What should a battery cost?', '💰']];
 
-const svg = (body, vb = '0 0 320 180') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const layer = (y, hgt, fill, label, color = '#fff') => `<rect x="70" y="${y}" width="180" height="${hgt}" rx="3" fill="${fill}"/><text x="260" y="${y + hgt / 2 + 4}" fill="${color}" font-size="11" font-weight="800">${label}</text>`;
 Object.assign(VISUALS, {
   cellsandwich: svg(`${layer(14, 12, '#C8C8D0', 'aluminum foil')}${layer(28, 34, '#3DA5FF', 'cathode')}${layer(64, 10, '#F2F2F2', 'separator')}${layer(76, 34, '#444A57', 'anode (graphite)')}${layer(112, 12, '#D9823B', 'copper foil')}

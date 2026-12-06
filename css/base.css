@@ -55,7 +55,6 @@ body.fullscreen #view{padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b)
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yellow-d)}
 .btn.green{background:var(--green);box-shadow:0 5px 0 var(--green-d);color:#06301A}
 .btn.green:active{box-shadow:0 1px 0 var(--green-d)}
-.btn.pink{background:var(--pink);box-shadow:0 5px 0 var(--pink-d);color:#fff}
 .btn.cyan{background:var(--cyan);box-shadow:0 5px 0 var(--cyan-d);color:#03303B}
 .btn.purple{background:var(--purple);box-shadow:0 5px 0 var(--purple-d);color:#fff}
 .btn.ghost{background:var(--card);box-shadow:0 5px 0 #15104A;color:var(--text);border:1px solid var(--line)}

@@ -1,5 +1,5 @@
 import { h, esc, rich, sheet, closeSheet, toast } from '../core/ui.js';
-import { S, dayKey, dueReviews, mistakeList } from '../core/store.js';
+import { S, dayKey, dueReviews, mistakeList, levelDone } from '../core/store.js';
 import { sfx } from '../core/fx.js';
 import { sparkySVG, say, pick, JOKES } from '../core/mascot.js';
 import { LEVELS, STAGES, ZOOMS, ZOOM_OF, stageLevels, QBANK } from '../data/levels.js';
@@ -7,14 +7,13 @@ import { BADGES } from '../data/badges.js';
 import { go } from '../main.js';
 
 export function currentLevel() {
-  for (const l of LEVELS) { const st = S.levels[l.id]?.status; if (st !== 'done' && st !== 'skipped') return l; }
+  for (const l of LEVELS) if (!levelDone(l.id)) return l;
   return null;
 }
 export function isOpen(l) {
   if (S.levels[l.id]) return true;
   if (l.id === 1) return true;
-  const p = S.levels[l.id - 1]?.status;
-  return p === 'done' || p === 'skipped';
+  return levelDone(l.id - 1);
 }
 
 export function mapScreen(view) {

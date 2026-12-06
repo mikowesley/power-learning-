@@ -250,8 +250,19 @@ const DEV = process.env.DEV || 'phone';
     await finishLesson(id);
   }
   await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(1200); await shot('map');
+  // Library: every tab shows items, and no link is empty.
+  for (const [tab, sel, min] of [['books', '.libbook', 6], ['videos', '.libvideo', 15], ['plan', '.libweek', 12]]) {
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/library/' + tab); await p.waitForTimeout(700);
+    const n = await p.locator(sel).count();
+    const bad = await p.locator('a').evaluateAll(as => as.filter(a => !/^https:\/\/\S+\.\S+/.test(a.getAttribute('href') || '') && !/^#/.test(a.getAttribute('href') || '')).map(a => a.outerHTML.slice(0, 80)));
+    console.log(`Library ${tab}: ${n} items, ${bad.length} empty links`);
+    if (n < min) errs.push(`Library ${tab} tab shows ${n} items (expected ${min})`);
+    if (bad.length) errs.push(`Library ${tab} tab has empty links: ${bad.join(' | ')}`);
+  }
+  await shot('library-plan');
   console.log(`Next buttons checked: ${nextCount}, off screen: ${offscreen.length}`); offscreen.forEach(x => console.log('OFFSCREEN ' + x)); if (offscreen.length) errs.push('Next button off screen');
   console.log(errs.join('\n') || 'no errors');
+  if (errs.length) process.exitCode = 1; // page errors or a broken Library fail the test
   console.log(await p.evaluate(() => localStorage.getItem('powerup-save-v1').slice(0, 600)));
   await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

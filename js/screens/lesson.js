@@ -1,5 +1,5 @@
 import { h, rich, richEl, toast, countUp, plain } from '../core/ui.js';
-import { S, save, addXP, addCoins, award, recordAnswer, markPlayed, log, emit } from '../core/store.js';
+import { S, save, addXP, addCoins, award, recordAnswer, markPlayed, log, emit, levelDone } from '../core/store.js';
 import { sfx, buzz, confetti, coinFly } from '../core/fx.js';
 import { say, sparky, pick, JOKES } from '../core/mascot.js';
 import { levelById, stageLevels, QBANK, STAGES } from '../data/levels.js';
@@ -174,7 +174,7 @@ export function lessonScreen(view, id) {
     addXP(xp); addCoins(coins);
     award('first');
     if (stars === 3) award('perfect');
-    const stageDone = stageLevels(L.stage).every(x => S.levels[x.id]?.status === 'done' || S.levels[x.id]?.status === 'skipped');
+    const stageDone = stageLevels(L.stage).every(x => levelDone(x.id));
     if (stageDone) award('stage' + L.stage);
     import('./workshop.js').then(({ buildState }) => import('../workshop/builds.js').then(({ BUILDS }) => {
       const b = BUILDS.find(x => x.level === L.id && !S.workshop?.builds?.[x.n] && buildState(x).open);

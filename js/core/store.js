@@ -102,6 +102,8 @@ export function addXP(n) {
   if (after > before) emit('rankup', RANKS[after]);
   if (after === RANKS.length - 1 && before < after) award('tycoon');
 }
+// A level counts as finished when it was played to the end or skipped (placement test).
+export const levelDone = id => ['done', 'skipped'].includes(S.levels[id]?.status);
 export function addCoins(n) { S.coins = Math.max(0, S.coins + Math.round(n)); save(); emit('stats'); }
 export function spend(n) { if (S.coins < n) return false; S.coins -= n; save(); emit('stats'); return true; }
 

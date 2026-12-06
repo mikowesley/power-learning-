@@ -20,9 +20,9 @@ const early = {
 const recent = JSON.parse(JSON.stringify(early));
 Object.assign(recent, { factsSeen: { 1: [0, 1, 2] }, placementDone: true, workshop: { builds: { 1: { stars: 3, at: 1796000000000, last: 1796000000000, plays: 1 } } } });
 
-// 3) A save with partial Library progress (books only, no videos or plan yet).
+// 3) A save with Library progress from older lists: old book ids (b1, n1-n6) and a removed video.
 const withLibrary = JSON.parse(JSON.stringify(recent));
-withLibrary.library = { books: { b1: { s: 'finished', paid: 1, at: 1797000000000 } } };
+withLibrary.library = { books: { b1: { s: 'finished', paid: 1, at: 1797000000000 }, n1: { s: 'finished', paid: 1, at: 1797000000000 }, n6: { s: 'listening' } }, videos: { 'v-teded-batt': { w: 1797000000000, paid: 1 }, 'v-cps-elec': { w: 1797000000000, paid: 1 } }, plan: { start: '2026-09-01', done: { '1-0': 1, '2-3': 1 } } }; // old book ids (b1, n1-n6) and a removed video id
 
 function lost(before, after, path = '') {
   const out = [];

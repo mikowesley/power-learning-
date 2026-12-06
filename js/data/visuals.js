@@ -1,6 +1,6 @@
 // Little animated pictures for lesson cards. Unknown keys fall back to emoji.
 const e = (x) => `<div class="bigemoji">${x}</div>`;
-const svg = (body, vb = '0 0 320 180') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+export const svg = (body, vb = '0 0 320 180') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const electrons = (path, n = 8, dur = 3, color = '#8CF6FF') => Array.from({ length: n }, (_, i) =>
   `<circle r="5" fill="${color}"><animateMotion dur="${dur}s" repeatCount="indefinite" begin="-${(dur / n) * i}s" path="${path}"/></circle>`).join('');
 const loopPath = 'M60 40 H260 V140 H60 Z';

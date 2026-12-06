@@ -1,14 +1,13 @@
 // Math cards screen: #/math lists every card, #/math/<level> opens one.
 // Optional extra for each level: the real formula, a worked example and 2 number questions.
 import { h, rich, richEl, toast, sheet, closeSheet } from '../core/ui.js';
-import { S, save, addCoins, award } from '../core/store.js';
+import { S, save, addCoins, award, levelDone } from '../core/store.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
 import { say } from '../core/mascot.js';
 import { LEVELS, levelById } from '../data/levels.js';
 import { MATH, MATH_COINS } from './data.js';
 import { go } from '../main.js';
 
-const levelDone = id => ['done', 'skipped'].includes(S.levels[id]?.status);
 export const mathDone = id => !!S.math?.[id]?.done;
 // A typed answer is right when it's within tol (2% by default) of the real answer.
 export function closeEnough(typed, answer, tol = 0.02) {
@@ -16,7 +15,6 @@ export function closeEnough(typed, answer, tol = 0.02) {
   if (!Number.isFinite(v)) return false;
   return Math.abs(v - answer) <= Math.max(Math.abs(answer) * tol, 1e-9);
 }
-const fmt = x => (Math.round(x * 100) / 100).toLocaleString('en-US');
 
 export function mathScreen(view, id) {
   S.math ||= {};

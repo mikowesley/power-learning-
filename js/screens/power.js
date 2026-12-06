@@ -1,5 +1,5 @@
 import { h, rich, toast, sheet, closeSheet } from '../core/ui.js';
-import { S, save, spend, award, log, emit } from '../core/store.js';
+import { S, save, spend, award, log, emit, levelDone } from '../core/store.js';
 import { sfx, confetti, buzz } from '../core/fx.js';
 import { say, sparky, HAT_LIST } from '../core/mascot.js';
 import { HOUSE_ITEMS, PLANT_ITEMS, HAT_COSTS } from '../data/shop.js';
@@ -63,7 +63,7 @@ function house(body) {
 }
 
 function plant(body) {
-  const stage2Done = stageLevels(2).every(l => S.levels[l.id]?.status === 'done' || S.levels[l.id]?.status === 'skipped');
+  const stage2Done = stageLevels(2).every(l => levelDone(l.id));
   const unlocked = S.badges.stage2 || stage2Done || Object.keys(S.owned).some(k => k.startsWith('p_'));
   if (!unlocked) {
     body.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem', filter: 'brightness(0) drop-shadow(0 0 14px #9B7BFF)' } }, '🏭'),

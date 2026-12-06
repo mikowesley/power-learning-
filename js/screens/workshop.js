@@ -1,6 +1,6 @@
 // Workshop: hub, build runner, finish screen (stars, Real world card, share card).
 import { h, toast, modal, countUp, seeded, hashStr } from '../core/ui.js';
-import { S, save, addXP, addCoins, award, markPlayed, log, emit, dayKey } from '../core/store.js';
+import { S, save, addXP, addCoins, award, markPlayed, log, emit, dayKey, levelDone } from '../core/store.js';
 import { sfx, buzz, confetti, coinFly } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
 import { levelById } from '../data/levels.js';
@@ -11,7 +11,6 @@ import { nextButton, helper } from '../games/assist.js';
 import { go } from '../main.js';
 
 const W = () => (S.workshop ||= { builds: {} });
-const levelDone = id => ['done', 'skipped'].includes(S.levels[id]?.status);
 export function buildState(b) {
   if (!levelDone(b.level)) return { open: false, why: `Finish level ${b.level}: ${levelById(b.level)?.title}` };
   if (b.n > 1 && !W().builds[b.n - 1]) return { open: false, why: `Finish build ${b.n - 1} first` };

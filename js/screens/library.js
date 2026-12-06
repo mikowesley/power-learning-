@@ -59,8 +59,8 @@ const ext = (url, label, cls = '') => h('a.btn.small' + cls, { href: url, target
 function levelChips(ids) {
   return h('div.libchips', ids.map(id => {
     const l = levelById(id);
-    const lbl = l ? `${l.e} ${id > 19 ? 'Bonus' : 'L' + id}` : (id >= 20 ? '🔋 Battery stage (soon)' : 'L' + id);
-    return h('button.chip.libchip', { onclick: () => { if (!l || l.soon) { toast('🔋 The battery bonus stage is coming soon!'); return; } sfx('tap'); go('#/lesson/' + id); } }, lbl);
+    if (!l) return null; // check.mjs makes sure every linked level exists
+    return h('button.chip.libchip', { onclick: () => { if (l.soon) { toast('🔒 This level is coming soon!'); return; } sfx('tap'); go('#/lesson/' + id); } }, `${l.e} ${id > 19 ? 'Bonus' : 'L' + id}`);
   }));
 }
 
@@ -99,6 +99,7 @@ function bookCard(b, body) {
         h('div.small.muted', [b.author, b.narrator ? 'read by ' + b.narrator : null, b.length].filter(Boolean).join(' · ')),
         st ? h('span.pill' + (st === 'finished' ? '.g' : '.y'), st === 'finished' ? '✅ Finished' : '🎧 Listening') : null)),
     h('p.small', b.why),
+    b.note ? h('span.pill.c.libnote', '🇫🇷 ' + b.note) : null,
     levelChips(b.levels),
     h('div.librow',
       h('button.chip.libmark' + (st === 'listening' ? '.on' : ''), { 'data-mark': 'listening', onclick: e => mark(e, 'listening') }, '🎧 Listening'),
@@ -150,7 +151,7 @@ function plan(body) {
   const dateIn = h('input.libdate', { type: 'date', value: P.start || '', 'aria-label': 'Plan start date' });
   dateIn.onchange = () => { P.start = dateIn.value || null; save(); sfx('tap'); body.innerHTML = ''; plan(body); };
   const startToday = h('button.btn.small', { onclick: () => { const d = new Date(); P.start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; save(); sfx('tap'); body.innerHTML = ''; plan(body); } }, 'Start today');
-  body.append(say('A 12-week plan: about <b>45-60 minutes a day</b> of listening, plus levels and a video or two each week. Tick things off as you go.', 'happy', 52),
+  body.append(say('A 12-week plan: about <b>1 hour a day</b> of listening at 1.25x, plus levels and a video or two each week. Tick things off as you go.', 'happy', 52),
     h('div.card', h('b', '📅 My start date'), h('div.librow', dateIn, P.start ? null : startToday),
       h('div.small.muted', wk ? `You're in week ${wk} of ${PLAN.length}.` : 'Pick a start date to see "This week" at the top.')));
   const order = wk ? [PLAN[wk - 1], ...PLAN.filter(w => w.w !== wk)] : PLAN;
@@ -167,12 +168,12 @@ function weekCard(w, now, body) {
       const key = `${w.w}-${i}`;
       const box = h('input', { type: 'checkbox', checked: !!done[key], 'aria-label': t.t });
       box.onchange = () => { if (box.checked) done[key] = Date.now(); else delete done[key]; save(); sfx('tap'); body.innerHTML = ''; plan(body); };
-      const link = t.level ? ['▶️', () => go('#/lesson/' + t.level), levelById(t.level)?.soon || !levelById(t.level)]
+      const link = t.level ? ['▶️', () => go('#/lesson/' + t.level), !!levelById(t.level)?.soon]
         : t.book ? ['🎧', () => go('#/library/books/' + t.book)]
         : t.video ? ['🎬', () => go('#/library/videos/' + t.video)]
         : t.workshop ? ['🛠️', () => go('#/workshop')] : null;
       return h('div.libtask' + (done[key] ? '.done' : ''), h('label.libcheck', box, ' ' + t.t),
-        link ? h('button.chip.libgo', { onclick: () => { if (link[2]) { toast('🔋 The battery bonus stage is coming soon!'); return; } sfx('tap'); link[1](); } }, link[0]) : null);
+        link ? h('button.chip.libgo', { onclick: () => { if (link[2]) { toast('🔒 This level is coming soon!'); return; } sfx('tap'); link[1](); } }, link[0]) : null);
     }));
   return card;
 }
