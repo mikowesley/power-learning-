@@ -51,6 +51,9 @@ export function mapScreen(view) {
       h('span.le', '🛠️'), h('div.lx', h('b', `Workshop: ${b.e} ${b.title}`), h('span', 'A new build is ready on your workbench!')), h('span', '▶️')));
   }));
 
+  // Library hook: the book you're listening to
+  import('./library.js').then(({ nowListeningCard }) => { if (quick.isConnected) quick.after(nowListeningCard()); }).catch(() => {});
+
   // zoom ladder
   const curZoom = cur ? ZOOM_OF[cur.id] : 'business';
   const zi = ZOOMS.findIndex(z => z.k === curZoom);

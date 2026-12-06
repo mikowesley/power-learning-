@@ -20,6 +20,10 @@ const early = {
 const recent = JSON.parse(JSON.stringify(early));
 Object.assign(recent, { factsSeen: { 1: [0, 1, 2] }, placementDone: true, workshop: { builds: { 1: { stars: 3, at: 1796000000000, last: 1796000000000, plays: 1 } } } });
 
+// 3) A save with partial Library progress (books only, no videos or plan yet).
+const withLibrary = JSON.parse(JSON.stringify(recent));
+withLibrary.library = { books: { b1: { s: 'finished', paid: 1, at: 1797000000000 } } };
+
 function lost(before, after, path = '') {
   const out = [];
   for (const k of Object.keys(before)) {
@@ -35,7 +39,7 @@ function lost(before, after, path = '') {
 (async () => {
   const b = await chromium.launch();
   let fails = 0;
-  for (const [label, save] of [['early save', early], ['recent save', recent]]) {
+  for (const [label, save] of [['early save', early], ['recent save', recent], ['library save', withLibrary]]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await ctx.addInitScript(([k, s]) => { if (!sessionStorage.s) { localStorage.setItem(k, s); sessionStorage.s = 1; } }, [KEY, JSON.stringify(save)]);
     const p = await ctx.newPage();

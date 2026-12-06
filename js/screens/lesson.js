@@ -207,6 +207,8 @@ export function lessonScreen(view, id) {
       } else next();
     };
     panel.appendChild(cont);
+    // Library hook: book chapter and videos for this level
+    import('./library.js').then(({ goDeeperCard }) => { const c = goDeeperCard(L.id); if (c && cont.isConnected) panel.insertBefore(c, cont); }).catch(() => {});
   }
 
   function mission() {

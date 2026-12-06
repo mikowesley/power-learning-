@@ -51,6 +51,8 @@ const DEV = process.env.DEV || 'phone';
     }
   }
   async function finishLesson(id) {
+    await p.waitForTimeout(500);
+    if (!(await p.locator('.libdeeper').count())) errs.push('NO "Go deeper" card on the finish screen of level ' + id);
     await shot(id + '-reward');
     await clickText('Continue');
     if (await p.locator('.mbox').count()) { await p.click('.mbox', { force: true }); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }

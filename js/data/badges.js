@@ -30,6 +30,9 @@ export const BADGES = {
   w3star: { e: '🌟', n: 'Perfect Build', d: 'Earned 3 stars on a Workshop build.' },
   wbuilder3: { e: '🧰', n: 'Tinkerer', d: 'Finished 3 Workshop builds.' },
   wdailyfix: { e: '🩺', n: 'Fix-It Pro', d: 'Solved a Workshop Daily Fix.' },
+  listen1: { e: '🎧', n: 'Bookworm', d: 'Finished your first book in the Library.' },
+  listenall: { e: '📚', n: 'Plan d\'écoute Complete', d: 'Finished all 7 books in the listening plan.' },
+  watch5: { e: '🎬', n: 'Video Buff', d: 'Watched 5 Library videos.' },
   tycoon: { e: '👑', n: 'Power Tycoon', d: 'Reached the top rank!' },
   // rare — only from mystery boxes
   luckybolt: { e: '🍀', n: 'Lucky Bolt', d: 'Rare! Found in a mystery box.', rare: true },

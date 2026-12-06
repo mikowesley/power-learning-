@@ -6,14 +6,14 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
 ## How the code is organized
 **Rule: new features go in their own module folder** (like `js/workshop/` or `js/library/`), with only small hooks in existing screens.
 - `index.html`: the app shell. Loads the styles and `js/main.js`.
-- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `workshop.css` (Workshop).
+- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `workshop.css` (Workshop), `library.css` (Library).
 - `js/main.js`: router, top bar, tab bar, service worker.
 - `js/core/`: shared engine room: save data (`store.js`), UI helpers (`ui.js`), sounds and effects (`fx.js`), Sparky (`mascot.js`), rewards, and the shared circuit solver (`circuit-engine.js`).
 - `js/data/`: lesson content, glossary, feed cards, badges, shop items, appliance wattages.
 - `js/games/`: the hands-on challenges inside lessons (`circuit.js` breadboard, battery, sorts, house, power, grid, business games) plus `assist.js` (Next / Show me / Skip).
-- `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop).
+- `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop, library).
 - `js/workshop/`: the Workshop: parts catalog, workbench, lab widgets and builds 1-16.
-- `js/library/`: the Library (books, videos, 12-week plan).
+- `js/library/data.js`: all Library content (books, videos, 12-week plan). The Library screen is `js/screens/library.js`; it adds small cards to the map and the lesson finish screen.
 - `tools/`: test and build scripts (not shipped to phones). `docs/`: screenshots for checks (not shipped).
 
 ## How this project works (for the next helper)
@@ -135,6 +135,21 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
 - [x] `tools/check.mjs` now fails if two files export the same name.
 - [x] Screenshot tour before and after the cleanup: `docs/cleanup-tour/before` and `docs/cleanup-tour/after` (20 screens each, compared pixel by pixel).
 
+## Library (books & videos)
+- [x] Content in `js/library/data.js`: 7 French audiobooks in order (+ bonus Hawking book), 3 "read on screen" books, 15 videos by stage, and a 12-week plan.
+- [x] Screen `js/screens/library.js` (More → 📚 Books & videos), three tabs:
+  - **Plan d'écoute**: each book shows author, narrator, length, why it fits and its levels. Buttons: 🎧 Listening, ✅ Finished (+50 coins, paid once), Open on Audible (new tab). A progress bar for the whole plan. Badges: 🎧 Bookworm (first book), 📚 Plan d'écoute Complete (all 7).
+  - **Vidéos**: grouped by stage, FR/EN tag, why watch, linked levels, a Watched checkbox (+10 coins, paid once; 🎬 Video Buff badge at 5). The First Principles video is pinned at the top. Nothing is embedded: links open in a new tab.
+  - **Mon plan**: 12 weekly checklists. Set a start date (or tap "Start today") and the current week moves to the top as "This week". Each task has a button to the level, book, video or Workshop.
+- [x] Hooks: a "📚 Go deeper" card on every lesson's finish screen (plan week, book and videos, plus a button to that spot in the Library) and a "🎧 Now listening" card on the Journey map.
+- [x] Saved in a new `library` field (books, videos, plan). Old saves get an empty one, so nothing is lost (`tools/savetest.cjs` now also loads a save with only part of the Library filled in).
+- [x] Tests: `tools/librarytest.cjs` (marks a book and a video, sets a date, reloads, checks all saved, checks phone width). `tools/check.mjs` checks every Library item has a title, an https:// link and linked levels that exist. Levels 20-22 (the Battery stage) are allowed as "planned" until Part 4 adds them.
+
 ## Next (ideas, nothing required)
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).
 - [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
+
+## Questions for Mike
+- Audible links go to the US store (audible.com). If a French book says "not available in your region", tell me which one and I'll switch it to another store link.
+- Book 7 (Isaacson's *Elon Musk*, French edition): I couldn't confirm its exact length, so the Library leaves it out instead of guessing.
+- Coins in the Library are on the honor system (+50 per finished book, +10 per watched video). Each is paid only once, even if you untick and tick again.

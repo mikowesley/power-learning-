@@ -1,0 +1,88 @@
+// Library test: opens the Library, marks a book and a video, sets a plan date, reloads,
+// and checks everything was saved. Also checks the More tile, map card and links.
+const { chromium } = require('playwright');
+const KEY = 'powerup-save-v1';
+const BASE = process.env.BASE || 'http://localhost:8123';
+const seed = { v: 1, created: 1795000000000, name: 'Tester', onboarded: true, placementDone: true, xp: 100, coins: 100,
+  levels: { 1: { status: 'done', stars: 3, at: 1795000001000 } }, badges: { first: 1 } };
+let fails = 0;
+const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.s) { localStorage.setItem(k, s); sessionStorage.s = 1; } }, [KEY, JSON.stringify(seed)]);
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const st = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  const dismiss = async () => { for (let i = 0; i < 4; i++) { const x = p.locator('#scrim.on, .scrim.on'); if (!(await x.count())) break; await p.keyboard.press('Escape'); await x.first().click({ position: { x: 5, y: 5 } }).catch(() => {}); await p.waitForTimeout(300); } };
+
+  // map card + More tile
+  await p.goto(BASE + '/#/map'); await p.waitForTimeout(1200);
+  ok(await p.locator('.libnow').count() === 1, 'map shows the "Now listening" card');
+  ok(/Book 1/.test(await p.locator('.libnow').innerText()), 'map card points at book 1');
+  await p.goto(BASE + '/#/more'); await p.waitForTimeout(600);
+  const tile = p.locator('.tile', { hasText: 'Books & videos' });
+  ok(await tile.count() === 1, 'More has a Books & videos tile');
+  await tile.click(); await p.waitForTimeout(700);
+  ok(/#\/library/.test(p.url()), 'tile opens the Library');
+
+  // books
+  ok(await p.locator('.libbook').count() === 8, '7 books + bonus book listed');
+  const links = await p.locator('a[target="_blank"]').evaluateAll(as => as.map(a => a.href));
+  ok(links.length >= 11 && links.every(h => h.startsWith('https://')), `all ${links.length} links are https and open in a new tab`);
+  const b1 = () => p.locator('[data-item="b1"]');
+  await b1().locator('[data-mark="listening"]').click(); await p.waitForTimeout(300);
+  ok((await st()).library?.books?.b1?.s === 'listening', 'book 1 marked Listening');
+  const coins0 = (await st()).coins;
+  await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(400);
+  let s = await st();
+  ok(s.library.books.b1.s === 'finished' && s.coins === coins0 + 50, 'book 1 Finished gives +50 coins');
+  ok(!!s.badges.listen1, 'Bookworm badge awarded');
+  await dismiss();
+  await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(200);
+  await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(200);
+  ok((await st()).coins === coins0 + 50, 'un-finishing and re-finishing does not pay twice');
+  ok(/1 of 7/.test(await p.locator('.libprog').innerText()), 'progress bar says 1 of 7');
+
+  // videos
+  await p.locator('.libtabs [data-tab="videos"]').click(); await p.waitForTimeout(600);
+  const first = await p.locator('.libvideo').first().getAttribute('data-item');
+  ok(first === 'v-firstp', 'First Principles video pinned at the top');
+  const v = p.locator('[data-item="v-cps-elec"] input[type=checkbox]');
+  const c1 = (await st()).coins;
+  await v.check(); await p.waitForTimeout(300);
+  s = await st();
+  ok(!!s.library.videos['v-cps-elec']?.w && s.coins === c1 + 10, 'video marked Watched, +10 coins');
+
+  // plan
+  await p.locator('.libtabs [data-tab="plan"]').click(); await p.waitForTimeout(600);
+  ok(await p.locator('.libweek').count() === 12, '12 weeks listed');
+  const d = new Date(Date.now() - 15 * 864e5);
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await p.locator('.libdate').fill(iso); await p.locator('.libdate').dispatchEvent('change'); await p.waitForTimeout(400);
+  ok(await p.locator('.libweek').first().getAttribute('data-week') === '3' && /This week/.test(await p.locator('.libweek').first().innerText()), 'start date 15 days ago puts week 3 on top as "This week"');
+  await p.locator('.libweek').first().locator('input[type=checkbox]').first().check(); await p.waitForTimeout(300);
+
+  // reload and check everything survived
+  await p.reload(); await p.waitForTimeout(1000);
+  s = await st();
+  ok(s.library.plan.start === iso && !!s.library.plan.done['3-0'], 'plan date and ticked task saved');
+  ok(await p.locator('.libweek').first().locator('input[type=checkbox]').first().isChecked(), 'ticked task still ticked after reload');
+  await p.goto(BASE + '/#/library/books/b1'); await p.waitForTimeout(700);
+  ok(/Finished/.test(await p.locator('[data-item="b1"] .pill').innerText()), 'book 1 still Finished after reload');
+  await p.goto(BASE + '/#/library/videos'); await p.waitForTimeout(700);
+  ok(await p.locator('[data-item="v-cps-elec"] input[type=checkbox]').isChecked(), 'video still Watched after reload');
+  await p.goto(BASE + '/#/map'); await p.waitForTimeout(1200);
+  ok(/Book 2/.test(await p.locator('.libnow').innerText()) && /1 of 7/.test(await p.locator('.libnow').innerText()), 'map card moved on to book 2');
+
+  // phone width: nothing wider than the screen
+  for (const tab of ['books', 'videos', 'plan']) {
+    await p.goto(BASE + '/#/library/' + tab); await p.waitForTimeout(600);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth);
+    ok(w <= 390, `${tab} tab fits 390px (scrollWidth ${w})`);
+  }
+  ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+  console.log(fails ? `${fails} failed` : 'no page errors · 0 failed');
+  process.exit(fails ? 1 : 0);
+})();

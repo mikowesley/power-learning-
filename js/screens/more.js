@@ -14,6 +14,7 @@ export function moreScreen(view) {
   const tile = (e, b, s, href) => h('button.tile', { onclick: () => { sfx('tap'); go(href); } }, h('div.te', e), h('div', h('b', b), h('span', s)));
   view.append(h('h1', '☰ More'),
     h('div.tiles',
+      tile('📚', 'Books & videos', 'French audiobooks, videos, 12-week plan', '#/library'),
       tile('🧪', 'Sandbox', 'Build freely, no quiz', '#/sandbox'),
       tile('🧩', 'Daily challenge', 'New every day', '#/daily'),
       tile('🔎', 'Missions', nMis ? `${nMis} waiting for you` : 'Spot it in real life', '#/missions'),

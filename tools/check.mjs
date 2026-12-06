@@ -49,4 +49,27 @@ for (const l of LEVELS) {
     }
   }
 }
+// Library: every item needs a title, an https:// link and at least one linked level that exists.
+{
+  const L = await import('../js/library/data.js');
+  // Levels 20-22 are the bonus Battery stage, added in Part 4. Until then they count as planned.
+  const PLANNED = new Set([20, 21, 22]);
+  const ok = id => LEVELS.some(l => l.id === id) || PLANNED.has(id);
+  const ids = new Set();
+  for (const it of [...L.BOOKS, L.BONUS_BOOK, ...L.READS, ...L.VIDEOS]) {
+    const w = 'LIBRARY ' + (it.id || it.title);
+    if (!it.id || ids.has(it.id)) { console.log(w, 'missing or duplicate id'); bad++; } ids.add(it.id);
+    if (!it.title) { console.log(w, 'has no title'); bad++; }
+    if (!/^https:\/\/\S+$/.test(it.url || '')) { console.log(w, 'needs an https:// link'); bad++; }
+    if (!it.levels?.length) { console.log(w, 'has no linked level'); bad++; }
+    for (const id of it.levels || []) if (!ok(id)) { console.log(w, 'links to missing level', id); bad++; }
+  }
+  if (!L.VIDEOS.some(v => v.id === L.PINNED_VIDEO)) { console.log('LIBRARY pinned video missing'); bad++; }
+  if (L.PLAN.length !== 12) { console.log('LIBRARY plan should have 12 weeks'); bad++; }
+  for (const w of L.PLAN) for (const t of w.tasks) {
+    if (t.level && !ok(t.level)) { console.log('LIBRARY plan week', w.w, 'links to missing level', t.level); bad++; }
+    if (t.book && !ids.has(t.book)) { console.log('LIBRARY plan week', w.w, 'links to missing book', t.book); bad++; }
+    if (t.video && !ids.has(t.video)) { console.log('LIBRARY plan week', w.w, 'links to missing video', t.video); bad++; }
+  }
+}
 console.log(bad ? `${bad} problems` : 'content OK', '·', LEVELS.filter(l => !l.soon).length, 'levels built');

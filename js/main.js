@@ -66,8 +66,9 @@ Object.assign(routes, {
   welcome: lazy('./screens/onboard.js', 'welcomeScreen'),
   placement: lazy('./screens/onboard.js', 'placementScreen'),
   workshop: lazy('./screens/workshop.js', 'workshopScreen'),
+  library: lazy('./screens/library.js', 'libraryScreen'),
 });
-const TAB_OF = { workshop: '#/workshop', map: '#/map', feed: '#/feed', review: '#/review', power: '#/power', more: '#/more', missions: '#/more', notes: '#/more', glossary: '#/more', badges: '#/more', ranks: '#/more', snaps: '#/more', settings: '#/more', daily: '#/map', sandbox: '#/more' };
+const TAB_OF = { workshop: '#/workshop', map: '#/map', feed: '#/feed', review: '#/review', power: '#/power', more: '#/more', missions: '#/more', notes: '#/more', glossary: '#/more', badges: '#/more', ranks: '#/more', snaps: '#/more', settings: '#/more', daily: '#/map', sandbox: '#/more', library: '#/more' };
 
 let routing = 0;
 async function route() {
