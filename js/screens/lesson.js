@@ -202,14 +202,14 @@ export function lessonScreen(view, id) {
     const cont = h('button.btn.green', 'Continue →');
     cont.onclick = () => {
       if (getsBox) {
-        body.innerHTML = '';
+        body.innerHTML = ''; window.scrollTo(0, 0);
         body.appendChild(h('div.fadein', { style: { marginTop: '8vh' } }, mysteryBox(() => next())));
       } else next();
     };
     panel.appendChild(cont);
     // Library hook: book chapter and videos for this level
     // Leaving for the Library: open a waiting mystery box first, so it's never lost.
-    const leave = hash => { if (!getsBox) return go(hash); body.innerHTML = ''; body.appendChild(h('div.fadein', { style: { marginTop: '8vh' } }, mysteryBox(() => go(hash)))); };
+    const leave = hash => { if (!getsBox) return go(hash); body.innerHTML = ''; window.scrollTo(0, 0); body.appendChild(h('div.fadein', { style: { marginTop: '8vh' } }, mysteryBox(() => go(hash)))); };
     import('./library.js').then(({ goDeeperCard }) => { const c = goDeeperCard(L.id, leave); if (c && cont.isConnected) panel.insertBefore(c, cont); }).catch(() => {});
     // Optional Math card (opens in a sheet)
     import('../math/screen.js').then(({ mathButton }) => { const b = mathButton(L.id); if (b && cont.isConnected) panel.insertBefore(b, cont); }).catch(() => {});

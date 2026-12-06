@@ -22,11 +22,13 @@ export function mapScreen(view) {
   // greeting
   const hr = new Date().getHours();
   const hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const all = LEVELS.length;
-  const nDone = LEVELS.filter(l => S.levels[l.id]?.status === 'done').length;
-  const nSkip = LEVELS.filter(l => S.levels[l.id]?.status === 'skipped').length;
+  // The journey is the main stages; bonus stages (like the Battery stage) are extra and don't change the count.
+  const MAIN = LEVELS.filter(l => !STAGES[l.stage - 1]?.bonus);
+  const all = MAIN.length;
+  const nDone = MAIN.filter(l => S.levels[l.id]?.status === 'done').length;
+  const nSkip = MAIN.filter(l => S.levels[l.id]?.status === 'skipped').length;
   let msg;
-  if (nDone === all) msg = 'You finished the whole journey! 👑 Keep your streak going with reviews and the daily challenge.';
+  if (nDone === all) msg = 'You finished the whole journey! 👑 ' + (cur ? `Ready for a bonus? Try the 🔋 Battery stage: <b>${cur.e} ${cur.title}</b>.` : 'Keep your streak going with reviews and the daily challenge.');
   else if (!cur) msg = `You've played or tested out of every level! Play the ${nSkip} you skipped to earn their stars.`;
   else {
     const next = cur.soon ? 'New levels are on the way! 🚧 Try the Daily Challenge or the Spark Feed.' : `Next up: <b>${cur.e} ${cur.title}</b>. About 2 minutes. Just one?`;
@@ -71,7 +73,7 @@ export function mapScreen(view) {
     const ls = stageLevels(st.n);
     const doneN = ls.filter(l => S.levels[l.id]).length;
     const zone = h('section.stagezone', { style: { background: `linear-gradient(170deg, ${st.color[0]}, ${st.color[1]})` } });
-    zone.appendChild(h('div.stagehead', h('span.se', st.e), h('div', h('small', `Stage ${st.n}`), h('h2', { style: { margin: 0 } }, st.title), h('span.small', { style: { color: 'rgba(255,255,255,.8)' } }, `${st.blurb} · ${doneN}/${ls.length}`))));
+    zone.appendChild(h('div.stagehead', h('span.se', st.e), h('div', h('small', st.bonus ? '⭐ Bonus stage' : `Stage ${st.n}`), h('h2', { style: { margin: 0 } }, st.title), h('span.small', { style: { color: 'rgba(255,255,255,.8)' } }, `${st.blurb} · ${doneN}/${ls.length}`))));
     const ROW = 122, n = ls.length + 1;
     const path = h('div.path', { style: { height: (n * ROW + 10) + 'px' } });
     const pts = [];
