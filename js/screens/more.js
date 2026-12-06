@@ -15,6 +15,7 @@ export function moreScreen(view) {
   view.append(h('h1', '☰ More'),
     h('div.tiles',
       tile('📚', 'Books & videos', 'French audiobooks, videos, 12-week plan', '#/library'),
+      tile('🧮', 'Math cards', `${Object.keys(S.math || {}).length} solved · optional`, '#/math'),
       tile('🧪', 'Sandbox', 'Build freely, no quiz', '#/sandbox'),
       tile('🧩', 'Daily challenge', 'New every day', '#/daily'),
       tile('🔎', 'Missions', nMis ? `${nMis} waiting for you` : 'Spot it in real life', '#/missions'),
@@ -92,9 +93,9 @@ export function glossaryScreen(view) {
   const draw = () => {
     const q = inp.value.trim().toLowerCase();
     list.innerHTML = '';
-    keys.filter(k => !q || GLOSSARY[k].t.toLowerCase().includes(q) || GLOSSARY[k].d.toLowerCase().includes(q)).forEach(k => {
+    keys.filter(k => !q || GLOSSARY[k].t.toLowerCase().includes(q) || (GLOSSARY[k].fr || '').toLowerCase().includes(q) || GLOSSARY[k].d.toLowerCase().includes(q)).forEach(k => {
       const g = GLOSSARY[k];
-      list.appendChild(h('button.li', { onclick: () => { showTerm(k); setTimeout(draw, 300); } }, h('span.le', S.words[k] ? '✅' : '📘'), h('div.lx', h('b', g.t), h('span', g.d.length > 70 ? g.d.slice(0, 68) + '…' : g.d))));
+      list.appendChild(h('button.li', { onclick: () => { showTerm(k); setTimeout(draw, 300); } }, h('span.le', S.words[k] ? '✅' : '📘'), h('div.lx', h('b', g.t), g.fr ? h('span.frterm', { lang: 'fr' }, '🇫🇷 ' + g.fr) : null, h('span', g.d.length > 70 ? g.d.slice(0, 68) + '…' : g.d))));
     });
   };
   inp.oninput = draw; draw();

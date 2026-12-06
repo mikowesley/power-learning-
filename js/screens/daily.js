@@ -5,6 +5,7 @@ import { say, sparky } from '../core/mascot.js';
 import { runQuiz } from './quiz.js';
 import { sortGame } from '../games/basic.js';
 import { currentLevel } from './map.js';
+import { pickFermi, fermiGame } from '../fermi/game.js';
 import { go } from '../main.js';
 
 const money = x => x < 1 ? `${Math.round(x * 100)}¢` : `$${x.toFixed(2)}`;
@@ -34,6 +35,7 @@ export function dailyPuzzle(key = dayKey()) {
   const reach = cur ? cur.id : 20;
   const types = ['watts', 'series', 'conduct'];
   if (reach >= 6) types.push('amps', 'cost');
+  if (reach >= 8) types.push('fermi'); // "Estimate it" joins once level 7 is done
   if (reach >= 9) types.push('breaker');
   if (reach >= 13) types.push('renew', 'arbitrage');
   if (reach >= 12) types.push('homes');
@@ -42,7 +44,7 @@ export function dailyPuzzle(key = dayKey()) {
   const type = types[Math.floor(rnd() * types.length)];
   const qs = [];
   const make = (fn) => { for (let i = 0; i < 3; i++) qs.push(fn(i)); };
-  let title, e, kind = 'quiz', sort;
+  let title, e, kind = 'quiz', sort, fermi;
   if (type === 'watts') {
     title = 'Watt Wizard'; e = '⚡';
     make(i => { const V = [5, 9, 12, 15, 20][Math.floor(rnd() * 5)], A = [1, 1.5, 2, 3, 5][Math.floor(rnd() * 5)]; const W = V * A; const { o, a } = numOpts(rnd, W, x => `${Math.round(x * 10) / 10} W`, [V / W + 1, 0.5, 2, (V + A) / W, 1.5]); return { q: `A charger gives **${V} V** at **${A} A**. How many watts?`, o, a, ex: `Watts = volts × amps = ${V} × ${A} = ${W} W.` }; });
@@ -70,6 +72,9 @@ export function dailyPuzzle(key = dayKey()) {
   } else if (type === 'payback') {
     title = 'Payback Pro'; e = '💵';
     make(i => { const cost = [100, 200, 300, 500, 800][Math.floor(rnd() * 5)] * 1000, yrs = [4, 5, 8, 10][Math.floor(rnd() * 4)]; const profit = cost / yrs; const { o, a } = numOpts(rnd, yrs, x => `${Math.round(x * 10) / 10} years`, [2, 0.5, 1.5, 10]); return { q: `A solar project costs **$${cost.toLocaleString()}** and earns **$${profit.toLocaleString()}** profit a year. What's the payback period?`, o, a, ex: `$${cost.toLocaleString()} ÷ $${profit.toLocaleString()} per year = ${yrs} years.` }; });
+  } else if (type === 'fermi') {
+    title = 'Estimate it'; e = '🎯'; kind = 'fermi';
+    fermi = pickFermi(rnd);
   } else if (type === 'conduct') {
     title = 'Conductor or Insulator?'; e = '🧪'; kind = 'sort';
     const pool = CONDUCT.slice().sort(() => rnd() - 0.5).slice(0, 7);
@@ -78,7 +83,7 @@ export function dailyPuzzle(key = dayKey()) {
     title = 'Refills or Runs Out?'; e = '♻️'; kind = 'sort';
     sort = { left: 'Renewable', right: 'Not renewable', text: 'Does the energy source naturally refill? Swipe!', items: RENEW.slice().sort(() => rnd() - 0.5).map(([em, t, side, why]) => ({ e: em, t, side, why })) };
   }
-  return { key, type, title, e, kind, qs, sort };
+  return { key, type, title, e, kind, qs, sort, fermi };
 }
 
 export function dailyScreen(view) {
@@ -118,6 +123,7 @@ export function dailyScreen(view) {
         h('button.btn.green', { onclick: () => go('#/map') }, 'Done →')));
     };
     if (P.kind === 'sort') sortGame(body, P.sort, r => finish(r.score, r.total));
+    else if (P.kind === 'fermi') fermiGame(body, P.fermi, r => finish(r.score, r.total));
     else runQuiz(body, P.qs.map((q, i) => ({ ...q, id: 'daily' + i })), { label: 'Daily', mode: 'review', onFinish: s => finish(s, P.qs.length) });
   }
 }

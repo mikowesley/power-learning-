@@ -111,6 +111,6 @@ export const STAGE5 = [
         alt: 'One high-pressure pipe beats a traffic jam of trucks. Volts are pressure, amps are trucks.' },
     ],
     mission: { title: 'Real project hunt', text: 'Search "solar farm near [your town]" or "battery storage project [your state]." Find a real one. How big is it (MW)? Who buys its power?', tip: 'Local news often covers new projects when they go to the county for permits. That\'s a great way to learn how deals really happen.' },
-    cliff: { final: true, next: 'Your power future', e: '👑', text: 'You started with a light bulb. Now you know how power is made, moved, balanced and sold, and you\'ve run your own power company. That\'s a real foundation for real energy work.', unlocks: ['🏆 Solar Tycoon in the Sandbox: play it anytime', '🧠 Smart reviews keep everything fresh', '🔎 Real-world missions to keep exploring', '🧩 Daily challenges every day'] },
+    cliff: { final: true, next: 'Your power future', e: '👑', text: 'You started with a light bulb. Now you know how power is made, moved, balanced and sold, and you\'ve run your own power company. That\'s a real foundation for real energy work.', unlocks: ['🔋 Bonus stage: Batteries from first principles', '🏆 Solar Tycoon in the Sandbox: play it anytime', '🧠 Smart reviews keep everything fresh', '🔎 Real-world missions to keep exploring', '🧩 Daily challenges every day'] },
   },
 ];

@@ -50,9 +50,19 @@ const DEV = process.env.DEV || 'phone';
       await p.waitForTimeout(300);
     }
   }
+  let sheetTested = false;
   async function finishLesson(id) {
     await p.waitForTimeout(500);
     if (!(await p.locator('.libdeeper').count())) errs.push('NO "Go deeper" card on the finish screen of level ' + id);
+    if (!(await p.locator('.mathhook').count())) errs.push('NO Math card button on the finish screen of level ' + id);
+    else if (!sheetTested) {
+      // the Math card opens in a sheet and the lesson carries on afterwards
+      sheetTested = true;
+      await p.locator('.mathhook').click(); await p.waitForTimeout(600);
+      if (!(await p.locator('.sheet.on .mathformula').count())) errs.push('Math card sheet did not open on level ' + id);
+      await shot(id + '-mathsheet');
+      await p.locator('.scrim.on').click({ position: { x: 10, y: 10 } }); await p.waitForTimeout(600);
+    }
     await shot(id + '-reward');
     await clickText('Continue');
     if (await p.locator('.mbox').count()) { await p.click('.mbox', { force: true }); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
@@ -157,6 +167,25 @@ const DEV = process.env.DEV || 'phone';
       await shot('tycoon-end');
       console.log('TYCOON', await p.locator('.bigstat').textContent());
       await clickNext(); await p.waitForTimeout(400); return;
+    }
+    if (T === 'celllayers') {
+      for (const t of ['Copper foil', 'Anode', 'Separator', 'Cathode', 'Aluminum foil']) { await p.locator('button.li', { hasText: t }).click(); await p.waitForTimeout(200); }
+      await shot('cell-stack'); await clickNext(); await p.waitForTimeout(900);
+      for (let k = 0; k < 2; k++) { await p.locator('button.choice').first().click(); await p.waitForTimeout(300); await clickNext(); await p.waitForTimeout(300); }
+      return;
+    }
+    if (T === 'chempick') {
+      // answers in job order (CHEM_JOBS in js/battery/games.js); one wrong tap first to test the hint
+      await p.locator('[data-chem="na"]').click(); await p.waitForTimeout(250);
+      for (const c of ['nmc', 'lfp', 'nmc', 'lfp', 'na', 'na']) { await p.locator(`[data-chem="${c}"]`).click(); await p.waitForTimeout(250); if (c === 'nmc') await shot('chem'); await clickNext(); await p.waitForTimeout(300); }
+      return;
+    }
+    if (T === 'batterycost') {
+      await p.locator('[data-metal="li"]').fill('20'); await p.waitForTimeout(200); await shot('cost1'); await clickNext(); await p.waitForTimeout(300);
+      await shot('cost2'); await clickNext(); await p.waitForTimeout(300);
+      for (const [k, v] of [['refine', 35], ['cell', 25], ['pack', 25], ['margin', 15]]) await p.locator(`[data-gap="${k}"]`).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
+      await clickText('Check my guess'); await p.waitForTimeout(300); await shot('cost3');
+      await clickNext(); await p.waitForTimeout(300); return;
     }
     throw new Error('no solver for ' + T);
   }

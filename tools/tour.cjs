@@ -1,7 +1,7 @@
 // Visits every screen with a sample save and screenshots it.
 const { chromium, devices } = require('playwright');
 const OUT = process.env.OUT, DEV = process.env.DEV || 'phone';
-const ROUTES = (process.env.ROUTES || 'map,workshop,feed,review,power,power-plant,more,missions,notes,glossary,badges,ranks,snaps,settings,daily,sandbox,sandbox/circuit,placement,lesson/1,workshop/b/1').split(',');
+const ROUTES = (process.env.ROUTES || 'map,workshop,feed,review,power,power-plant,more,missions,notes,glossary,badges,ranks,snaps,settings,daily,sandbox,sandbox/circuit,placement,lesson/1,workshop/b/1,library,library-videos,library-plan,math,math-1').split(',');
 (async () => {
   const b = await chromium.launch();
   const ctx = DEV === 'laptop' ? await b.newContext({ viewport: { width: 1366, height: 820 } }) : await b.newContext(DEV === 'phone' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { ...devices[DEV], deviceScaleFactor: 1 });

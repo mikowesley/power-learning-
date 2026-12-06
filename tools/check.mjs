@@ -49,12 +49,27 @@ for (const l of LEVELS) {
     }
   }
 }
+// every glossary word has a French term (fr:)
+for (const [k, g] of Object.entries(GLOSSARY)) if (!g.fr) { console.log('GLOSSARY', k, 'has no French term (fr:)'); bad++; }
+// Math cards: every built level has one; each answer is a real number that shows up in its explanation
+{
+  const { MATH } = await import('../js/math/data.js');
+  const shows = (a, how) => [0, 1, 2].some(d => { const r = Math.round(a * 10 ** d) / 10 ** d; return Math.abs(r - a) <= Math.abs(a) * 0.03 && (how.includes(r.toLocaleString('en-US', { maximumFractionDigits: d })) || how.includes(String(r))); });
+  for (const l of LEVELS) {
+    if (l.soon) continue;
+    const M = MATH[l.id];
+    if (!M) { console.log('MATH card missing for level', l.id); bad++; continue; }
+    if (!M.f || M.ex?.length < 1 || M.qs?.length !== 2) { console.log('MATH card for level', l.id, 'needs a formula, an example and 2 questions'); bad++; }
+    for (const q of M.qs || []) {
+      if (!Number.isFinite(q.a) || !q.u || !q.how) { console.log('MATH level', l.id, 'bad question', q.q); bad++; continue; }
+      if (!shows(q.a, q.how)) { console.log('MATH level', l.id, 'answer', q.a, 'not in its explanation:', q.how); bad++; }
+    }
+  }
+}
 // Library: every item needs a title, an https:// link and at least one linked level that exists.
 {
   const L = await import('../js/library/data.js');
-  // Levels 20-22 are the bonus Battery stage, added in Part 4. Until then they count as planned.
-  const PLANNED = new Set([20, 21, 22]);
-  const ok = id => LEVELS.some(l => l.id === id) || PLANNED.has(id);
+  const ok = id => LEVELS.some(l => l.id === id && !l.soon);
   const ids = new Set();
   for (const it of [...L.BOOKS, L.BONUS_BOOK, ...L.READS, ...L.VIDEOS]) {
     const w = 'LIBRARY ' + (it.id || it.title);

@@ -4,6 +4,7 @@ import { breakerGame } from './house.js';
 import { crankGame, damGame, solarGame, mixGame, storageGame } from './power.js';
 import { linesGame, gridGame, dcGame } from './grid.js';
 import { rateCaseGame, projectGame, tycoonGame } from './biz.js';
+import { cellGame, chemGame, costGame } from '../battery/games.js';
 import { comboGame, outletGame, versusGame, billGame, orderGame } from './extra.js';
 
 export const GAMES = {
@@ -12,4 +13,5 @@ export const GAMES = {
   crank: crankGame, dam: damGame, solar: solarGame, mix: mixGame, storage: storageGame,
   lines: linesGame, grid: gridGame, datacenter: dcGame,
   ratecase: rateCaseGame, project: projectGame, tycoon: tycoonGame,
+  celllayers: cellGame, chempick: chemGame, batterycost: costGame,
 };

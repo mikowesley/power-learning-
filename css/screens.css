@@ -75,3 +75,16 @@ input.search{width:100%;min-height:50px;border-radius:16px;background:#120E3A;bo
 .glowhint{outline:4px solid var(--cyan)!important;outline-offset:3px;animation:glowp 1s ease-in-out infinite}
 @keyframes glowp{50%{outline-color:rgba(61,224,255,.15)}}
 
+.frterm{display:block;font-size:.78rem;font-style:italic;color:var(--dim);font-weight:700;margin-top:1px}
+.li .lx span.frterm{font-size:.78rem;color:var(--dim)}
+/* Math cards (js/math/screen.js) */
+.mathformula{font-size:1.1rem;font-weight:900;color:var(--yellow)}
+.mathq p{margin:0 0 8px}
+.mathin{flex:1;min-width:0}
+.mathunit{font-weight:900;color:var(--muted);flex:none}
+.mathhook{align-self:center}
+.li.locked{opacity:.55}
+/* Estimate it (js/fermi/game.js) */
+.fermiq{display:flex;flex-direction:column;gap:6px;align-items:center}
+.fermival{text-align:center;margin:10px 0 0;font-size:1.6rem}
+.fermiticks{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);font-weight:800;margin:-4px 2px 10px}

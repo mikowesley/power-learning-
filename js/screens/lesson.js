@@ -208,7 +208,11 @@ export function lessonScreen(view, id) {
     };
     panel.appendChild(cont);
     // Library hook: book chapter and videos for this level
-    import('./library.js').then(({ goDeeperCard }) => { const c = goDeeperCard(L.id); if (c && cont.isConnected) panel.insertBefore(c, cont); }).catch(() => {});
+    // Leaving for the Library: open a waiting mystery box first, so it's never lost.
+    const leave = hash => { if (!getsBox) return go(hash); body.innerHTML = ''; body.appendChild(h('div.fadein', { style: { marginTop: '8vh' } }, mysteryBox(() => go(hash)))); };
+    import('./library.js').then(({ goDeeperCard }) => { const c = goDeeperCard(L.id, leave); if (c && cont.isConnected) panel.insertBefore(c, cont); }).catch(() => {});
+    // Optional Math card (opens in a sheet)
+    import('../math/screen.js').then(({ mathButton }) => { const b = mathButton(L.id); if (b && cont.isConnected) panel.insertBefore(b, cont); }).catch(() => {});
   }
 
   function mission() {
@@ -237,7 +241,7 @@ export function lessonScreen(view, id) {
     const c = L.cliff;
     confetti(160); sfx('levelup'); buzz([30, 50, 30, 50, 80]);
     body.append(h('div.stack.fadein.cliff',
-      h('span.pill.y', c.final ? '🏆 Journey complete!' : `🏁 Stage ${L.stage} complete!`),
+      h('span.pill.y', c.pill || (c.final ? '🏆 Journey complete!' : `🏁 Stage ${L.stage} complete!`)),
       h('h1', `${STAGES[L.stage - 1].e} You beat "${STAGES[L.stage - 1].title}"!`),
       c.final ? h('div', { style: { fontSize: '5rem' } }, c.e) : h('div.silhouette', c.e),
       h('h2', c.final ? 'You did it!' : `Coming up: ${c.next}`),

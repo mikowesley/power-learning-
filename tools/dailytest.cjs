@@ -15,6 +15,7 @@ const { chromium } = require('playwright');
       const P = dailyPuzzle(key);
       types[P.type] = (types[P.type] || 0) + 1;
       if (P.kind === 'sort') { if (!P.sort.items.length) bad.push(key + ' empty sort'); continue; }
+      if (P.kind === 'fermi') { if (P.fermi.length !== 3 || new Set(P.fermi.map(f => f.id)).size !== 3) bad.push(key + ' fermi needs 3 different questions'); continue; }
       if (P.qs.length !== 3) bad.push(key + ' not 3 questions');
       P.qs.forEach(q => {
         const txt = JSON.stringify(q);
@@ -34,6 +35,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.locator('button', { hasText: "Start today's puzzle" }).click(); await p.waitForTimeout(400);
   for (let k = 0; k < 8 && !(await p.locator('text=Daily challenge complete').count()); k++) {
+    if (await p.locator('.fermirange').count() && await p.locator('button', { hasText: 'Lock in my guess' }).count()) { await p.locator('button', { hasText: 'Lock in my guess' }).click(); await p.waitForTimeout(300); continue; }
     if (await p.locator('.sortlabels button').count()) { await p.locator('.sortlabels button').first().click(); await p.waitForTimeout(1700); continue; }
     if (await p.locator('.nextbtn').count()) { await p.locator('.nextbtn').last().click(); await p.waitForTimeout(400); continue; }
     if (await p.locator('.opt').count()) { await p.locator('.opt').first().click(); await p.waitForTimeout(300); await p.locator('.feedback .btn').click(); await p.waitForTimeout(300); }

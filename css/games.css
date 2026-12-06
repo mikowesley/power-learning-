@@ -54,3 +54,28 @@
 .sortcard .stag.r{right:18px;color:var(--orange);border-color:var(--orange);transform:rotate(12deg)}
 .sortlabels{display:flex;justify-content:space-between;gap:10px}
 
+/* Bonus battery stage (js/battery/games.js) */
+.cellstack{display:flex;flex-direction:column;gap:3px;margin:6px auto 12px;max-width:300px;padding:8px;border:2px dashed var(--line);border-radius:14px;min-height:60px;transition:background .6s}
+.cellstack.wet{background:rgba(61,224,255,.18);border-style:solid;border-color:var(--cyan)}
+.celllayer{border-radius:6px;padding:8px;text-align:center;font-weight:900;font-size:.9rem;animation:pop .25s}
+.layerdot{display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.4)}
+.chemcards{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px}
+.chemcard{background:var(--card2);border-radius:12px;padding:8px 10px}
+.chemcard b{display:block}.chemcard span{font-size:.82rem;color:var(--muted)}
+.jobcard{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.chemchoices{justify-content:center;margin-top:10px}
+.costtable{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.costrow{display:grid;grid-template-columns:1fr 52px 76px 62px;gap:6px;align-items:center;font-size:.85rem}
+.costhead{color:var(--muted);font-weight:900;font-size:.72rem}
+.costval{text-align:right;font-weight:900}
+.numin{width:100%;min-height:44px;background:#120E3A;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-weight:800}
+.numin.wide{width:110px}
+.pricenote{color:var(--orange);margin:2px 0 8px}
+.costsource{font-size:.74rem}
+.costlabel{display:flex;align-items:center;gap:10px;font-weight:800;margin:10px 0 4px}
+.costbars{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.costbar{position:relative;height:34px;background:#120E3A;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.costbar i{position:absolute;left:0;top:0;bottom:0}.costbar i.raw{background:var(--green)}.costbar i.pack{background:var(--yellow);opacity:.75}
+.costbar span{position:relative;display:block;padding:6px 10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.gaprow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.gapanswer{display:flex;flex-direction:column;gap:4px;margin-top:8px}

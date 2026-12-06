@@ -44,7 +44,7 @@ function lost(before, after, path = '') {
     await ctx.addInitScript(([k, s]) => { if (!sessionStorage.s) { localStorage.setItem(k, s); sessionStorage.s = 1; } }, [KEY, JSON.stringify(save)]);
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    const routes = (process.env.ROUTES || 'map,workshop,feed,review,power,more,notes,glossary,badges,daily,settings,library').split(',');
+    const routes = (process.env.ROUTES || 'map,workshop,feed,review,power,more,notes,glossary,badges,daily,settings,library,math').split(',');
     await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(800);
     for (const r of routes) { await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/' + r); await p.waitForTimeout(500); }
     const after = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);

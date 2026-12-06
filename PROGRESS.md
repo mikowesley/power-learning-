@@ -13,6 +13,9 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
 - `js/games/`: the hands-on challenges inside lessons (`circuit.js` breadboard, battery, sorts, house, power, grid, business games) plus `assist.js` (Next / Show me / Skip).
 - `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop, library).
 - `js/workshop/`: the Workshop: parts catalog, workbench, lab widgets and builds 1-16.
+- `js/battery/`: the bonus Battery stage (levels 20-22): `stage6.js` (lessons, pictures) and `games.js` (its 3 challenges).
+- `js/math/`: optional Math cards: `data.js` (one card per level) and `screen.js` (More → Math cards, plus a sheet on the lesson finish screen).
+- `js/fermi/`: the "Estimate it" daily puzzle: `data.js` (questions) and `game.js` (the orders-of-magnitude slider).
 - `js/library/data.js`: all Library content (books, videos, 12-week plan). The Library screen is `js/screens/library.js`; it adds small cards to the map and the lesson finish screen.
 - `tools/`: test and build scripts (not shipped to phones). `docs/`: screenshots for checks (not shipped).
 
@@ -141,15 +144,33 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
   - **Plan d'écoute**: each book shows author, narrator, length, why it fits and its levels. Buttons: 🎧 Listening, ✅ Finished (+50 coins, paid once), Open on Audible (new tab). A progress bar for the whole plan. Badges: 🎧 Bookworm (first book), 📚 Plan d'écoute Complete (all 7).
   - **Vidéos**: grouped by stage, FR/EN tag, why watch, linked levels, a Watched checkbox (+10 coins, paid once; 🎬 Video Buff badge at 5). The First Principles video is pinned at the top. Nothing is embedded: links open in a new tab.
   - **Mon plan**: 12 weekly checklists. Set a start date (or tap "Start today") and the current week moves to the top as "This week". Each task has a button to the level, book, video or Workshop.
-- [x] Hooks: a "📚 Go deeper" card on every lesson's finish screen (plan week, book and videos, plus a button to that spot in the Library) and a "🎧 Now listening" card on the Journey map.
+- [x] Hooks: a "📚 Go deeper" card on every lesson's finish screen (plan week, book and videos, plus a button to that spot in the Library) and a "🎧 Now listening" card on the Journey map. Leaving a finish screen for the Library opens any waiting mystery box first, so it's never lost.
 - [x] Saved in a new `library` field (books, videos, plan). Old saves get an empty one, so nothing is lost (`tools/savetest.cjs` now also loads a save with only part of the Library filled in).
-- [x] Tests: `tools/librarytest.cjs` (marks a book and a video, sets a date, reloads, checks all saved, checks phone width). `tools/check.mjs` checks every Library item has a title, an https:// link and linked levels that exist. Levels 20-22 (the Battery stage) are allowed as "planned" until Part 4 adds them.
+- [x] Tests: `tools/librarytest.cjs` (marks a book and a video, sets a date, reloads, checks all saved, checks phone width). `tools/check.mjs` checks every Library item has a title, an https:// link and linked levels that exist. Levels 20-22 now exist (Battery stage), so every link is checked for real.
+
+## First-principles layer
+- [x] **Math cards** (`js/math/`): an optional card for all 22 levels with the real formula, a worked example using that lesson's numbers, and 2 number questions (answers accepted within 2%, a second try, then the answer is shown). +10 coins the first time. Badges: 🧮 Number Cruncher (first), 📐 Math Whiz (all). Open from More → 🧮 Math cards or the "Optional Math card" button on a lesson's finish screen (it opens in a pop-up, so the lesson isn't interrupted). Beginner lessons are unchanged. Saved in a new `math` field.
+- [x] **Bonus stage 6: Batteries from first principles** (`js/battery/`), after Stage 5 on the map:
+  - 20 Inside a cell: tap the layers in order (copper foil → graphite anode → separator → cathode → aluminum foil), pour the electrolyte, then which way ions move when charging and using it.
+  - 21 Chemistries: NMC vs LFP vs sodium-ion, match the best chemistry to 6 jobs.
+  - 22 What should a battery cost?: type today's metal prices (example prices are clearly marked "check today's price"), see raw-material $/kWh for NMC 811 or LFP, compare with a real pack price (BloombergNEF 2025: $108 average, LFP $81, NMC $128), then a slider game splitting "where does the rest of the cost come from?". A Source line is on screen.
+  - 20 new glossary words, a 🔋 Battery Brain stage badge, and links to Book 5, Sadoway and Battery Day in the Library.
+  - Old saves: nothing changes for players mid-journey. Anyone who already finished level 19 simply sees level 20 open next.
+- [x] **"Estimate it"** (`js/fermi/`): a Fermi daily puzzle with 19 questions (3 a day). Slide on a scale where each mark is 10× bigger. Up to 3 points each: within 1.4× (3), 3× (2), 10× (1). It joins the daily rotation once level 7 is done.
+- [x] **French terms**: every glossary word has a `fr:` term, shown in small italic under the English word (list and pop-up). Search also finds French words. The rest of the game stays in English. `tools/check.mjs` fails if a word has no French term.
+- [x] Tests: `tools/fptest.cjs` (Math cards, Estimate it scoring, French terms, the bonus stage on the map). `tools/play.cjs` plays levels 20-22 and checks the Math card sheet. `check.mjs` checks every level has a Math card whose answers match their explanations.
 
 ## Next (ideas, nothing required)
+- [ ] Battery stage: a 4th level on recycling (black mass, what gets recovered), and a sodium-ion option in the cost challenge once its prices are public.
+- [ ] More "Estimate it" questions (it has 19 now; a new set of 3 is picked every day).
+- [ ] Update the example metal prices and the BloombergNEF pack price each December (`js/battery/games.js`, `METALS` and `RECIPES`).
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).
 - [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
 
 ## Questions for Mike
+- Battery cost challenge: metal prices change daily, so the game uses clearly marked example prices (lithium carbonate $14/kg, nickel $15/kg, cobalt $40/kg, copper $11/kg...). You can type today's price into each box. Want me to update the examples on a schedule?
+- The cost split of the "gap" (refining 35%, cell factory 25%, pack 25%, shipping & profit 15%) is a rough industry average, and the game says so. Real splits vary by company.
+- Should the Math cards stay optional forever, or would you like a reminder after each level? Right now they're only a button on the finish screen and a More tile.
 - Audible links go to the US store (audible.com). If a French book says "not available in your region", tell me which one and I'll switch it to another store link.
 - Book 7 (Isaacson's *Elon Musk*, French edition): I couldn't confirm its exact length, so the Library leaves it out instead of guessing.
 - Coins in the Library are on the honor system (+50 per finished book, +10 per watched video). Each is paid only once, even if you untick and tick again.

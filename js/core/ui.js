@@ -56,7 +56,7 @@ export function showTerm(key) {
   sfx('tap');
   if (!S.words[key]) { S.words[key] = Date.now(); save(); }
   const body = h('div',
-    h('div.row', { style: { justifyContent: 'space-between' } }, h('h2', t.t), h('span.pill.c', '📖 Glossary')),
+    h('div.row', { style: { justifyContent: 'space-between' } }, h('div', h('h2', { style: { margin: 0 } }, t.t), t.fr ? h('div.frterm', { lang: 'fr' }, '🇫🇷 ' + t.fr) : null), h('span.pill.c', '📖 Glossary')),
     richEl('p', t.d),
     t.e ? h('div.compare', { html: '<b>Example:</b> ' + rich(t.e) }) : null,
     h('div', { style: { height: '12px' } }),

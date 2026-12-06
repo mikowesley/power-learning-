@@ -180,7 +180,7 @@ function weekCard(w, now, body) {
 
 // ---- small cards shown elsewhere (lesson finish screen, map) ----
 // "Go deeper" on a lesson's finish screen: the plan step, matching book and videos.
-export function goDeeperCard(levelId) {
+export function goDeeperCard(levelId, leave = go) {
   // The plan week for this level: the week whose level number is the closest one at or below it.
   let week = null, best = 0;
   for (const w of PLAN) for (const t of w.tasks) if (t.level && t.level <= levelId && t.level > best) { best = t.level; week = w; }
@@ -196,7 +196,7 @@ export function goDeeperCard(levelId) {
     week ? h('div.small.muted', `Plan step: week ${week.w}, ${week.title}`) : null,
     bk ? h('div.small', `🎧 Book ${bk.n}: `, h('i', bk.title)) : null,
     ...vids.map(v => h('div.small', `🎬 ${v.title} `, h('span.pill' + (v.lang === 'FR' ? '.c' : '.p'), v.lang))),
-    h('button.btn.small', { 'data-go': 'library', onclick: () => { sfx('tap'); go(bk ? '#/library/books/' + bk.id : '#/library/videos/' + vids[0].id); } }, 'Open the Library →'));
+    h('button.btn.small', { 'data-go': 'library', onclick: () => { sfx('tap'); leave(bk ? '#/library/books/' + bk.id : '#/library/videos/' + vids[0].id); } }, 'Open the Library →'));
 }
 
 // "Now listening" on the map.

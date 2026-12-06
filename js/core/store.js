@@ -31,6 +31,7 @@ function fresh() {
     factsSeen: {}, // levelId -> [fact indexes already shown]
     workshop: { builds: {} }, // build number -> { stars, at, last, plays }
     sandbox: { bulbsLit: 0, shorts: 0 },
+    math: {}, // level id -> { done, best, last } for the optional Math cards
     library: { books: {}, videos: {}, plan: { start: null, done: {} } }, // book id -> {s:'listening'|'finished', paid}; video id -> {w, paid}
     stats: { correct: 0, wrong: 0, mistakesFixed: 0, boxes: 0, lessons: 0 },
     settings: { sound: true, haptics: true },
