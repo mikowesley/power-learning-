@@ -65,7 +65,7 @@ const DEV = process.env.DEV || 'phone';
     }
     await shot(id + '-reward');
     await clickText('Continue');
-    if (await p.locator('.mbox').count()) { await p.click('.mbox', { force: true }); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
+    if (await p.locator('.mbox').count()) { await p.waitForTimeout(400); await dismiss(); await p.locator('.mbox').dispatchEvent('click'); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
     if (await p.locator('text=Build it for real').count()) { await shot(id + '-snap'); await clickText('I built it!'); await p.waitForTimeout(1200); }

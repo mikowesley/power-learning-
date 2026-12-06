@@ -207,6 +207,34 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
     await T.showMe(); check(await p.locator('.tips').count() === 1, 'L19: Show me gives a winning plan');
     await T.skip(); await T.nextOnScreen('L19 tycoon skipped:'); await T.clickNext(); await T.atQuiz('L19:');
   }
+  if (run('battery')) {
+    // L20: 3 wrong layers -> Show me glows the right one -> Skip builds the rest
+    await T.toChallenge(20);
+    for (const t of ['Separator', 'Cathode', 'Aluminum foil']) { await p.locator('button.li', { hasText: t }).click(); await p.waitForTimeout(120); }
+    await T.helpShown('L20 cell layers (3 wrong):'); await T.showMe();
+    check(await p.locator('button.li.glowhint', { hasText: 'Copper foil' }).count() === 1, 'L20: Show me glows the copper foil');
+    await T.skip(); await T.nextOnScreen('L20 layers skipped:'); await T.clickNext(); await p.waitForTimeout(800);
+    for (let k = 0; k < 2; k++) {
+      for (let w = 0; w < 3; w++) { await p.locator('button.choice').nth(1).click(); await p.waitForTimeout(120); }
+      await T.helpShown(`L20 ion question ${k + 1} (3 wrong):`); await T.skip(); await T.nextOnScreen(`L20 ion question ${k + 1} skipped:`); await T.clickNext();
+    }
+    await T.atQuiz('L20:');
+    // L21: wrong picks -> Show me glows the answer; skip the rest
+    await T.toChallenge(21);
+    for (let w = 0; w < 3; w++) { await p.locator('[data-chem="na"]').click(); await p.waitForTimeout(120); }
+    await T.helpShown('L21 chemistry (3 wrong):'); await T.showMe();
+    check(await p.locator('[data-chem="nmc"].glowhint').count() === 1, 'L21: Show me glows NMC for the pickup');
+    await p.locator('[data-chem="nmc"]').click(); await T.nextOnScreen('L21 job 1:'); await T.clickNext();
+    for (let j = 1; j < 6; j++) { for (let w = 0; w < 3; w++) { await p.locator('[data-chem="nmc"]').click(); await p.waitForTimeout(80); } if (await p.locator('.helprow .skiplink').count()) await T.skip(); else await p.locator('[data-chem="lfp"]').click(); await T.nextOnScreen(`L21 job ${j + 1}:`); await T.clickNext(); }
+    await T.atQuiz('L21:');
+    // L22: Next is there right away on each part, even with a blank price box
+    await T.toChallenge(22);
+    await p.locator('[data-metal="ni"]').fill(''); await p.waitForTimeout(150);
+    check(/\$/.test(await p.locator('.costtotal').innerText()), 'L22: blank price box still shows a total');
+    await T.nextOnScreen('L22 part 1:'); await T.clickNext();
+    await T.nextOnScreen('L22 part 2:'); await T.clickNext();
+    await btn('Check my guess').click(); await T.nextOnScreen('L22 part 3:'); await T.clickNext(); await T.atQuiz('L22:');
+  }
   console.log(errs.length ? 'PAGE ERRORS:\n' + errs.join('\n') : 'no page errors', `· ${fails} failed`);
   await b.close(); process.exit(fails || errs.length ? 1 : 0);
 })();
