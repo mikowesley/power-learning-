@@ -1,15 +1,15 @@
-// Library: French audiobook plan, videos by stage, and a 12-week plan.
+// Library: audiobook listening plan, videos by stage, and a 12-week plan.
 // Content lives in js/library/data.js. Saved progress lives in S.library.
 import { h, toast } from '../core/ui.js';
 import { S, save, addCoins, award, dayNum } from '../core/store.js';
 import { sfx, buzz } from '../core/fx.js';
 import { say } from '../core/mascot.js';
 import { levelById } from '../data/levels.js';
-import { BOOKS, BONUS_BOOK, READS, PACE, VIDEO_STAGES, VIDEOS, PINNED_VIDEO, PLAN } from '../library/data.js';
+import { BOOKS, READS, PACE, VIDEO_STAGES, VIDEOS, PINNED_VIDEO, PLAN } from '../library/data.js';
 import { go } from '../main.js';
 
 export const BOOK_COINS = 50, VIDEO_COINS = 10;
-const TABS = [['books', '🎧 Plan d\'écoute'], ['videos', '🎬 Vidéos'], ['plan', '🗓️ Mon plan']];
+const TABS = [['books', '🎧 Listening plan'], ['videos', '🎬 Vidéos'], ['plan', '🗓️ Mon plan']];
 
 export function lib() {
   S.library ||= { books: {}, videos: {}, plan: { start: null, done: {} } };
@@ -80,12 +80,11 @@ export function libraryScreen(view, tab = 'books', focus) {
 function books(body) {
   const pp = planProgress();
   body.append(
-    say(`Seven French audiobooks, in order. ${PACE} Mark each one <b>Listening</b> and <b>Finished</b>. Each book you finish is worth <b>+${BOOK_COINS} coins</b>.`, 'happy', 52),
+    say(`Six audiobooks, in order. ${PACE} Mark each one <b>Listening</b> and <b>Finished</b>. Each book you finish is worth <b>+${BOOK_COINS} coins</b>.`, 'happy', 52),
     h('div.card.libprog', h('div.row', { style: { justifyContent: 'space-between' } }, h('b', 'Your listening plan'), h('span.small.muted', `${pp.done} of ${pp.total} finished`)),
       h('div.bar', h('i', { style: { width: pp.pct + '%' } }))));
   BOOKS.forEach(b => body.appendChild(bookCard(b, body)));
-  body.append(h('h2', '★ Bonus'), bookCard(BONUS_BOOK, body));
-  body.append(h('h2', '📖 Read on screen'), h('p.small.muted', 'No French audiobook exists for these, so read them on a phone or tablet.'));
+  body.append(h('h2', '📖 Read on screen'), h('p.small.muted', 'Read these on a phone or tablet.'));
   READS.forEach(r => body.appendChild(h('div.card.libitem', { 'data-item': r.id },
     h('b', r.title), h('div.small.muted', r.author), h('p.small', r.why), levelChips(r.levels), ext(r.url, 'Open ↗'))));
 }
@@ -97,7 +96,7 @@ function bookCard(b, body) {
       h('div.libnum', String(b.n)),
       h('div', { style: { flex: 1, minWidth: 0 } },
         h('b', b.title),
-        h('div.small.muted', `${b.author} · read by ${b.narrator}${b.length ? ' · ' + b.length : ''}`),
+        h('div.small.muted', [b.author, b.narrator ? 'read by ' + b.narrator : null, b.length].filter(Boolean).join(' · ')),
         st ? h('span.pill' + (st === 'finished' ? '.g' : '.y'), st === 'finished' ? '✅ Finished' : '🎧 Listening') : null)),
     h('p.small', b.why),
     levelChips(b.levels),
@@ -151,7 +150,7 @@ function plan(body) {
   const dateIn = h('input.libdate', { type: 'date', value: P.start || '', 'aria-label': 'Plan start date' });
   dateIn.onchange = () => { P.start = dateIn.value || null; save(); sfx('tap'); body.innerHTML = ''; plan(body); };
   const startToday = h('button.btn.small', { onclick: () => { const d = new Date(); P.start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; save(); sfx('tap'); body.innerHTML = ''; plan(body); } }, 'Start today');
-  body.append(say('A 12-week plan: about <b>30 minutes a day</b>. Levels, a book and a video or two each week. Tick things off as you go.', 'happy', 52),
+  body.append(say('A 12-week plan: about <b>45-60 minutes a day</b> of listening, plus levels and a video or two each week. Tick things off as you go.', 'happy', 52),
     h('div.card', h('b', '📅 My start date'), h('div.librow', dateIn, P.start ? null : startToday),
       h('div.small.muted', wk ? `You're in week ${wk} of ${PLAN.length}.` : 'Pick a start date to see "This week" at the top.')));
   const order = wk ? [PLAN[wk - 1], ...PLAN.filter(w => w.w !== wk)] : PLAN;
@@ -202,7 +201,7 @@ export function goDeeperCard(levelId, leave = go) {
 // "Now listening" on the map.
 export function nowListeningCard() {
   const b = currentBook(), pp = planProgress();
-  if (!b) return h('button.li.libnow', { onclick: () => go('#/library/books') }, h('span.le', '🏆'), h('div.lx', h('b', 'All 7 books finished!'), h('span', 'Try the bonus Hawking book'), h('div.bar', h('i', { style: { width: '100%' } }))), h('span', '▶️'));
+  if (!b) return h('button.li.libnow', { onclick: () => go('#/library/books') }, h('span.le', '🏆'), h('div.lx', h('b', `All ${BOOKS.length} books finished!`), h('span', 'Replay a favorite, or try the videos'), h('div.bar', h('i', { style: { width: '100%' } }))), h('span', '▶️'));
   const st = bookStatus(b.id);
   return h('button.li.libnow', { onclick: () => { sfx('tap'); go('#/library/books/' + b.id); } },
     h('span.le', '🎧'),

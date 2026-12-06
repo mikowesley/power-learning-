@@ -1,44 +1,36 @@
-// Library content: the French audiobook plan, videos by stage, and the 12-week plan.
+// Library content: the audiobook listening plan, videos by stage, and the 12-week plan.
 // Every item needs: a title, an https:// link and at least one linked level that exists
 // (tools/check.mjs checks this). Levels 20-22 are the bonus "Batteries from first principles" stage.
 
-export const PACE = 'About 30 minutes a day: roughly 2 weeks per book.';
+export const PACE = 'About 45-60 min a day finishes the 6 books in 12 weeks. 1.25x helps.';
 
-// "Plan d'écoute": French audiobooks, in order.
+// "Listening plan": audiobooks, in order. (Ids are new on purpose: old saves keep their old marks, which are simply not shown.)
 export const BOOKS = [
-  { id: 'b1', n: 1, title: 'Elon Musk. Tesla, PayPal, SpaceX : l\'entrepreneur qui va changer le monde', author: 'Ashlee Vance', narrator: 'Jérôme Carrette', length: '10 h 52',
-    why: 'How Musk taught himself and thinks from first principles. The best-reviewed French narration on the list.', levels: [1, 2, 3, 4],
-    url: 'https://www.audible.com/pd/Elon-Musk-Tesla-PayPal-SpaceX-lentrepreneur-qui-va-changer-le-monde-Audiobook/B073W8T1CX' },
-  { id: 'b2', n: 2, title: 'L\'univers à portée de main', author: 'Christophe Galfard', narrator: 'Christophe Galfard (the author)', length: '15 h 01',
-    why: 'Physics foundations (atoms, electrons, light, energy) with no equations.', levels: [1, 2, 3, 4, 9],
-    url: 'https://www.audible.com/pd/Lunivers-a-portee-de-main-Audiobook/B09JWS5XDF' },
-  { id: 'b3', n: 3, title: 'Climat : comment éviter un désastre', author: 'Bill Gates', narrator: 'Barthélemy Heran', length: '7 h 36',
-    why: 'Big energy numbers, the cost of clean electricity, batteries and the grid, and thinking in orders of magnitude.', levels: [9, 10, 11, 12, 13],
-    url: 'https://www.audible.com/pd/Climat-comment-eviter-un-desastre-Audiobook/B0BDGDTWH8' },
-  { id: 'b4', n: 4, title: 'Dormez tranquilles jusqu\'en 2100', author: 'Jean-Marc Jancovici', narrator: 'Laurent Jacquet', length: '6 h 45',
-    why: 'A French energy engineer on how energy drives the economy: nuclear, oil and renewables.', levels: [12, 13, 14, 15, 16],
-    url: 'https://www.audible.com/pd/Dormez-tranquilles-jusquen-2100-Audiobook/B09BW2K8TC' },
-  { id: 'b5', n: 5, title: 'La Guerre des métaux rares', author: 'Guillaume Pitron', narrator: 'Jean-Philippe Renaud', length: '6 h 34',
-    why: 'The raw materials inside batteries, motors and panels (lithium, cobalt, rare earths) and who controls them.', levels: [2, 13, 20, 21, 22],
-    url: 'https://www.audible.com/pd/La-Guerre-des-metaux-rares-Audiobook/2367628939' },
-  { id: 'b6', n: 6, title: 'Sans transition : une nouvelle histoire de l\'énergie', author: 'Jean-Baptiste Fressoz', narrator: 'Emmanuel Lemire', length: '7 h 51',
-    why: 'The history of energy (2025), and why new sources add to old ones instead of replacing them.', levels: [15, 16, 17, 18, 19],
-    url: 'https://www.audible.com/pd/Sans-transition-Audiobook/B0F1DBGJ3Z' },
-  { id: 'b7', n: 7, title: 'Elon Musk', author: 'Walter Isaacson (French edition, translated by Johan-Frédérik Hel Guedj and Pierre Reignier)', narrator: 'Thierry Blanc', length: null,
-    why: 'The full story of Tesla\'s batteries, factories and costs. The finale for the business stage.', levels: [17, 18, 19],
-    url: 'https://www.audible.com/pd/Elon-Musk-Audiobook/B0CFQYQWKR' },
+  { id: 'n1', n: 1, title: 'Electric Universe', author: 'David Bodanis', length: null,
+    why: 'The story of electricity through the people who figured it out, from Faraday to the telegraph to the computer.', levels: [1, 2, 3, 4, 9],
+    url: 'https://www.audible.com/pd/B002V0M0NC' },
+  { id: 'n2', n: 2, title: 'Elon Musk: Tesla, SpaceX, and the Quest for a Fantastic Future', author: 'Ashlee Vance', length: null,
+    why: 'How Musk teaches himself and thinks from first principles.', levels: [1, 2, 3, 4],
+    url: 'https://www.audible.com/pd/B00UX8ODPM' },
+  { id: 'n3', n: 3, title: 'A Question of Power', author: 'Robert Bryce', narrator: 'Robert Bryce (the author)', length: '8 h 41',
+    why: 'Why reliable electricity matters, and how grids and power plants really work.', levels: [5, 6, 7, 8, 14, 15, 16, 17],
+    url: 'https://www.audible.com/pd/1549183249' },
+  { id: 'n4', n: 4, title: 'How the World Really Works', author: 'Vaclav Smil', length: null,
+    why: 'Real energy numbers: what it actually takes to power the world.', levels: [9, 10, 11, 12, 13],
+    url: 'https://www.audible.com/pd/0241993075' },
+  { id: 'n5', n: 5, title: 'The Powerhouse', author: 'Steve LeVine', length: '10 h 48',
+    why: 'The race to build a better, cheaper battery for electric cars.', levels: [13, 20, 21, 22],
+    url: 'https://www.audible.com/pd/B00S5JUTHM' },
+  { id: 'n6', n: 6, title: 'Elon Musk', author: 'Walter Isaacson', length: '20 h 39',
+    why: 'Tesla up close: batteries, factories and costs. The finale for the business stage.', levels: [17, 18, 19],
+    url: 'https://www.audible.com/pd/B0BX4SCV1V' },
 ];
-export const BONUS_BOOK = { id: 'bx', n: '★', title: 'Une brève histoire du temps', author: 'Stephen Hawking', narrator: 'Franck Dacquin', length: '6 h 52', bonus: true,
-  why: 'Optional bonus: space, time and the physics underneath everything.', levels: [9],
-  url: 'https://www.audible.com/pd/Une-breve-histoire-du-temps-Audiobook/B086LGJVQR' };
-// No French audio for these: read them on a screen.
+// Read on screen
 export const READS = [
-  { id: 'r1', title: 'Practical Electronics for Inventors (chapters 1–2)', author: 'Paul Scherz and Simon Monk', why: 'No audiobook exists: it\'s a hands-on textbook with diagrams. Perfect next to the Workshop.', levels: [4],
+  { id: 'r1', title: 'Practical Electronics for Inventors (chapters 1–2)', author: 'Paul Scherz and Simon Monk', why: 'A hands-on textbook with diagrams. Perfect next to the Workshop.', levels: [4],
     url: 'https://openlibrary.org/search?q=Practical+Electronics+for+Inventors' },
-  { id: 'r2', title: 'Sustainable Energy - Without the Hot Air', author: 'David MacKay', why: 'Free to read online. No audiobook found. Every energy question answered with simple numbers.', levels: [12, 15],
+  { id: 'r2', title: 'Sustainable Energy - Without the Hot Air', author: 'David MacKay', why: 'Free to read online. Every energy question answered with simple numbers.', levels: [12, 15],
     url: 'https://www.withouthotair.com/' },
-  { id: 'r3', title: 'How the World Really Works', author: 'Vaclav Smil', why: 'Audible only has it in English. Energy, food and materials explained with hard numbers.', levels: [12, 16],
-    url: 'https://openlibrary.org/search?q=How+the+World+Really+Works+Smil' },
 ];
 
 // Videos, grouped by game stage. lang: 'FR' or 'EN' (sub: subtitle/transcript note).
@@ -72,18 +64,18 @@ export const VIDEO_STAGES = [
 ];
 export const VIDEOS = VIDEO_STAGES.flatMap(s => s.items.map(v => ({ ...v, stage: s.stage })));
 
-// "Mon plan": 12 weeks, about 30 minutes a day. Each task can point to a level, a book or a video.
+// "Mon plan": 12 weeks. Each task can point to a level, a book or a video.
 export const PLAN = [
-  { w: 1, title: 'Stage 1, part 1', tasks: [{ t: 'Play levels 1 and 2', level: 1 }, { t: 'Book 1: start (about the first half)', book: 'b1' }, { t: 'Watch C\'est pas sorcier : Électricité', video: 'v-cps-elec' }, { t: 'Watch TED-Ed: How batteries work', video: 'v-teded-batt' }] },
-  { w: 2, title: 'Stage 1, part 2', tasks: [{ t: 'Play levels 3 and 4', level: 3 }, { t: 'Book 1: finish it', book: 'b1' }, { t: 'Watch Khan Academy: La loi d\'Ohm', video: 'v-khan-ohm' }, { t: 'Workshop builds 1-3', workshop: true }] },
-  { w: 3, title: 'Stage 2, part 1', tasks: [{ t: 'Play levels 5 and 6', level: 5 }, { t: 'Book 2: start', book: 'b2' }, { t: 'Workshop builds 4-6', workshop: true }, { t: 'Watch: Comment l\'électricité arrive dans nos maisons ?', video: 'v-cps-maison' }] },
-  { w: 4, title: 'Stage 2, part 2', tasks: [{ t: 'Play levels 7 and 8', level: 7 }, { t: 'Book 2: keep going', book: 'b2' }, { t: 'Watch: Pourquoi votre facture coûte si cher ?', video: 'v-cps-facture' }] },
-  { w: 5, title: 'Stage 3, part 1', tasks: [{ t: 'Play levels 9 and 10', level: 9 }, { t: 'Book 2: finish. Book 3: start', book: 'b3' }, { t: 'Watch: Où trouve-t-on de l\'électricité ?', video: 'v-ou-elec' }, { t: 'Watch: Comment les cellules photovoltaïques fonctionnent', video: 'v-pv' }] },
-  { w: 6, title: 'Stage 3, part 2', tasks: [{ t: 'Play levels 11 to 13', level: 11 }, { t: 'Book 3: finish', book: 'b3' }, { t: 'Watch: Voitures électriques', video: 'v-ve' }, { t: 'Workshop builds 7-13', workshop: true }] },
-  { w: 7, title: 'Stage 4, part 1', tasks: [{ t: 'Play levels 14 and 15', level: 14 }, { t: 'Book 4: start', book: 'b4' }, { t: 'Jancovici lecture 1: L\'énergie', video: 'v-janco' }, { t: 'Watch: How Does the Power Grid Work?', video: 'v-grid' }] },
-  { w: 8, title: 'Stage 4, part 2', tasks: [{ t: 'Play level 16', level: 16 }, { t: 'Book 4: finish', book: 'b4' }, { t: 'Jancovici lectures 2 and 3', video: 'v-janco' }, { t: 'Watch: Peut-on se retrouver sans électricité ?', video: 'v-sans-elec' }] },
-  { w: 9, title: 'Battery stage, part 1', tasks: [{ t: 'Play bonus levels A and B (Inside a cell, Chemistries)', level: 20 }, { t: 'Book 5: start', book: 'b5' }, { t: 'Watch Sadoway\'s TED talk', video: 'v-sadoway-ted' }] },
-  { w: 10, title: 'Battery stage, part 2', tasks: [{ t: 'Play bonus level C (What should a battery cost?)', level: 22 }, { t: 'Book 5: finish', book: 'b5' }, { t: 'Watch Tesla Battery Day', video: 'v-battday' }] },
-  { w: 11, title: 'Stage 5, part 1', tasks: [{ t: 'Play levels 17 and 18', level: 17 }, { t: 'Book 6', book: 'b6' }, { t: 'Watch: The First Principles Method', video: 'v-firstp' }, { t: 'Redo the "Battery from first principles" cost challenge with today\'s metal prices', level: 22 }] },
-  { w: 12, title: 'Stage 5, part 2: the finale', tasks: [{ t: 'Play level 19: your company', level: 19 }, { t: 'Book 7', book: 'b7' }, { t: 'Build something real: a Snap Circuits project or a small solar panel charging a USB battery', real: true }, { t: 'Workshop builds 14-16', workshop: true }] },
+  { w: 1, title: 'Stage 1, part 1', tasks: [{ t: 'Play levels 1 and 2', level: 1 }, { t: 'Book 1: Electric Universe (first half)', book: 'n1' }, { t: 'Watch C\'est pas sorcier : Électricité', video: 'v-cps-elec' }, { t: 'Watch TED-Ed: How batteries work', video: 'v-teded-batt' }] },
+  { w: 2, title: 'Stage 1, part 2', tasks: [{ t: 'Play levels 3 and 4', level: 3 }, { t: 'Book 1: finish Electric Universe, then start Book 2 (Vance)', book: 'n1' }, { t: 'Watch Khan Academy: La loi d\'Ohm', video: 'v-khan-ohm' }, { t: 'Workshop builds 1-3', workshop: true }] },
+  { w: 3, title: 'Stage 2, part 1', tasks: [{ t: 'Play levels 5 and 6', level: 5 }, { t: 'Book 2: Elon Musk (Vance), keep going', book: 'n2' }, { t: 'Workshop builds 4-6', workshop: true }, { t: 'Watch: Comment l\'électricité arrive dans nos maisons ?', video: 'v-cps-maison' }] },
+  { w: 4, title: 'Stage 2, part 2', tasks: [{ t: 'Play levels 7 and 8', level: 7 }, { t: 'Book 2: finish Elon Musk (Vance)', book: 'n2' }, { t: 'Watch: Pourquoi votre facture coûte si cher ?', video: 'v-cps-facture' }] },
+  { w: 5, title: 'Stage 3, part 1', tasks: [{ t: 'Play levels 9 and 10', level: 9 }, { t: 'Book 3: A Question of Power, start', book: 'n3' }, { t: 'Watch: Où trouve-t-on de l\'électricité ?', video: 'v-ou-elec' }, { t: 'Watch: Comment les cellules photovoltaïques fonctionnent', video: 'v-pv' }] },
+  { w: 6, title: 'Stage 3, part 2', tasks: [{ t: 'Play levels 11 to 13', level: 11 }, { t: 'Book 3: finish A Question of Power', book: 'n3' }, { t: 'Watch: Voitures électriques', video: 'v-ve' }, { t: 'Workshop builds 7-13', workshop: true }] },
+  { w: 7, title: 'Stage 4, part 1', tasks: [{ t: 'Play levels 14 and 15', level: 14 }, { t: 'Book 4: How the World Really Works, start', book: 'n4' }, { t: 'Jancovici lecture 1: L\'énergie', video: 'v-janco' }, { t: 'Watch: How Does the Power Grid Work?', video: 'v-grid' }] },
+  { w: 8, title: 'Stage 4, part 2', tasks: [{ t: 'Play level 16', level: 16 }, { t: 'Book 4: finish How the World Really Works', book: 'n4' }, { t: 'Jancovici lectures 2 and 3', video: 'v-janco' }, { t: 'Watch: Peut-on se retrouver sans électricité ?', video: 'v-sans-elec' }] },
+  { w: 9, title: 'Battery stage, part 1', tasks: [{ t: 'Play bonus levels A and B (Inside a cell, Chemistries)', level: 20 }, { t: 'Book 5: The Powerhouse, start', book: 'n5' }, { t: 'Watch Sadoway\'s TED talk', video: 'v-sadoway-ted' }] },
+  { w: 10, title: 'Battery stage, part 2', tasks: [{ t: 'Play bonus level C (What should a battery cost?)', level: 22 }, { t: 'Book 5: finish The Powerhouse', book: 'n5' }, { t: 'Watch Tesla Battery Day', video: 'v-battday' }] },
+  { w: 11, title: 'Stage 5, part 1', tasks: [{ t: 'Play levels 17 and 18', level: 17 }, { t: 'Book 6: Elon Musk (Isaacson), start', book: 'n6' }, { t: 'Watch: The First Principles Method', video: 'v-firstp' }, { t: 'Redo the "Battery from first principles" cost challenge with today\'s metal prices', level: 22 }] },
+  { w: 12, title: 'Stage 5, part 2: the finale', tasks: [{ t: 'Play level 19: your company', level: 19 }, { t: 'Book 6: finish Elon Musk (Isaacson)', book: 'n6' }, { t: 'Build something real: a Snap Circuits project or a small solar panel charging a USB battery', real: true }, { t: 'Workshop builds 14-16', workshop: true }] },
 ];

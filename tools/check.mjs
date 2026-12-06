@@ -71,7 +71,7 @@ for (const [k, g] of Object.entries(GLOSSARY)) if (!g.fr) { console.log('GLOSSAR
   const L = await import('../js/library/data.js');
   const ok = id => LEVELS.some(l => l.id === id && !l.soon);
   const ids = new Set();
-  for (const it of [...L.BOOKS, L.BONUS_BOOK, ...L.READS, ...L.VIDEOS]) {
+  for (const it of [...L.BOOKS, ...L.READS, ...L.VIDEOS]) {
     const w = 'LIBRARY ' + (it.id || it.title);
     if (!it.id || ids.has(it.id)) { console.log(w, 'missing or duplicate id'); bad++; } ids.add(it.id);
     if (!it.title) { console.log(w, 'has no title'); bad++; }

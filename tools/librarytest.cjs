@@ -4,7 +4,8 @@ const { chromium } = require('playwright');
 const KEY = 'powerup-save-v1';
 const BASE = process.env.BASE || 'http://localhost:8123';
 const seed = { v: 1, created: 1795000000000, name: 'Tester', onboarded: true, placementDone: true, xp: 100, coins: 100,
-  levels: { 1: { status: 'done', stars: 3, at: 1795000001000 } }, badges: { first: 1 } };
+  levels: { 1: { status: 'done', stars: 3, at: 1795000001000 } }, badges: { first: 1 },
+  library: { books: { b1: { s: 'finished', paid: 1, at: 1797000000000 } } } }; // a mark from the old book list
 let fails = 0;
 const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 (async () => {
@@ -27,22 +28,25 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fai
   ok(/#\/library/.test(p.url()), 'tile opens the Library');
 
   // books
-  ok(await p.locator('.libbook').count() === 8, '7 books + bonus book listed');
+  ok(await p.locator('.libbook').count() === 6, '6 books listed');
+  ok(/0 of 6/.test(await p.locator('.libprog').innerText()) && (await st()).library.books.b1?.s === 'finished', 'old save with old book ids loads (0 of 6, old mark kept)');
+  ok(/Listening plan/.test(await p.locator('.libtabs').innerText()), 'tab is called Listening plan');
+  ok(/45-60 min a day/.test(await p.locator('body').innerText()), 'pace note at the top');
   const links = await p.locator('a[target="_blank"]').evaluateAll(as => as.map(a => a.href));
-  ok(links.length >= 11 && links.every(h => h.startsWith('https://')), `all ${links.length} links are https and open in a new tab`);
-  const b1 = () => p.locator('[data-item="b1"]');
+  ok(links.length >= 8 && links.every(h => h.startsWith('https://')), `all ${links.length} links are https and open in a new tab`);
+  const b1 = () => p.locator('[data-item="n1"]');
   await b1().locator('[data-mark="listening"]').click(); await p.waitForTimeout(300);
-  ok((await st()).library?.books?.b1?.s === 'listening', 'book 1 marked Listening');
+  ok((await st()).library?.books?.n1?.s === 'listening', 'book 1 marked Listening');
   const coins0 = (await st()).coins;
   await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(400);
   let s = await st();
-  ok(s.library.books.b1.s === 'finished' && s.coins === coins0 + 50, 'book 1 Finished gives +50 coins');
+  ok(s.library.books.n1.s === 'finished' && s.coins === coins0 + 50, 'book 1 Finished gives +50 coins');
   ok(!!s.badges.listen1, 'Bookworm badge awarded');
   await dismiss();
   await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(200);
   await b1().locator('[data-mark="finished"]').click(); await p.waitForTimeout(200);
   ok((await st()).coins === coins0 + 50, 'un-finishing and re-finishing does not pay twice');
-  ok(/1 of 7/.test(await p.locator('.libprog').innerText()), 'progress bar says 1 of 7');
+  ok(/1 of 6/.test(await p.locator('.libprog').innerText()), 'progress bar says 1 of 6');
 
   // videos
   await p.locator('.libtabs [data-tab="videos"]').click(); await p.waitForTimeout(600);
@@ -68,12 +72,12 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fai
   s = await st();
   ok(s.library.plan.start === iso && !!s.library.plan.done['3-0'], 'plan date and ticked task saved');
   ok(await p.locator('.libweek').first().locator('input[type=checkbox]').first().isChecked(), 'ticked task still ticked after reload');
-  await p.goto(BASE + '/#/library/books/b1'); await p.waitForTimeout(700);
-  ok(/Finished/.test(await p.locator('[data-item="b1"] .pill').innerText()), 'book 1 still Finished after reload');
+  await p.goto(BASE + '/#/library/books/n1'); await p.waitForTimeout(700);
+  ok(/Finished/.test(await p.locator('[data-item="n1"] .pill').innerText()), 'book 1 still Finished after reload');
   await p.goto(BASE + '/#/library/videos'); await p.waitForTimeout(700);
   ok(await p.locator('[data-item="v-cps-elec"] input[type=checkbox]').isChecked(), 'video still Watched after reload');
   await p.goto(BASE + '/#/map'); await p.waitForTimeout(1200);
-  ok(/Book 2/.test(await p.locator('.libnow').innerText()) && /1 of 7/.test(await p.locator('.libnow').innerText()), 'map card moved on to book 2');
+  ok(/Book 2/.test(await p.locator('.libnow').innerText()) && /1 of 6/.test(await p.locator('.libnow').innerText()), 'map card moved on to book 2');
 
   // phone width: nothing wider than the screen
   for (const tab of ['books', 'videos', 'plan']) {

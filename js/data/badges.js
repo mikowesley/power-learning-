@@ -34,7 +34,7 @@ export const BADGES = {
   math1: { e: '🧮', n: 'Number Cruncher', d: 'Solved your first Math card.' },
   mathall: { e: '📐', n: 'Math Whiz', d: 'Solved every Math card.' },
   listen1: { e: '🎧', n: 'Bookworm', d: 'Finished your first book in the Library.' },
-  listenall: { e: '📚', n: 'Plan d\'écoute Complete', d: 'Finished all 7 books in the listening plan.' },
+  listenall: { e: '📚', n: 'Listening Plan Complete', d: 'Finished every book in the listening plan.' },
   watch5: { e: '🎬', n: 'Video Buff', d: 'Watched 5 Library videos.' },
   tycoon: { e: '👑', n: 'Power Tycoon', d: 'Reached the top rank!' },
   // rare — only from mystery boxes

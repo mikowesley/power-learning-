@@ -139,9 +139,10 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
 - [x] Screenshot tour before and after the cleanup: `docs/cleanup-tour/before` and `docs/cleanup-tour/after` (20 screens each, compared pixel by pixel).
 
 ## Library (books & videos)
-- [x] Content in `js/library/data.js`: 7 French audiobooks in order (+ bonus Hawking book), 3 "read on screen" books, 15 videos by stage, and a 12-week plan.
+- [x] Content in `js/library/data.js`: 6 audiobooks in order, 2 "read on screen" books, 15 videos by stage, and a 12-week plan.
+- [x] New best-books list (replaces the first French list): 1 *Electric Universe* (Bodanis), 2 *Elon Musk* (Vance), 3 *A Question of Power* (Bryce), 4 *How the World Really Works* (Smil), 5 *The Powerhouse* (LeVine), 6 *Elon Musk* (Isaacson). Note at the top: "About 45-60 min a day finishes the 6 books in 12 weeks. 1.25x helps." Read on screen: *Practical Electronics for Inventors* ch. 1-2 and MacKay's *Sustainable Energy* (free online). The plan's book tasks follow it: weeks 1-2 Bodanis then start Vance, 3-4 Vance, 5-6 Bryce, 7-8 Smil, 9-10 LeVine, 11-12 Isaacson (levels and videos per week unchanged). The new books have new ids (`n1`-`n6`), so old saves load fine: marks on the old books stay in the save but aren't shown, and badges already earned are kept.
 - [x] Screen `js/screens/library.js` (More → 📚 Books & videos), three tabs:
-  - **Plan d'écoute**: each book shows author, narrator, length, why it fits and its levels. Buttons: 🎧 Listening, ✅ Finished (+50 coins, paid once), Open on Audible (new tab). A progress bar for the whole plan. Badges: 🎧 Bookworm (first book), 📚 Plan d'écoute Complete (all 7).
+  - **Listening plan**: each book shows author, narrator and length (when known), why it fits and its levels. Buttons: 🎧 Listening, ✅ Finished (+50 coins, paid once), Open on Audible (new tab). A progress bar for the whole plan. Badges: 🎧 Bookworm (first book), 📚 Listening Plan Complete (all 6).
   - **Vidéos**: grouped by stage, FR/EN tag, why watch, linked levels, a Watched checkbox (+10 coins, paid once; 🎬 Video Buff badge at 5). The First Principles video is pinned at the top. Nothing is embedded: links open in a new tab.
   - **Mon plan**: 12 weekly checklists. Set a start date (or tap "Start today") and the current week moves to the top as "This week". Each task has a button to the level, book, video or Workshop.
 - [x] Hooks: a "📚 Go deeper" card on every lesson's finish screen (plan week, book and videos, plus a button to that spot in the Library) and a "🎧 Now listening" card on the Journey map. Leaving a finish screen for the Library opens any waiting mystery box first, so it's never lost.
@@ -171,6 +172,6 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
 - Battery cost challenge: metal prices change daily, so the game uses clearly marked example prices (lithium carbonate $14/kg, nickel $15/kg, cobalt $40/kg, copper $11/kg...). You can type today's price into each box. Want me to update the examples on a schedule?
 - The cost split of the "gap" (refining 35%, cell factory 25%, pack 25%, shipping & profit 15%) is a rough industry average, and the game says so. Real splits vary by company.
 - Should the Math cards stay optional forever, or would you like a reminder after each level? Right now they're only a button on the finish screen and a More tile.
-- Audible links go to the US store (audible.com). If a French book says "not available in your region", tell me which one and I'll switch it to another store link.
-- Book 7 (Isaacson's *Elon Musk*, French edition): I couldn't confirm its exact length, so the Library leaves it out instead of guessing.
+- Audible links go to the US store (audible.com). If one doesn't open the right book, tell me which and I'll fix the link.
+- Narrators and lengths for books 1, 2 and 4 weren't in the list you sent, so those cards leave them out instead of guessing.
 - Coins in the Library are on the honor system (+50 per finished book, +10 per watched video). Each is paid only once, even if you untick and tick again.
