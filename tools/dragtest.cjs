@@ -26,12 +26,12 @@ const OUT = process.env.OUT || '.';
   const ghosts = () => p.locator('.dragghost').count();
   const status = () => p.locator('.statusline').first().textContent();
   async function toChallenge(id) {
-    await p.goto('http://localhost:8123/#/lesson/' + id); await p.waitForTimeout(900);
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(900);
     await p.locator('button', { hasText: "Let's go" }).click();
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(400); }
   }
   // ---- Level 1 ----
-  await p.goto('http://localhost:8123/#/map'); await p.waitForTimeout(800);
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(800);
   await toChallenge(1);
   check(/Easy way: tap a part/.test(await status()), 'hint text mentions tap-tap as the easy way');
   const g = await drag('battery', 'v:0:0', [18, 25]); // drop a bit off-center
@@ -74,7 +74,7 @@ const OUT = process.env.OUT || '.';
   await p.waitForTimeout(900);
   check(await p.locator('.nextbtn').count() === 1, 'level 4 task 2 (series) solved with tap + drag mix');
   // ---- Sandbox ----
-  await p.goto('http://localhost:8123/#/sandbox/circuit'); await p.waitForTimeout(800);
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/sandbox/circuit'); await p.waitForTimeout(800);
   const sl0 = await p.locator('.tray').evaluate(t => t.scrollLeft);
   const [tx, ty] = await center('.part[data-type="wire"]');
   await touch('touchStart', tx, ty); for (let i = 1; i <= 8; i++) { await touch('touchMove', tx - 25 * i, ty + 2); await p.waitForTimeout(16); } await touch('touchEnd', 0, 0); await p.waitForTimeout(250);
@@ -90,7 +90,7 @@ const OUT = process.env.OUT || '.';
   await p.evaluate(() => { location.hash = '#/more'; }); await p.waitForTimeout(500);
   check(await ghosts() === 0, 'ghost removed when the screen changes mid-drag');
   await touch('touchEnd', 0, 0);
-  await p.goto('http://localhost:8123/#/sandbox/circuit'); await p.waitForTimeout(600);
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/sandbox/circuit'); await p.waitForTimeout(600);
   await p.screenshot({ path: OUT + '/drag-sandbox.png' });
   console.log(errs.join('\n') || 'no page errors', `· ${fails} failed`);
   await b.close();

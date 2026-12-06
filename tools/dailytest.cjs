@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const lv = {}; for (let i = 1; i <= 19; i++) lv[i] = { status: 'done', stars: 3 };
   await ctx.addInitScript(s => { if (!sessionStorage.s) { localStorage.setItem('powerup-save-v1', s); sessionStorage.s = 1; } }, JSON.stringify({ v: 1, onboarded: true, levels: lv }));
   const p = await ctx.newPage();
-  await p.goto('http://localhost:8123/#/daily'); await p.waitForTimeout(800);
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/daily'); await p.waitForTimeout(800);
   const res = await p.evaluate(async () => {
     const { dailyPuzzle } = await import('/js/screens/daily.js');
     const types = {}, bad = [];

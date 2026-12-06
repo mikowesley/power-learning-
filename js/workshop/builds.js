@@ -8,6 +8,10 @@ import { sfx } from '../core/fx.js';
 import { createBench, fmtA } from './bench.js';
 import { createString } from './string.js';
 import { PARTS, money } from './parts.js';
+import { BUILDS_W2 } from './builds-w2.js';
+import { BUILDS_W3 } from './builds-w3.js';
+import { BUILDS_W4 } from './builds-w4.js';
+import { BUILDS_W5 } from './builds-w5.js';
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -279,11 +283,8 @@ const lamp = {
 };
 
 // ---------------- Coming next ----------------
-const SOON = [
-  [4, '🔌', 'Circuit board', 4], [5, '🍋', 'Build a battery', 2], [6, '📱', 'Phone repair shop', 5], [7, '🧲', 'Electromagnet', 9], [8, '⚙️', 'Motor & generator', 9],
-  [9, '🌬️', 'Wind turbine', 12], [10, '🌊', 'Water wheel', 10], [11, '☀️', 'Solar panel', 11], [12, '🔋', 'Charge controller & battery bank', 13], [13, '🏕️', 'Off-grid cabin', 13],
-  [14, '🧰', 'House circuit safety', 8], [15, '🏙️', 'Mini power grid tycoon', 15], [16, '🤖', 'AI data center', 16],
-].map(([n, e, title, level]) => ({ n, e, title, level, soon: true }));
 
-export const BUILDS = [flashlight, holiday, lamp, ...SOON];
+// parts each finished build adds to the Workshop Sandbox
+export const UNLOCKS = { 1: ['aa2', 'wire', 'switch', 'bulb3', 'led3'], 3: ['adapter12', 'bulb12'], 4: ['v9', 'ledred', 'r33', 'r330', 'r10k', 'button'], 5: ['lemon', 'coin'], 7: ['coil'], 8: ['motor3'], 11: ['solar'] };
+export const BUILDS = [flashlight, holiday, lamp, ...BUILDS_W2, ...BUILDS_W3, ...BUILDS_W4, ...BUILDS_W5];
 export const buildByN = n => BUILDS.find(b => b.n === +n);

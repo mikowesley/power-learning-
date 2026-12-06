@@ -22,10 +22,10 @@ const ROUTES = (process.env.ROUTES || 'map,workshop,feed,review,power,power-plan
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await p.goto('http://localhost:8123/#/map'); await p.waitForTimeout(1200);
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(1200);
   for (const r of ROUTES) {
     const [name, sub] = r.split('-');
-    await p.goto('http://localhost:8123/#/' + name + (sub ? '/' + sub : '')); await p.waitForTimeout(900);
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/' + name + (sub ? '/' + sub : '')); await p.waitForTimeout(900);
     if (sub === 'plant') { await p.locator('.segs button', { hasText: 'My plant' }).click(); await p.waitForTimeout(400); }
     const ow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     if (ow) errs.push('HORIZONTAL OVERFLOW on ' + r);

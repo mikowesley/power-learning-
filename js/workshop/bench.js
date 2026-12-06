@@ -25,7 +25,7 @@ export function createBench(opts) {
   let uid = 0;
   const mk = (p) => {
     const P = PARTS[p.part];
-    return { id: 'p' + (uid++), part: p.part, type: P.type, edge: p.at, dir: p.dir ?? 1, closed: p.closed ?? false, locked: !!p.locked, fault: p.fault || null, burnt: false, blown: false };
+    return { id: 'p' + (uid++), part: p.part, type: P.type, edge: p.at, dir: p.dir ?? 1, closed: p.closed ?? false, pressed: p.pressed ?? false, locked: !!p.locked, fault: p.fault || null, burnt: !!p.burnt, blown: false };
   };
   let comps = preset.map(mk);
   const counts = { ...bin };
@@ -57,7 +57,7 @@ export function createBench(opts) {
   function netlist(list = comps) {
     return list.map(c => {
       const P = PARTS[c.part]; const [a, b] = edgeEnds(c.edge, cols);
-      return { ...P, id: c.id, a, b, dir: c.dir, closed: c.closed, fault: c.fault, burnt: c.burnt, blown: c.blown };
+      return { ...P, id: c.id, a, b, dir: c.dir, closed: c.closed, pressed: c.pressed, fault: c.fault, burnt: c.burnt, blown: c.blown };
     });
   }
   const simulate = (list = comps) => solve(cols * rows, netlist(list));
@@ -74,10 +74,39 @@ export function createBench(opts) {
       case 'wire': s = `<line x1="-60" y1="0" x2="60" y2="0" stroke="#E8833A" stroke-width="8" stroke-linecap="round"/><line x1="-54" y1="-2" x2="54" y2="-2" stroke="#FFC08A" stroke-width="2" opacity=".7"/>`; break;
       case 'battery': {
         const pr = c.dir > 0;
-        if (P.plug) s = lead(-60, -30) + lead(30, 60) + `<rect x="-32" y="-20" width="64" height="40" rx="8" fill="#26262E" stroke="#555" stroke-width="3"/>` + txt(0, 6, P.V + 'V', 15, '#FFD23F') + txt(pr ? 22 : -22, 6, '+', 14, '#fff') + txt(pr ? -22 : 22, 6, '−', 14, '#fff');
+        if (P.cell === 'lemon') s = lead(-60, -30) + lead(30, 60) + `<ellipse rx="34" ry="24" fill="#FFE14D" stroke="#C9A400" stroke-width="3"/><rect x="${pr ? 18 : -24}" y="-18" width="6" height="36" fill="#B87333"/><rect x="${pr ? -24 : 18}" y="-18" width="6" height="36" fill="#9CA3AF"/>` + txt(pr ? 30 : -30, -18, '+', 15, '#fff') + txt(0, 6, '0.9V', 12, '#5A4500');
+        else if (P.cell === 'solar') s = lead(-60, -30) + lead(30, 60) + `<rect x="-30" y="-24" width="60" height="48" rx="4" fill="#1E3A8A" stroke="#93C5FD" stroke-width="2"/><path d="M-30 -8 H30 M-30 8 H30 M-10 -24 V24 M10 -24 V24" stroke="#60A5FA" stroke-width="1.5"/>` + txt(pr ? 22 : -22, -28, '+', 15, '#fff') + txt(0, 5, '0.5V', 11, '#DBEAFE');
+        else if (P.cell === 'coin') s = lead(-60, -26) + lead(26, 60) + `<circle r="25" fill="#D6DCE4" stroke="#8A94A3" stroke-width="3"/><circle r="18" fill="none" stroke="#AEB6C2" stroke-width="2"/>` + txt(0, 6, '3V', 13, '#3A4250') + txt(pr ? 34 : -34, -14, '+', 15, '#fff');
+        else if (P.plug) s = lead(-60, -30) + lead(30, 60) + `<rect x="-32" y="-20" width="64" height="40" rx="8" fill="#26262E" stroke="#555" stroke-width="3"/>` + txt(0, 6, P.V + 'V', 15, '#FFD23F') + txt(pr ? 22 : -22, 6, '+', 14, '#fff') + txt(pr ? -22 : 22, 6, '−', 14, '#fff');
         else s = lead(-60, -32) + lead(32, 60) + `<rect x="-34" y="-18" width="68" height="36" rx="8" fill="#1FA35C" stroke="#0B5C30" stroke-width="3"/><rect x="${pr ? 20 : -34}" y="-18" width="14" height="36" rx="4" fill="#2B2B2B"/><rect x="${pr ? 34 : -40}" y="-7" width="6" height="14" rx="2" fill="#ccc"/>`
           + txt(pr ? 27 : -27, 7, '+', 16, '#fff') + txt(pr ? -22 : 22, 7, '−', 16, '#fff') + txt(pr ? -2 : 2, 6, P.V + 'V', 12, '#E5FFF0');
         if (power && last?.el[c.id] && Math.abs(last.el[c.id].I) > (P.maxI || 2)) s += smoke(0, -28);
+        break;
+      }
+      case 'led': {
+        const d = c.dir > 0 ? 1 : -1, glow = c.burnt ? 0 : Math.min(1, light);
+        s = lead(-60, -15) + lead(15, 60)
+          + (glow > 0.008 ? `<circle r="${22 + glow * 20}" fill="url(#rglow)" opacity="${Math.max(0.25, glow)}"/>` : '')
+          + `<path d="M${-13 * d} -15 L${13 * d} 0 L${-13 * d} 15 Z" fill="${c.burnt ? '#3A2222' : glow > 0.008 ? '#FF4D4D' : '#8A2B2B'}" stroke="#fff" stroke-width="2"/><line x1="${13 * d}" y1="-15" x2="${13 * d}" y2="15" stroke="#fff" stroke-width="4"/>`
+          + (c.burnt ? `<text y="6" font-size="16" text-anchor="middle">💥</text>` + smoke(0, -24) : '');
+        break;
+      }
+      case 'resistor': s = lead(-60, -28) + lead(28, 60) + `<rect x="-28" y="-11" width="56" height="22" rx="10" fill="#E9D3A8" stroke="#8A6A3A" stroke-width="2"/><rect x="-16" y="-11" width="5" height="22" fill="${P.R === 330 ? '#FF8C00' : P.R === 33 ? '#FF8C00' : '#8B4513'}"/><rect x="-6" y="-11" width="5" height="22" fill="${P.R === 10000 ? '#000' : '#FF8C00'}"/><rect x="4" y="-11" width="5" height="22" fill="${P.R === 33 ? '#000' : P.R === 330 ? '#8B4513' : '#FF8C00'}"/>` + txt(0, -16, P.short, 12, '#fff'); break;
+      case 'button': s = lead(-60, -20) + lead(20, 60) + `<rect x="-20" y="-14" width="40" height="28" rx="6" fill="#333" stroke="#111" stroke-width="2"/><circle r="${c.pressed ? 9 : 11}" fill="${c.pressed ? '#4BE38A' : '#E0473A'}" stroke="#fff" stroke-width="2"/>`; break;
+      case 'motor': {
+        const I = power && o ? o.spin || 0 : 0, on = Math.abs(I) > 0.05;
+        const dur = Math.max(0.08, 0.12 / Math.max(0.05, Math.abs(I)));
+        s = lead(-60, -24) + lead(24, 60)
+          + `<g class="fanspin${on ? ' on' : ''}" style="animation-duration:${dur}s;animation-direction:${I < 0 ? 'reverse' : 'normal'}">${[0, 120, 240].map(a => `<ellipse cx="0" cy="-17" rx="8" ry="17" fill="#7FD8FF" opacity=".85" transform="rotate(${a})"/>`).join('')}</g>`
+          + `<circle r="11" fill="#6B7280" stroke="#fff" stroke-width="3"/>` + txt(0, 5, 'M', 12, '#fff')
+          + (on ? txt(0, -40, I > 0 ? '↻' : '↺', 22, '#7FD8FF') : '');
+        break;
+      }
+      case 'coil': {
+        const clips = power && o ? Math.min(18, Math.floor((o.field || 0) / 6)) : 0;
+        s = lead(-60, -40) + lead(40, 60) + `<rect x="-44" y="-6" width="84" height="12" rx="3" fill="#9CA3AF"/><path d="M40 -6 L52 0 L40 6 Z" fill="#9CA3AF"/>`
+          + [-32, -22, -12, -2, 8, 18, 28].map(x => `<ellipse cx="${x}" cy="0" rx="5" ry="13" fill="none" stroke="#C8752E" stroke-width="4"/>`).join('')
+          + (clips ? `<ellipse rx="56" ry="26" fill="none" stroke="#7FD8FF" stroke-width="2" stroke-dasharray="5 6" opacity=".8"/>` + Array.from({ length: clips }, (_, i) => `<rect x="${-36 + (i % 9) * 9}" y="${16 + Math.floor(i / 9) * 14}" width="6" height="12" rx="3" fill="none" stroke="#E5E7EB" stroke-width="2"/>`).join('') : '');
         break;
       }
       case 'switch': s = lead(-60, -22) + lead(22, 60) + `<circle cx="-22" cy="0" r="7" fill="#ddd" stroke="#333" stroke-width="2"/><circle cx="22" cy="0" r="7" fill="#ddd" stroke="#333" stroke-width="2"/><line x1="-22" y1="0" x2="24" y2="0" stroke="${c.closed ? '#4BE38A' : '#FF5A6A'}" stroke-width="7" stroke-linecap="round" transform="rotate(${c.closed ? 0 : -32} -22 0)"/>`; break;
@@ -104,6 +133,7 @@ export function createBench(opts) {
   function render() {
     const sim = power ? last : null;
     let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF7A8"/><stop offset=".5" stop-color="#FFD23F" stop-opacity=".6"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient>
+      <radialGradient id="rglow"><stop offset="0" stop-color="#FF9090"/><stop offset="1" stop-color="#FF3030" stop-opacity="0"/></radialGradient>
       <radialGradient id="wglow"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#CFF4FF" stop-opacity=".6"/><stop offset="1" stop-color="#CFF4FF" stop-opacity="0"/></radialGradient></defs>`;
     const taken = new Set(comps.map(c => c.edge));
     const canPlace = !!tool || Object.values(counts).some(n => n > 0);
@@ -115,6 +145,7 @@ export function createBench(opts) {
     for (const c of comps) {
       const [x, y, rot] = edgeMid(c.edge);
       s += `<g transform="translate(${x} ${y}) rotate(${rot})">${partSVG(c, sim?.el[c.id])}</g>`;
+      if (c.type === 'button') { const lx = rot ? x + 40 : x, ly = rot ? y : y + 32; s += `<rect x="${lx - 30}" y="${ly - 11}" width="60" height="22" rx="8" fill="${c.pressed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="12" font-weight="900" text-anchor="middle" fill="#0E0B2B">${c.pressed ? 'PRESSED' : 'UP'}</text>`; }
       if (c.type === 'switch') { const lx = rot ? x + 36 : x, ly = rot ? y : y + 32; s += `<rect x="${lx - 22}" y="${ly - 11}" width="44" height="22" rx="8" fill="${c.closed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="13" font-weight="900" text-anchor="middle" fill="#0E0B2B">${c.closed ? 'ON' : 'OFF'}</text>`; }
     }
     if (mark?.edge) { const [x, y, rot] = edgeMid(mark.edge); s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="markpulse" x="-56" y="-30" width="112" height="60" rx="22" fill="rgba(61,224,255,.18)" stroke="#3DE0FF" stroke-width="5"/></g>`; }
@@ -165,10 +196,18 @@ export function createBench(opts) {
 
   function describe(sim) {
     if (sim.short) return ['warn', '💨 Pfft! Short circuit: the current skipped the load and raced straight back. The battery is getting hot!'];
-    if (sim.burnNow) return ['warn', '💥 Pop! That was too much push for that bulb. It burned out.'];
+    if (sim.burnNow) return ['warn', comps.some(c => c.burnt && c.type === 'led') ? '💥 Pop! Too much current for the LED. It burned out. LEDs need a resistor to limit the current.' : '💥 Pop! That was too much push for that bulb. It burned out.'];
+    const mot = comps.find(c => c.type === 'motor' && Math.abs(sim.el[c.id]?.spin || 0) > 0.05);
+    if (mot) return ['ok', `🌀 It spins ${sim.el[mot.id].spin > 0 ? 'clockwise ↻' : 'counterclockwise ↺'}! Current through the motor's coil pushes against its magnets.`];
+    const coil = comps.find(c => c.type === 'coil' && (sim.el[c.id]?.field || 0) > 6);
+    if (coil) return ['ok', `🧲 The nail is a magnet now! It's holding ${Math.min(18, Math.floor(sim.el[coil.id].field / 6))} paperclips.`];
     if (sim.maxLight >= 0.45) return ['ok', '✨ It works! See the dots? That\'s current flowing around the loop.'];
     if (sim.maxLight > 0.03) return ['info', '🔅 It glows... barely. Something is sharing or blocking the push.'];
+    if (sim.maxLight > 0.008) return ['info', '🕯️ A faint glow! You\'d see it in a dark room, but the push is weak.'];
     if (comps.some(c => c.type === 'switch' && !c.closed)) return ['info', '😴 Nothing yet. A switch is OFF, so the loop has a gap.'];
+    if (comps.some(c => c.type === 'button' && !c.pressed)) return ['info', '😴 Nothing yet. The button is UP. Tap it to press it down.'];
+    const backLed = comps.find(c => c.type === 'led' && !c.burnt && (sim.el[c.id]?.Vd || 0) * (c.dir > 0 ? 1 : -1) < -1);
+    if (backLed) return ['info', '🔁 The LED is backwards! LEDs only let current flow one way. Tap it and choose Flip.'];
     return ['info', '🦗 Nothing happens... Electricity needs a full loop from + all the way back to −.'];
   }
 
@@ -249,8 +288,8 @@ export function createBench(opts) {
     menu = h('div.popmenu', { style: { left: (x - r.left) + 'px', top: (y - r.top) + 'px' } });
     const P = PARTS[c.part];
     const act = (label, fn) => menu.appendChild(h('button', { onclick: e => { e.stopPropagation(); closeMenu(); fn(); render(); renderBin(); } }, label));
-    if (c.type === 'battery') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); edited('flip', c); });
-    if (c.burnt) act(`💡 New bulb (${money(P.cost)})`, () => { c.burnt = false; extraCost += P.cost; sfx('place'); edited('replace', c); });
+    if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); edited('flip', c); });
+    if (c.burnt) act(`${c.type === 'led' ? '🔴 New LED' : '💡 New bulb'} (${money(P.cost)})`, () => { c.burnt = false; extraCost += P.cost; sfx('place'); edited('replace', c); });
     if (repair && c.locked && !c.burnt) act(`🔧 Replace (${money(P.cost)})`, () => { const fixed = !!c.fault; c.fault = null; extraCost += P.cost; sfx('place'); edited('replace', c); opts.onReplace?.(c, fixed, api); });
     if (!c.locked) act('🗑️ Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.part] !== undefined && counts[c.part] !== Infinity) counts[c.part]++; sfx('whoosh'); edited('remove', c); });
     if (!menu.children.length) { menu = null; return; }
@@ -278,8 +317,8 @@ export function createBench(opts) {
     if (meterOn && c) { measurePart(c); return; }
     if (meterOn && !c) { setStatus('info', mode === 'Ω' ? 'Tap a part to measure its ohms.' : 'Tap a part to measure its current.'); return; }
     if (c) {
-      if (c.type === 'switch' && !tool) {
-        c.closed = !c.closed; sfx('click'); buzz(10); closeMenu();
+      if (c.type === 'switch' || c.type === 'button') {
+        if (c.type === 'button') c.pressed = !c.pressed; else c.closed = !c.closed; sfx('click'); buzz(10); closeMenu();
         if (power) powerUp(true, true); else render();
         opts.onToggle?.(c, api);
         if (!c.locked || repair) { openMenu(c, e.clientX, e.clientY); const mine = menu; setTimeout(() => { if (menu === mine) closeMenu(); }, 2500); }
@@ -322,7 +361,7 @@ export function createBench(opts) {
     else if (!(counts[id] > 0)) setStatus('info', `No more ${PARTS[id].short.toLowerCase()} left in the bin.`);
   });
   meterBtn.onclick = () => { meterOn = !meterOn; tool = null; probes = []; reading = null; measured = null; sfx('click'); renderBin(); renderMeter(); render(); if (meterOn) setStatus('info', 'Multimeter ready. Pick V, A or Ω on the dial.'); };
-  powerBtn.onclick = () => { closeMenu(); powerUp(!power); };
+  powerBtn.onclick = () => { closeMenu(); if (tool) { tool = null; renderBin(); } powerUp(!power); };
 
   const api = {
     el: wrap,
@@ -338,6 +377,7 @@ export function createBench(opts) {
     openMeter: (m) => { meterOn = true; if (m) mode = m; probes = []; reading = null; tool = null; renderBin(); renderMeter(); render(); },
     highlight: m => { mark = m; render(); },
     selectTool: id => { if (counts[id] > 0) { tool = id; meterOn = false; renderMeter(); renderBin(); render(); } },
+    clear: () => { comps = comps.filter(c => { if (c.locked) return true; if (counts[c.part] !== undefined && counts[c.part] !== Infinity) counts[c.part]++; return false; }); if (power) powerUp(false, true); renderBin(); render(); },
     lock: () => { comps.forEach(c => c.locked = true); tool = null; Object.keys(counts).forEach(k => counts[k] = 0); renderBin(); render(); },
     powerButton: powerBtn,
     meterButton: meterBtn,

@@ -29,6 +29,7 @@ export const BADGES = {
   wfirst: { e: '🔧', n: 'First Build', d: 'Finished your first Workshop build.' },
   w3star: { e: '🌟', n: 'Perfect Build', d: 'Earned 3 stars on a Workshop build.' },
   wbuilder3: { e: '🧰', n: 'Tinkerer', d: 'Finished 3 Workshop builds.' },
+  wdailyfix: { e: '🩺', n: 'Fix-It Pro', d: 'Solved a Workshop Daily Fix.' },
   tycoon: { e: '👑', n: 'Power Tycoon', d: 'Reached the top rank!' },
   // rare — only from mystery boxes
   luckybolt: { e: '🍀', n: 'Lucky Bolt', d: 'Rare! Found in a mystery box.', rare: true },

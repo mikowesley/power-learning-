@@ -7,7 +7,7 @@ const OUT = process.env.OUT;
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await p.goto('http://localhost:8123/');
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/');
   await p.waitForTimeout(1200);
   await p.screenshot({ path: OUT + '/01-welcome.png' });
   await p.fill('input.search', 'Mike');

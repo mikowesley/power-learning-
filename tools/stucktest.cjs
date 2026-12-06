@@ -26,7 +26,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
   T.skip = async () => { await p.locator('.helprow .skiplink').click(); await p.waitForTimeout(400); };
   T.showMe = async () => { await p.locator('.helprow button', { hasText: 'Show me' }).click(); await p.waitForTimeout(300); };
   T.toChallenge = async id => {
-    await p.goto('http://localhost:8123/#/map'); await p.goto('http://localhost:8123/#/lesson/' + id); await p.waitForTimeout(800);
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(800);
     await p.locator('button', { hasText: "Let's go" }).click();
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(350); }
   };

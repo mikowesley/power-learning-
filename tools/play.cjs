@@ -10,9 +10,9 @@ const DEV = process.env.DEV || 'phone';
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message + '\n' + e.stack));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await p.goto('http://localhost:8123/');
-  await p.evaluate(() => { localStorage.clear(); });
-  await p.evaluate((s) => localStorage.setItem('powerup-save-v1', JSON.stringify({ v: 1, onboarded: true, name: 'Tester', levels: s })), JSON.parse(process.env.PRE || '{}'));
+  // seed the save before the app loads (an app already running would overwrite it when the page closes)
+  await ctx.addInitScript(s => { if (!sessionStorage.seeded) { localStorage.clear(); localStorage.setItem('powerup-save-v1', s); sessionStorage.seeded = 1; } }, JSON.stringify({ v: 1, onboarded: true, name: 'Tester', levels: JSON.parse(process.env.PRE || '{}') }));
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/');
   const shot = async n => p.screenshot({ path: `${OUT}/${n}.png` });
   const edge = async e => { await p.click(`rect[data-edge="${e}"]`, { force: true }); await p.waitForTimeout(120); };
   const tool = async t => { if (!(await p.locator(`.part.sel[data-type="${t}"]`).count())) await p.click(`.part[data-type="${t}"]`); await p.waitForTimeout(100); };
@@ -57,11 +57,12 @@ const DEV = process.env.DEV || 'phone';
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
     if (await p.locator('text=Build it for real').count()) { await shot(id + '-snap'); await clickText('I built it!'); await p.waitForTimeout(1200); }
-    if (await p.locator('.cliff').count()) { await shot(id + '-cliff'); await p.locator('.cliff .btn').click(); }
+    await p.waitForTimeout(500); await dismiss();
+    if (await p.locator('.cliff').count()) { await shot(id + '-cliff'); await dismiss(); await p.locator('.cliff .btn').click(); }
     await p.waitForTimeout(600);
   }
   async function startLesson(id) {
-    await p.goto('http://localhost:8123/#/lesson/' + id); await p.waitForTimeout(1500);
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(1500);
     while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); }
     await clickText('Let\'s go');
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(450); }
@@ -217,7 +218,7 @@ const DEV = process.env.DEV || 'phone';
     await answerQuiz(String(id), id === 1);
     await finishLesson(id);
   }
-  await p.goto('http://localhost:8123/#/map'); await p.waitForTimeout(1200); await shot('map');
+  await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(1200); await shot('map');
   console.log(`Next buttons checked: ${nextCount}, off screen: ${offscreen.length}`); offscreen.forEach(x => console.log('OFFSCREEN ' + x)); if (offscreen.length) errs.push('Next button off screen');
   console.log(errs.join('\n') || 'no errors');
   console.log(await p.evaluate(() => localStorage.getItem('powerup-save-v1').slice(0, 600)));

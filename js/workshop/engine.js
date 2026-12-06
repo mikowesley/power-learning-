@@ -8,7 +8,8 @@
 //   button      pressed: wire, released: nothing
 //   resistor    R ohms
 //   bulb        R ohms, ratedP watts (brightness = P / ratedP; pops above popAt x rated)
-//   motor       R ohms
+//   motor       R ohms (spin = current)
+//   coil        R ohms, turns (an electromagnet: strength ~ turns x amps)
 //   fuse        rating amps (blows above it)
 //   led         Vf volts, Ron ohms, maxI amps, dir (+1: a = anode)
 //   battery     V volts, r ohms internal, dir (+1: + terminal at b), maxI amps (above = short)
@@ -47,7 +48,7 @@ export function partResistance(e) {
   switch (e.type) {
     case 'wire': case 'switch': case 'button': return 0.01;
     case 'fuse': return 0.05;
-    case 'resistor': case 'bulb': case 'motor': return e.R;
+    case 'resistor': case 'bulb': case 'motor': case 'coil': return e.R;
     case 'led': return Infinity; // a meter's tiny test current usually can't light an LED: reads OL one way
     default: return null; // batteries: don't measure in ohms mode
   }
@@ -68,7 +69,7 @@ export function solve(nNodes, elements) {
         switch (e.type) {
           case 'wire': case 'switch': case 'button': g = G_WIRE; break;
           case 'fuse': g = 1 / 0.05; break;
-          case 'resistor': case 'bulb': case 'motor': g = 1 / e.R; break;
+          case 'resistor': case 'bulb': case 'motor': case 'coil': g = 1 / e.R; break;
           case 'battery': g = 1 / (e.r || 0.3); p = e.dir < 0 ? e.a : e.b; m = e.dir < 0 ? e.b : e.a; Is = e.V * g; break;
           case 'led': p = e.dir < 0 ? e.b : e.a; m = e.dir < 0 ? e.a : e.b;
             if (ledOn[e.id]) { g = 1 / (e.Ron || 25); Is = (e.Vf || 1.9) * g; } else g = 1e-9; break;
@@ -106,6 +107,7 @@ export function solve(nNodes, elements) {
       if (fwd > (e.maxI || 0.03)) res.burn.push(e.id);
     }
     if (e.type === 'motor') o.spin = I;
+    if (e.type === 'coil') o.field = Math.abs(I) * (e.turns || 0);
     if (e.type === 'fuse' && Math.abs(I) > e.rating) res.blow.push(e.id);
     if (e.type === 'battery') { o.out = e.dir < 0 ? -I : I; if (Math.abs(I) > (e.maxI || 2)) { res.short = true; o.hot = true; } }
     if (o.light > 0.05) res.lights++;

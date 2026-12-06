@@ -1,10 +1,12 @@
 // Workshop: hub, build runner, finish screen (stars, Real world card, share card).
 import { h, toast, modal, countUp } from '../core/ui.js';
-import { S, save, addXP, addCoins, award, markPlayed, log, emit } from '../core/store.js';
+import { S, save, addXP, addCoins, award, markPlayed, log, emit, dayKey } from '../core/store.js';
 import { sfx, buzz, confetti, coinFly } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
 import { levelById } from '../data/levels.js';
-import { BUILDS, buildByN } from '../workshop/builds.js';
+import { BUILDS, buildByN, UNLOCKS } from '../workshop/builds.js';
+import { createBench } from '../workshop/bench.js';
+import { seeded, hashStr } from '../core/ui.js';
 import { money } from '../workshop/parts.js';
 import { nextButton, helper } from '../games/assist.js';
 import { go } from '../main.js';
@@ -21,6 +23,8 @@ const starStr = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
 
 export function workshopScreen(view, sub, arg) {
   if (sub === 'b') return runBuild(view, +arg);
+  if (sub === 'sandbox') return sandbox(view);
+  if (sub === 'daily') return dailyFix(view);
   hub(view);
 }
 
@@ -46,8 +50,8 @@ function hub(view) {
   view.appendChild(list);
   view.append(h('div.sectiontitle', h('h3', '🧪 Also in the Workshop')),
     h('div.tiles',
-      h('button.tile', { onclick: () => toast(done.length >= 3 ? '🚧 Workshop Sandbox arrives in the next update!' : '🔒 Finish 3 builds to unlock the Workshop Sandbox.') }, h('div.te', '🧪'), h('div', h('b', 'Sandbox'), h('span', done.length >= 3 ? 'Coming next update' : 'After 3 builds'))),
-      h('button.tile', { onclick: () => toast('🚧 Daily Fix arrives in the next update: a new broken build to troubleshoot every day!') }, h('div.te', '🩺'), h('div', h('b', 'Daily Fix'), h('span', 'Coming next update')))));
+      h('button.tile', { onclick: () => { sfx('tap'); if (done.length >= 3) go('#/workshop/sandbox'); else toast('🔒 Finish 3 builds to unlock the Workshop Sandbox.'); } }, h('div.te', '🧪'), h('div', h('b', 'Sandbox'), h('span', done.length >= 3 ? 'Build anything!' : `After 3 builds (${done.length}/3)`))),
+      h('button.tile', { onclick: () => { sfx('tap'); if (W().builds[3]) go('#/workshop/daily'); else toast('🔒 Finish build 3 (Fix a broken lamp) to unlock the Daily Fix.'); } }, h('div.te', '🩺'), h('div', h('b', 'Daily Fix'), h('span', !W().builds[3] ? 'After build 3' : W().daily?.[dayKey()] ? 'Done today ✅' : 'New broken build today!')))));
 }
 
 function runBuild(view, n) {
@@ -175,4 +179,71 @@ export function shareCard(b, stars) {
       } catch (e) { /* share cancelled */ }
     } }, '📤 Share or save'),
     h('button.btn.ghost', { onclick: () => close() }, 'Done')));
+}
+
+// ---------- Workshop Sandbox: build anything with the parts you've unlocked ----------
+function sandbox(view) {
+  if (Object.keys(W().builds).length < 3) { go('#/workshop'); return; }
+  const parts = [...new Set(Object.keys(UNLOCKS).filter(n => W().builds[n]).flatMap(n => UNLOCKS[n]))];
+  const bin = {}; parts.forEach(p => bin[p] = Infinity);
+  const wide = innerWidth > 700;
+  const b = createBench({ cols: wide ? 6 : 4, rows: 4, bin });
+  view.append(h('div.row', { style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, '🧪 Workshop Sandbox'), h('button.btn.small.ghost', { style: { flex: 'none' }, onclick: () => { b.clear(); sfx('whoosh'); } }, '🧽 Clear')),
+    h('p.small.muted', `No goals, no stars: just build. You have ${parts.length} kinds of parts from your finished builds. Finish more builds to unlock more parts.`), b.el,
+    h('div.card.small', { style: { marginTop: '12px' } }, h('b', '🧪 Try this:'), h('ul', { style: { margin: '6px 0 0', paddingLeft: '20px' } },
+      h('li', 'Two bulbs in series vs. in parallel. Measure the volts across each.'),
+      h('li', 'Red LED + 9 V: try each resistor. Measure the current every time.'),
+      h('li', 'How many lemons light a bulb? (Spoiler: lemons are weak!)'))));
+}
+
+// ---------- Daily Fix: one broken build per day ----------
+const FIX_TEMPLATES = [
+  { need: 1, name: 'Flashlight', cols: 2, rows: 2, parts: [{ part: 'aa2', at: 'v:0:0', dir: -1 }, { part: 'switch', at: 'h:0:0' }, { part: 'bulb3', at: 'v:0:1' }, { part: 'wire', at: 'h:1:0' }] },
+  { need: 3, name: 'Desk lamp', cols: 3, rows: 2, parts: [{ part: 'adapter12', at: 'v:0:0', dir: -1 }, { part: 'switch', at: 'h:0:0' }, { part: 'wire', at: 'h:0:1' }, { part: 'bulb12', at: 'v:0:2' }, { part: 'wire', at: 'h:1:1' }, { part: 'wire', at: 'h:1:0' }] },
+  { need: 4, name: 'LED board', cols: 3, rows: 2, parts: [{ part: 'v9', at: 'v:0:0', dir: -1 }, { part: 'switch', at: 'h:0:0' }, { part: 'r330', at: 'h:0:1' }, { part: 'ledred', at: 'v:0:2' }, { part: 'wire', at: 'h:1:1' }, { part: 'wire', at: 'h:1:0' }], canFlip: 'v:0:2' },
+];
+export function dailyFixFor(key = dayKey()) {
+  const rnd = seeded(hashStr('fix' + key));
+  const avail = FIX_TEMPLATES.filter(t => W().builds[t.need]);
+  const T = avail[Math.floor(rnd() * avail.length)] || FIX_TEMPLATES[0];
+  const cands = T.parts.filter(p => !PARTS_IS_SOURCE(p.part));
+  const flip = T.canFlip && rnd() < 0.35;
+  const bad = flip ? T.canFlip : cands[Math.floor(rnd() * cands.length)].at;
+  return { T, bad, flip };
+}
+const PARTS_IS_SOURCE = id => ['aa2', 'adapter12', 'v9'].includes(id);
+function dailyFix(view) {
+  if (!W().builds[3]) { go('#/workshop'); return; }
+  const key = dayKey(), done = W().daily?.[key];
+  const { T, bad, flip } = dailyFixFor(key);
+  view.append(h('h1', '🩺 Daily Fix'));
+  if (done) {
+    const t = new Date(), mins = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t) / 60000);
+    view.append(h('div.card.center.stack', sparky('party', 90), h('h2', `✅ Today's ${T.name} is fixed!`), h('div.bigstat', `${Math.floor(mins / 60)}h ${mins % 60}m`), h('p.muted', 'until tomorrow\'s broken build.'), h('button.btn', { onclick: () => go('#/workshop') }, 'Back to the Workshop')));
+    return;
+  }
+  view.append(say(`Today's patient: a <b>${T.name}</b> that won't work. Power it on, flip its switch, and use your multimeter to find out why. Then fix the bad part.`, 'think', 52), h('div', { style: { height: '10px' } }));
+  const area = h('div'), after = h('div');
+  view.append(area, after);
+  let fixed = false;
+  const help = helper(after, { showMe: () => { b.highlight({ edge: bad }); b.setStatus('info', flip ? '💡 The glowing LED is in backwards. Tap it and choose Flip.' : '💡 The glowing part is broken inside. Tap it and choose 🔧 Replace.'); }, skip: () => { b.lock(); b.setStatus('info', '⏭️ Skipped. Come back tomorrow for a new one!'); } });
+  const b = createBench({
+    cols: T.cols, rows: T.rows, repair: true, bin: {},
+    preset: T.parts.map(p => ({ ...p, locked: true, fault: !flip && p.at === bad ? 'open' : null, dir: flip && p.at === bad ? -1 : p.dir })),
+    onReplace: (c, ok, bb) => { if (ok) fixed = true; else { help.miss(); bb.setStatus('warn', '💸 That part was fine. Measure first!'); } },
+    onEdit: (k, c) => { if (k === 'flip' && c.edge === bad && flip) fixed = true; },
+    onPower: (sim, bb) => {
+      if (!sim) return;
+      const sw = bb.comps.find(c => c.type === 'switch');
+      if (sim.maxLight >= 0.45 && fixed) {
+        help.finish(); (W().daily ||= {})[key] = true; save();
+        addCoins(30); addXP(30); markPlayed(); log('dailyfix', { name: T.name }); award('wdailyfix');
+        sfx('win'); confetti(100);
+        bb.setStatus('ok', `✅ Fixed! ${flip ? 'The LED was in backwards: LEDs only let current flow one way.' : 'A part was broken inside, so the loop had a gap.'} +30 🪙 +30 XP`);
+        nextButton(after, 'Back to the Workshop →', () => go('#/workshop'));
+      } else if (sw && !sw.closed) bb.setStatus('info', '😴 The switch is OFF. Tap it to turn it ON.');
+      else { bb.setStatus('warn', '🌑 Still not working. Measure volts across each part, or POWER OFF and check ohms.'); }
+    },
+  });
+  area.appendChild(b.el);
 }

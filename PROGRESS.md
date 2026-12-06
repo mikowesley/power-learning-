@@ -85,10 +85,27 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
   - A "new build unlocked" toast after the matching lesson, and a Workshop shortcut card on the Journey map.
   - Test: `tools/workshoptest.cjs` (hub, builds 1-3 with fun fails, meter readings, stars, share card, saved progress, Show me).
   - Merged `main`'s "Fix gameplay, progression, diagram, and UI bugs" commit with the earlier fixes; all old tests pass on the merged code (`dragtest` updated for the "Next →" button).
-- [ ] W2: Builds 4-6, Workshop Sandbox (unlocks after 3 builds), Daily Fix.
-- [ ] W3: Builds 7-10.
-- [ ] W4: Builds 11-13.
-- [ ] W5: Builds 14-16.
+- [x] W2: Builds 4-6, Workshop Sandbox (unlocks after 3 builds), Daily Fix.
+  - Files: `js/workshop/builds-w2.js` (circuit board: LED + resistor + button and an Ohm's-law check; build a battery: lemons in series, coin cells in parallel; shared Show-me `walker()`), `js/workshop/repair.js` (phone repair shop: 4 customers, meter diagnosis, swap parts, tips, swollen-battery lesson).
+  - Sandbox: free building with every part unlocked by finished builds (`UNLOCKS` map in `builds.js`). Daily Fix: a new broken circuit each day (dead bulb, bad switch, backwards LED), +30 coins, saved in `S.workshop.daily`.
+  - New parts: 9 V battery, red LED, 33/330/10k resistors, push button, lemon cell, CR2032 coin cell.
+- [x] W3: Builds 7-10.
+  - File: `js/workshop/builds-w3.js`, plus `js/workshop/lab.js` (shared "lab" widgets: meter-style readout, choice rows, hand-crank generator).
+  - 7 Electromagnet: battery + switch + coil picks up paperclips; turns × amps lab (pencil vs iron core, overheating short coil); scrapyard crane sort (steel vs aluminum).
+  - 8 Motor & generator: build a fan, flip the battery to reverse it, crank a generator to light 1 and then 3 bulbs (too fast pops the bulb).
+  - 9 Wind turbine: rotor design (blades × length vs budget), the wind "cube rule", storm night with a brake (above 25 m/s the blades break).
+  - 10 Water wheel: match wheel type to 3 sites, mini hydro sizing (power = 9.8 × L/s × m × 75%, leave half the creek for fish), kWh per day.
+- [x] W4: Builds 11-13.
+  - File: `js/workshop/builds-w4.js`; `lab.js` gained `createChain()` (tap-to-place wiring chain with a multimeter, for bigger systems).
+  - 11 Solar panel: cells in series spin a fan, one leaf vs bypass diodes, aim the panel (face south, tilt ≈ latitude) for a random US city.
+  - 12 Charge controller + battery bank: controller and fuse in the right slots (fun fails: overcharging, no fuse), size a lead-acid vs LFP bank, survive a cloudy week by cutting loads.
+  - 13 Off-grid cabin: daily load list (space heater fail), size panels/batteries/inverter (pump surge), wire panels → controller → fuse → batteries → inverter → breakers → outlets, measure 120 V AC.
+- [x] W5: Builds 14-16.
+  - File: `js/workshop/builds-w5.js`.
+  - 14 House circuit safety (virtual only): breaker vs wire gauge, breakfast rush on two 20 A circuits (clamp meter), GFCI rooms + test.
+  - 15 Mini power grid tycoon: build a fleet for a 110 MW evening peak on a budget, run 24 hours keeping 60 Hz, the duck curve.
+  - 16 AI data center quote: GPUs × kW × PUE, pick a site (grid wait times), yearly bill → a quote card.
+  - Test: `tools/workshoptest.cjs` covers every build (`ONLY=w1,w2,w3,w4,w5`), including fun fails, Show me, stars and Real world cards.
 - [ ] Bonus (ask first): e-bike/EV battery pack, small solar business mode, "Build it for real" kit steps.
 
 ## Next (ideas, nothing required)

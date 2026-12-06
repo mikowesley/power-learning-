@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   let fails = 0;
   const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) fails++; };
   async function readFacts(id) {
-    await p.goto('http://localhost:8123/#/map'); await p.goto('http://localhost:8123/#/lesson/' + id); await p.waitForTimeout(700);
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(700);
     await p.locator('button', { hasText: "Let's go" }).click(); await p.waitForTimeout(400);
     const out = [];
     const n = LEVELS.find(l => l.id === id).cards.length;

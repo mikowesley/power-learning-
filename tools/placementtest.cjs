@@ -9,8 +9,8 @@ const { chromium } = require('playwright');
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await ctx.addInitScript(s => { if (!sessionStorage.getItem('s')) { localStorage.setItem('powerup-save-v1', s); sessionStorage.setItem('s', 1); } }, JSON.stringify(seed || { v: 1, onboarded: true }));
     const p = await ctx.newPage();
-    if (seed) { await p.goto('http://localhost:8123/#/map'); await p.waitForTimeout(900); return p; }
-    await p.goto('http://localhost:8123/#/placement'); await p.waitForTimeout(800);
+    if (seed) { await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.waitForTimeout(900); return p; }
+    await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/placement'); await p.waitForTimeout(800);
     await p.locator('button', { hasText: 'Start' }).click();
     for (let i = 0; i < PLACEMENT.length; i++) {
       const qt = (await p.textContent('.qtext')).trim();
