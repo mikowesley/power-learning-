@@ -1,0 +1,22 @@
+Before vs after the code cleanup (390x844 phone). "pixels" = pixels that changed by more than a faint shimmer.
+t-phone-badges.png               identical
+t-phone-daily.png                identical
+t-phone-feed.png                 1 pixels (animation: flame/Sparky/chest), area (27, 16, 238, 542)
+t-phone-glossary.png             0 pixels (animation: flame/Sparky/chest), area (27, 16, 48, 42)
+t-phone-lesson_1.png             identical
+t-phone-map.png                  7269 pixels (animation: flame/Sparky/chest), area (7, 16, 379, 844)
+t-phone-missions.png             identical
+t-phone-more.png                 0 pixels (animation: flame/Sparky/chest), area (27, 16, 48, 42)
+t-phone-notes.png                0 pixels (animation: flame/Sparky/chest), area (27, 16, 48, 42)
+t-phone-placement.png            identical
+t-phone-power-plant.png          0 pixels (animation: flame/Sparky/chest), area (27, 17, 47, 42)
+t-phone-power.png                84 pixels (animation: flame/Sparky/chest), area (27, 16, 349, 315)
+t-phone-ranks.png                0 pixels (animation: flame/Sparky/chest), area (27, 16, 48, 42)
+t-phone-review.png               identical
+t-phone-sandbox.png              identical
+t-phone-sandbox_circuit.png      0 pixels (animation: flame/Sparky/chest), area (27, 16, 48, 42)
+t-phone-settings.png             identical
+t-phone-snaps.png                identical
+t-phone-workshop.png             0 pixels (animation: flame/Sparky/chest), area (17, 16, 67, 197)
+t-phone-workshop_b_1.png         identical
+Note: the map screenshot is shifted by 1 pixel because the map auto-scrolls to the current level; checked side by side, it looks the same.

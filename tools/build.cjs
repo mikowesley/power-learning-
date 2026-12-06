@@ -5,7 +5,7 @@ const files = [];
 (function walk(d) {
   for (const f of fs.readdirSync(path.join(root, d))) {
     const rel = d ? d + '/' + f : f;
-    if (/^(\.git|tools|node_modules|test|PROGRESS\.md|README\.md|sw\.js|\.nojekyll)$/.test(rel) || f.startsWith('.')) continue;
+    if (/^(\.git|tools|node_modules|test|docs|PROGRESS\.md|README\.md|sw\.js|\.nojekyll)$/.test(rel) || f.startsWith('.')) continue;
     const st = fs.statSync(path.join(root, rel));
     if (st.isDirectory()) walk(rel); else files.push(rel);
   }

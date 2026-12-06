@@ -4,8 +4,16 @@ A bite-size, phone-first game that teaches electricity from zero: from a light b
 
 **Play:** https://mikowesley.github.io/power-learning-/
 
+## What's inside
+- **Journey:** 19 levels in 5 stages, each a short lesson, a hands-on challenge and a quiz. Sparky the mascot, glossary pop-ups, notes and missions.
+- **Workshop:** 16 builds on a virtual workbench (flashlight, LED circuit board, electromagnet, wind turbine, solar panel, off-grid cabin, house safety, power grid, AI data center...), with a multimeter, fun fails, 1-3 stars and a share card. Plus a free-build Sandbox and a Daily Fix.
+- **Feed, Review and Daily:** Spark Feed cards, spaced review of past questions, mistake replay and a daily challenge.
+- **Power:** upgrade your house and build your own power plant with coins.
+- Streaks, badges, ranks, mystery boxes.
+
+## How it works
 - No account, no setup. Progress saves on your device.
 - Works offline after the first visit.
 - Add it to your home screen to use it like an app (Settings → Add to Home Screen shows how).
 
-See `PROGRESS.md` for what's built and what's next.
+See `PROGRESS.md` for how the code is organized, what's built and what's next.

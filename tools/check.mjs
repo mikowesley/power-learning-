@@ -38,4 +38,15 @@ for (const l of LEVELS) {
     seenFacts.set(k, 'level ' + l.id);
   });
 }
+// no two files may export the same name (shared helpers live in one place)
+{
+  const exp = new Map();
+  for (const f of jsFiles(new URL('../js', import.meta.url).pathname)) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      const rel = f.replace(/.*\/js\//, 'js/');
+      if (exp.has(m[1])) { console.log(`DUPLICATE EXPORT ${m[1]} in ${rel} and ${exp.get(m[1])}`); bad++; } else exp.set(m[1], rel);
+    }
+  }
+}
 console.log(bad ? `${bad} problems` : 'content OK', '·', LEVELS.filter(l => !l.soon).length, 'levels built');

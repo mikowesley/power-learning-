@@ -13,4 +13,3 @@ export const GAMES = {
   lines: linesGame, grid: gridGame, datacenter: dcGame,
   ratecase: rateCaseGame, project: projectGame, tycoon: tycoonGame,
 };
-export function registerGames(more) { Object.assign(GAMES, more); }

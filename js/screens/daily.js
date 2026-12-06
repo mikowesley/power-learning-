@@ -1,4 +1,4 @@
-import { h, rich, seeded, hashStr } from '../core/ui.js';
+import { h, seeded, hashStr } from '../core/ui.js';
 import { S, save, dayKey, addXP, addCoins, award, markPlayed, log } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';

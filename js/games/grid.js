@@ -1,9 +1,8 @@
 // Stage 4 games: power lines, keep-the-grid-alive arcade, AI data center planner, City Grid Lab.
-import { h, rich, toast, sheet, closeSheet } from '../core/ui.js';
-import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
+import { h, sheet, closeSheet } from '../core/ui.js';
+import { sfx, buzz, confetti } from '../core/fx.js';
 
-import { nextButton, helper } from './assist.js';
-const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
+import { helper, stepNext } from './assist.js';
 
 // ---------- Long-distance lines ----------
 export function linesGame(el, cfg, done) {
@@ -21,7 +20,7 @@ export function linesGame(el, cfg, done) {
     if (!skipped) { sfx('win'); confetti(50); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
     msg.textContent = (skipped ? '⏭️ Skipped. At 345 kV only about 2% is lost. ' : `✨ Only ${loss.toFixed(1)}% lost! `) + 'High voltage means low current, and low current means little heat. Big US lines run at 345 kV to 765 kV.';
-    nextBtn(box, false, () => done({ ok: true }));
+    stepNext(box, false, () => done({ ok: true }));
   };
   const help = helper(box, {
     showMe: () => { [...row.children].find(b => b.textContent === '345 kV').classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Try the glowing voltage. Way more volts = way fewer amps = way less heat.'; },
@@ -91,7 +90,7 @@ export function gridGame(el, cfg, done) {
   const help = helper(box, {
     idleMs: 90000,
     showMe: () => { if (running) return; box.querySelectorAll('.againbtn').forEach(b => b.remove()); t = 0; gasOut = 40; gas.value = 40; batt = 0; battLeft = 3; dr = 0; drLeft = 2; inBand = 0; badFor = 0; freq = 60; auto = true; box.appendChild(go); go.click(); msg.textContent = '💡 Autopilot: watch how the gas slider follows demand, and the battery jumps in when a plant trips.'; },
-    skip: () => { running = false; box.querySelectorAll('.againbtn').forEach(b => b.remove()); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Operators raise output when frequency falls below 60 Hz, lower it when it rises, and use batteries and demand response for sudden emergencies.'; nextBtn(box, true, () => done({ ok: true })); },
+    skip: () => { running = false; box.querySelectorAll('.againbtn').forEach(b => b.remove()); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Operators raise output when frequency falls below 60 Hz, lower it when it rises, and use batteries and demand response for sudden emergencies.'; stepNext(box, true, () => done({ ok: true })); },
   });
   if (cfg._fails) help.show();
   draw(500, 520);
@@ -121,7 +120,7 @@ export function gridGame(el, cfg, done) {
   };
   function end(win, why) {
     running = false;
-    if (win) { help.finish(); sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete! You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; nextBtn(box, true, () => done({ ok: true })); }
+    if (win) { help.finish(); sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete! You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; stepNext(box, true, () => done({ ok: true })); }
     else {
       sfx('zap'); buzz([100, 50, 100]); document.body.animate([{ filter: 'brightness(.2)' }, { filter: 'none' }], { duration: 900 });
       msg.className = 'statusline warn'; msg.textContent = why === 'blackout' ? '🌑 BLACKOUT! Frequency stayed too far from 60 Hz, so safety systems cut power. Try again: react faster to the events!' : `Balanced only ${Math.round(inBand / DUR * 100)}% of the time. Aim for 60%.`;
@@ -156,7 +155,7 @@ export function dcGame(el, cfg, done) {
     if (!skipped) { sfx('win'); confetti(80); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
     msg.textContent = (skipped ? '⏭️ Skipped. One plan that works: solar + batteries, a wind contract, and a data center that uses less at peak times. ' : '✨ Plan approved! ') + 'Real utilities mix fast clean power, batteries, flexible data centers and special rates so the new giant customer doesn\'t raise everyone else\'s bills.';
-    nextBtn(box, true, () => done({ ok: true }));
+    stepNext(box, true, () => done({ ok: true }));
   };
   const help = helper(box, {
     showMe: () => { pick.clear(); ['solarbatt', 'wind', 'flex'].forEach(k => pick.add(k)); sfx('click'); draw(); },

@@ -1,8 +1,8 @@
-import { h, shuffle, rich } from '../core/ui.js';
-import { S, dueReviews, mistakeList, recordAnswer, fixMistake, addXP, addCoins, markPlayed, log, save } from '../core/store.js';
+import { h, shuffle } from '../core/ui.js';
+import { S, dueReviews, mistakeList, recordAnswer, fixMistake, addXP, addCoins, markPlayed, log } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
-import { QBANK, levelById } from '../data/levels.js';
+import { QBANK } from '../data/levels.js';
 import { runQuiz } from './quiz.js';
 import { go } from '../main.js';
 

@@ -113,7 +113,6 @@ export function toast(content, ms = 2600) {
 export function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export function seeded(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 export function hashStr(str) { let x = 2166136261; for (const c of str) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
-export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export function countUp(el, to, ms = 800, prefix = '') {
   const from = 0, t0 = performance.now();
   const step = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = prefix + Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };

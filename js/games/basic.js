@@ -1,7 +1,6 @@
 // Small hands-on games: battery stacking, the watt machine, swipe-sort.
 import { h, rich } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
-import { say } from '../core/mascot.js';
 import { nextButton, helper } from './assist.js';
 
 const fmt = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');

@@ -1,5 +1,5 @@
 import { h, toast, sheet, closeSheet, modal } from './core/ui.js';
-import { S, save, on, rankInfo, streakNow, dueReviews, mistakeList, today, addCoins, emit } from './core/store.js';
+import { S, save, on, rankInfo, streakNow, dueReviews, mistakeList, today, addCoins } from './core/store.js';
 import { sfx, confetti, buzz } from './core/fx.js';
 import { say, sparky } from './core/mascot.js';
 import { QBANK } from './data/levels.js';

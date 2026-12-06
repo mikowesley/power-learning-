@@ -1,5 +1,6 @@
 // Workshop builds 4-6: circuit board, build a battery, phone repair shop.
 import { createBench, fmtA } from './bench.js';
+import { edgeEnds } from '../core/circuit-engine.js';
 import { createRepairShop } from './repair.js';
 import { PARTS, money } from './parts.js';
 
@@ -89,7 +90,7 @@ const circuitBoard = {
           cols: 3, rows: 2, preset, bin: {},
           onMeter: (m, bb) => {
             if (m.mode === 'A' && m.part?.type === 'led' && m.value > 0) { I = m.value; bb.setStatus('ok', `✅ ${fmtA(I)}. Now switch to V and tap the dots on both sides of the resistor.`); }
-            else if (m.mode === 'V' && m.nodes) { const res = bb.comps.find(c => c.type === 'resistor'); const [a, c] = res ? endsOf(res.edge) : []; if (res && new Set([a, c, ...m.nodes]).size === 2) VR = Math.abs(m.value); else { help.miss(); bb.setStatus('info', 'Put the two probes on the dots at each end of the resistor.'); } }
+            else if (m.mode === 'V' && m.nodes) { const res = bb.comps.find(c => c.type === 'resistor'); const [a, c] = res ? edgeEnds(res.edge, 3) : []; if (res && new Set([a, c, ...m.nodes]).size === 2) VR = Math.abs(m.value); else { help.miss(); bb.setStatus('info', 'Put the two probes on the dots at each end of the resistor.'); } }
             else help.miss();
             if (I != null && VR != null) {
               const R = PARTS[bb.comps.find(c => c.type === 'resistor').part].R;
@@ -99,8 +100,7 @@ const circuitBoard = {
             }
           },
         });
-        const endsOf = e => { const [k, r, c] = e.split(':'); const a = +r * 3 + +c; return k === 'h' ? [a, a + 1] : [a, a + 3]; };
-        const help = ctx.help({ showMe: () => { if (I == null) { b.openMeter('A'); b.highlight({ edge: 'v:0:2' }); b.setStatus('info', '💡 Meter on A: tap the glowing LED.'); } else { const res = b.comps.find(c => c.type === 'resistor'); b.openMeter('V'); b.highlight({ nodes: endsOf(res.edge) }); b.setStatus('info', '💡 Meter on V: tap the two glowing dots.'); } } });
+        const help = ctx.help({ showMe: () => { if (I == null) { b.openMeter('A'); b.highlight({ edge: 'v:0:2' }); b.setStatus('info', '💡 Meter on A: tap the glowing LED.'); } else { const res = b.comps.find(c => c.type === 'resistor'); b.openMeter('V'); b.highlight({ nodes: edgeEnds(res.edge, 3) }); b.setStatus('info', '💡 Meter on V: tap the two glowing dots.'); } } });
         area.appendChild(b.el);
         b.setPower(true, true);
         b.setStatus('info', 'Power is on and the LED glows. Tap 🔍 Multimeter to start measuring.');

@@ -1,12 +1,11 @@
 // Workshop: hub, build runner, finish screen (stars, Real world card, share card).
-import { h, toast, modal, countUp } from '../core/ui.js';
+import { h, toast, modal, countUp, seeded, hashStr } from '../core/ui.js';
 import { S, save, addXP, addCoins, award, markPlayed, log, emit, dayKey } from '../core/store.js';
 import { sfx, buzz, confetti, coinFly } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
 import { levelById } from '../data/levels.js';
 import { BUILDS, buildByN, UNLOCKS } from '../workshop/builds.js';
 import { createBench } from '../workshop/bench.js';
-import { seeded, hashStr } from '../core/ui.js';
 import { money } from '../workshop/parts.js';
 import { nextButton, helper } from '../games/assist.js';
 import { go } from '../main.js';
@@ -14,7 +13,6 @@ import { go } from '../main.js';
 const W = () => (S.workshop ||= { builds: {} });
 const levelDone = id => ['done', 'skipped'].includes(S.levels[id]?.status);
 export function buildState(b) {
-  if (b.soon) return { open: false, why: 'Coming in a Workshop update' };
   if (!levelDone(b.level)) return { open: false, why: `Finish level ${b.level}: ${levelById(b.level)?.title}` };
   if (b.n > 1 && !W().builds[b.n - 1]) return { open: false, why: `Finish build ${b.n - 1} first` };
   return { open: true };
@@ -43,7 +41,7 @@ function hub(view) {
     const row = h('button.li.buildrow' + (st.open ? '' : '.lockedrow'), { 'aria-label': `Build ${b.n}: ${b.title}` },
       h('span.le.buildnum', b.e),
       h('div.lx', h('b', `${b.n}. ${b.title}`), h('span', rec ? `${starStr(rec.stars)}  ·  tap to replay` : st.open ? (b.pitch || '') : `🔒 ${st.why}`)),
-      h('span', rec ? '✅' : st.open ? '▶️' : b.soon ? '🚧' : '🔒'));
+      h('span', rec ? '✅' : st.open ? '▶️' : '🔒'));
     row.onclick = () => { sfx('tap'); if (st.open) go('#/workshop/b/' + b.n); else toast(`🔒 ${st.why}`); };
     list.appendChild(row);
   });

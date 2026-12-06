@@ -190,10 +190,3 @@ export function mistakeList(bank, readyOnly = true) {
     .sort((a, b) => a[1].at - b[1].at).map(([id]) => id);
 }
 
-export function levelState(id) { return S.levels[id] || null; }
-export function isLevelOpen(id, levels) {
-  if (id === 1) return true;
-  const prev = S.levels[id - 1];
-  if (prev && (prev.status === 'done' || prev.status === 'skipped')) return true;
-  return !!S.levels[id];
-}

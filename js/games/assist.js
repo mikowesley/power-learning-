@@ -32,3 +32,6 @@ export function helper(container, { showMe, skip, after = 3, idleMs = 40000 }) {
   };
   return api;
 }
+
+// The Next button for multi-part challenges: the last part says "Next: the quiz!".
+export const stepNext = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);

@@ -3,7 +3,7 @@ import { h, toast } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
 import { money } from './parts.js';
 
-const PARTS = {
+const PHONE_PARTS = {
   battery: { e: '🔋', n: 'Battery', cost: 15, price: 69 },
   port: { e: '🔌', n: 'Charging port', cost: 8, price: 59 },
   screen: { e: '📱', n: 'Screen', cost: 40, price: 129 },
@@ -50,7 +50,7 @@ export function createRepairShop({ onDone, onMiss }) {
     custEl.append(
       h('div.card', h('div.row', h('span', { style: { fontSize: '2.6rem' } }, C.who), h('div', h('b', `${C.name} walks in`), h('div.small', C.says))), h('div.small.muted', { style: { marginTop: '6px' } }, '⏱️ Fix it in under 45 seconds for a tip'), clock),
       phone, meter, status, swapHead, swaps);
-    const partBtn = (k) => h('button.phonepart', { 'data-p': k, onclick: () => measure(k) }, h('span', { style: { fontSize: '1.8rem' } }, PARTS[k].e), h('span', PARTS[k].n));
+    const partBtn = (k) => h('button.phonepart', { 'data-p': k, onclick: () => measure(k) }, h('span', { style: { fontSize: '1.8rem' } }, PHONE_PARTS[k].e), h('span', PHONE_PARTS[k].n));
     phone.append(h('div.row', { style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('b', '📱 Phone, opened up'), h('button.chip', { onclick: () => { looked = true; sfx('tap'); status.className = 'statusline ' + (C.swollen ? 'warn' : 'info'); status.textContent = '👀 ' + C.look; phone.classList.toggle('swollen', !!C.swollen); } }, '👀 Look closely')),
       h('div.phoneparts', partBtn('battery'), partBtn('port'), partBtn('screen')));
     function drawMeter() {
@@ -72,9 +72,9 @@ export function createRepairShop({ onDone, onMiss }) {
       }
       sfx('click'); drawMeter();
     }
-    Object.keys(PARTS).forEach(k => swaps.appendChild(h('button.li', { 'data-swap': k, onclick: () => swap(k) }, h('span.le', PARTS[k].e), h('div.lx', h('b', `Swap the ${PARTS[k].n.toLowerCase()}`), h('span', `Part costs ${money(PARTS[k].cost)} · you charge ${money(PARTS[k].price)}`)), h('span', '🔧'))));
+    Object.keys(PHONE_PARTS).forEach(k => swaps.appendChild(h('button.li', { 'data-swap': k, onclick: () => swap(k) }, h('span.le', PHONE_PARTS[k].e), h('div.lx', h('b', `Swap the ${PHONE_PARTS[k].n.toLowerCase()}`), h('span', `Part costs ${money(PHONE_PARTS[k].cost)} · you charge ${money(PHONE_PARTS[k].price)}`)), h('span', '🔧'))));
     function swap(k) {
-      const P = PARTS[k];
+      const P = PHONE_PARTS[k];
       if (k !== C.fix) {
         stats.wrong++; stats.waste += P.cost; stats.profit -= P.cost; drawScore();
         sfx('wrong'); buzz(30); onMiss?.();
@@ -113,7 +113,7 @@ export function createRepairShop({ onDone, onMiss }) {
       const C = api.current;
       if (C.swollen && !looked) { custEl.querySelector('.chip').classList.add('glowhint'); toast('💡 Tap "Look closely" first. Some problems you can see.'); return; }
       custEl.querySelector(`[data-swap="${C.fix}"]`)?.classList.add('glowhint');
-      toast(`💡 The clues point to the ${PARTS[C.fix].n.toLowerCase()}. Swap it!`);
+      toast(`💡 The clues point to the ${PHONE_PARTS[C.fix].n.toLowerCase()}. Swap it!`);
     },
   };
   start();

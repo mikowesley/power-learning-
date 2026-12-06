@@ -1,11 +1,9 @@
 // Workshop builds 14-16: house circuit safety, mini power grid tycoon, AI data center quote.
-import { h } from '../core/ui.js';
+import { h, shuffle } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
-import { readout, choiceRow, status, setStatus } from './lab.js';
+import { readout, choiceRow, status, setStatus, goBtn } from './lab.js';
 import { money } from './parts.js';
 
-const goBtn = (label, fn) => h('button.btn.powerbtn', { onclick: fn }, label);
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // A multiple-choice question block. opts: [{ v, label, right, why }]
 function mcq(opts, { onRight, onWrong }) {
   const box = h('div.opts');

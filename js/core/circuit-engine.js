@@ -1,4 +1,5 @@
-// Workshop circuit engine: a small, honest DC solver (Ohm's law + Kirchhoff, via nodal analysis).
+// Shared circuit engine for the lesson breadboard (js/games/circuit.js) and the Workshop
+// (js/workshop/). A small, honest DC solver (Ohm's law + Kirchhoff, via nodal analysis).
 // Elements connect two nodes (a, b). Everything is linear except LEDs, which are solved by
 // trying on/off states until they agree. Not a pro simulator, just enough to be true.
 //
@@ -16,6 +17,18 @@
 //   fault: 'open' makes any element conduct nothing (dead bulb, broken wire, bad switch)
 
 const G_WIRE = 1 / 0.01;
+
+// Boards are a grid of dots; parts sit on the edges between them ("h:row:col" or "v:row:col").
+export function edgeEnds(id, cols) {
+  const [k, r, c] = id.split(':'); const a = +r * cols + +c;
+  return k === 'h' ? [a, a + 1] : [a, a + cols];
+}
+export function allEdges(cols, rows) {
+  const out = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) out.push(`h:${r}:${c}`);
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) out.push(`v:${r}:${c}`);
+  return out;
+}
 
 function solveLinear(A, b) {
   const n = b.length;

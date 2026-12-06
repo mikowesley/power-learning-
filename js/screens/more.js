@@ -1,7 +1,7 @@
-import { h, rich, richEl, toast, sheet, closeSheet, modal, showTerm, plain } from '../core/ui.js';
+import { h, rich, richEl, toast, sheet, closeSheet, showTerm, plain } from '../core/ui.js';
 import { S, save, award, exportSave, importSave, resetSave, rankInfo, RANKS, streakNow } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
-import { say, sparky } from '../core/mascot.js';
+import { say } from '../core/mascot.js';
 import { LEVELS, levelById } from '../data/levels.js';
 import { GLOSSARY } from '../data/glossary.js';
 import { BADGES } from '../data/badges.js';

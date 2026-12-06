@@ -2,23 +2,12 @@
 // Phone first: tap a part in the bin, then tap a dashed spot between two dots.
 import { h, toast } from '../core/ui.js';
 import { sfx, buzz } from '../core/fx.js';
-import { solve, partResistance, conducts } from './engine.js';
+import { solve, partResistance, conducts, edgeEnds, allEdges } from '../core/circuit-engine.js';
 import { PARTS, money } from './parts.js';
 
 const SP = 120, PAD = 48;
 const fmtV = v => (Math.abs(v) < 0.005 ? '0.00' : (Math.round(v * 100) / 100).toFixed(2));
 export const fmtA = a => Math.abs(a) < 1 ? `${Math.round(Math.abs(a) * 1000)} mA` : `${(Math.round(Math.abs(a) * 100) / 100).toFixed(2)} A`;
-
-export function edgeEnds(id, cols) {
-  const [k, r, c] = id.split(':'); const a = +r * cols + +c;
-  return k === 'h' ? [a, a + 1] : [a, a + cols];
-}
-function allEdges(cols, rows) {
-  const out = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) out.push(`h:${r}:${c}`);
-  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) out.push(`v:${r}:${c}`);
-  return out;
-}
 
 export function createBench(opts) {
   const { cols = 3, rows = 2, bin = {}, preset = [], meter = true, repair = false } = opts;

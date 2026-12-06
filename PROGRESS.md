@@ -3,6 +3,19 @@
 Live game: https://mikowesley.github.io/power-learning-/ (once GitHub Pages is turned on, see README)
 Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushed to **both** that branch and `main`, so the site updates whichever one GitHub Pages publishes from.
 
+## How the code is organized
+**Rule: new features go in their own module folder** (like `js/workshop/` or `js/library/`), with only small hooks in existing screens.
+- `index.html`: the app shell. Loads the styles and `js/main.js`.
+- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `workshop.css` (Workshop).
+- `js/main.js`: router, top bar, tab bar, service worker.
+- `js/core/`: shared engine room: save data (`store.js`), UI helpers (`ui.js`), sounds and effects (`fx.js`), Sparky (`mascot.js`), rewards, and the shared circuit solver (`circuit-engine.js`).
+- `js/data/`: lesson content, glossary, feed cards, badges, shop items, appliance wattages.
+- `js/games/`: the hands-on challenges inside lessons (`circuit.js` breadboard, battery, sorts, house, power, grid, business games) plus `assist.js` (Next / Show me / Skip).
+- `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop).
+- `js/workshop/`: the Workshop: parts catalog, workbench, lab widgets and builds 1-16.
+- `js/library/`: the Library (books, videos, 12-week plan).
+- `tools/`: test and build scripts (not shipped to phones). `docs/`: screenshots for checks (not shipped).
+
 ## How this project works (for the next helper)
 - Plain HTML/CSS/JavaScript, no build tools, no accounts, no server. Runs fully in the browser.
 - Progress is saved in the browser's localStorage (key `powerup-save-v1`). Backup/restore code in Settings.
@@ -12,7 +25,7 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
   - `OUT=<folder> node tools/tour.cjs` screenshots every screen (`DEV=laptop` for laptop size).
 
 ## Files
-- `index.html`, `css/app.css` — app shell and all styles (phone first).
+- `index.html` and `css/*.css`: app shell and styles (phone first).
 - `js/main.js` — router, top bar (streak, rank, coins), tab bar, welcome-back bonus, install help, service worker.
 - `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `fx.js` (sounds made in code, confetti, bulb burst), `mascot.js` (Sparky + jokes), `rewards.js` (mystery boxes, missions, Snap builds).
 - `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures).
@@ -80,7 +93,7 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
 
 **Stages (each one tested at phone width, then pushed):**
 - [x] W1: Workbench, circuit engine, POWER ON + fun fails, multimeter, stars, Real-world card, share card, Workshop tab. Builds 1-3.
-  - Files: `js/workshop/engine.js` (DC solver: Ohm's law, series/parallel, LEDs, bulb pop, fuses, shorts, "open" faults), `parts.js` (catalog + costs), `bench.js` (workbench: bin, tap-to-place, POWER ON, multimeter V/A/Ω, highlights), `string.js` (holiday light string builder), `builds.js` (build steps, goals, Show me answers, star rules, Real world cards), `js/screens/workshop.js` (hub, runner, finish screen, canvas share card).
+  - Files: `js/core/circuit-engine.js` (DC solver: Ohm's law, series/parallel, LEDs, bulb pop, fuses, shorts, "open" faults; was `js/workshop/engine.js`), `parts.js` (catalog + costs), `bench.js` (workbench: bin, tap-to-place, POWER ON, multimeter V/A/Ω, highlights), `string.js` (holiday light string builder), `builds.js` (build steps, goals, Show me answers, star rules, Real world cards), `js/screens/workshop.js` (hub, runner, finish screen, canvas share card).
   - Saved in `S.workshop.builds[n] = { stars, at, last, plays }`. Badges: First Build, Perfect Build, Tinkerer.
   - A "new build unlocked" toast after the matching lesson, and a Workshop shortcut card on the Journey map.
   - Test: `tools/workshoptest.cjs` (hub, builds 1-3 with fun fails, meter readings, stars, share card, saved progress, Show me).
@@ -107,6 +120,20 @@ A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a 
   - 16 AI data center quote: GPUs × kW × PUE, pick a site (grid wait times), yearly bill → a quote card.
   - Test: `tools/workshoptest.cjs` covers every build (`ONLY=w1,w2,w3,w4,w5`), including fun fails, Show me, stars and Real world cards.
 - [ ] Bonus (ask first): e-bike/EV battery pack, small solar business mode, "Build it for real" kit steps.
+
+## Code cleanup (no new features)
+- [x] One shared circuit engine: `js/core/circuit-engine.js` (solver, `edgeEnds`, `allEdges`) is used by the lesson breadboard (`js/games/circuit.js`) and the Workshop (`bench.js`, `string.js`). Checked on 400 random circuits: same currents, brightness, pops and shorts as the old lesson solver.
+  - Left unmerged on purpose: the two parts catalogs. The lesson board has one fixed size of each part (`BOARD_PARTS` in `circuit.js`, with its values in `ELEC`); the Workshop has many sizes with costs (`js/workshop/parts.js`). The two board UIs also stay separate: the lesson board has drag-and-drop and lesson goals, the Workshop bench has a parts bin, a multimeter and budgets.
+  - Two different `money()` helpers stay too, because they format differently: cents for daily puzzles (`daily.js`) and $k/$M for the business games (`biz.js`). The Workshop's is in `js/workshop/parts.js`.
+- [x] Styles split from one `css/app.css` into `base.css`, `lessons.css`, `games.css`, `screens.css` and `workshop.css` (same rules in the same order, so nothing looks different).
+- [x] Removed:
+  - duplicate circuit solver, `edgeEnds` and `allEdges` in `circuit.js` and `bench.js`; the `endsOf` copy in build 4;
+  - 3 copies of `shuffle()` in the Workshop builds (now `shuffle` from `js/core/ui.js`); 3 copies of `goBtn()` (now in `js/workshop/lab.js`); 3 copies of the games' `nextBtn()` (now `stepNext()` in `js/games/assist.js`);
+  - unused code: `levelState()` and `isLevelOpen()` in `store.js`, `sleep()` in `ui.js`, `registerGames()` in `games/index.js`, the Workshop "coming soon" placeholder;
+  - 16 unused imports in `main.js`, `daily.js`, `review.js`, `onboard.js`, `more.js`, `biz.js`, `basic.js`, `grid.js`, `builds.js`;
+  - a second `import` line from `ui.js` in `screens/workshop.js`. No leftover debug code was found (no `console.log` or `debugger` in the game).
+- [x] `tools/check.mjs` now fails if two files export the same name.
+- [x] Screenshot tour before and after the cleanup: `docs/cleanup-tour/before` and `docs/cleanup-tour/after` (20 screens each, compared pixel by pixel).
 
 ## Next (ideas, nothing required)
 - [ ] Re-check money facts each year: electricity prices (EIA), solar costs (EnergySage/SEIA), federal tax credit rules (they changed in 2025: 25D ended after 2025; 48E solar/wind needs construction start by July 4, 2026 or in service by end of 2027).

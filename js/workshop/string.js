@@ -1,7 +1,7 @@
 // Holiday light string builder: 10 sockets wired in series or in parallel, powered by a 12 V adapter.
 import { h, toast } from '../core/ui.js';
 import { sfx, buzz } from '../core/fx.js';
-import { solve } from './engine.js';
+import { solve } from '../core/circuit-engine.js';
 import { PARTS, money } from './parts.js';
 
 export function createString({ layout = 'series', n = 10, bin = {}, onPower, onMeter, onEdit }) {

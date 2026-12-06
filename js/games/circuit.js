@@ -4,7 +4,10 @@ import { h } from '../core/ui.js';
 import { sfx, buzz } from '../core/fx.js';
 import { nextButton, helper } from './assist.js';
 
-export const PARTS = {
+import { solve, edgeEnds, allEdges } from '../core/circuit-engine.js';
+
+// The lesson breadboard's parts (one size each). The Workshop has its own catalog in js/workshop/parts.js.
+export const BOARD_PARTS = {
   battery: { e: '🔋', n: 'Battery', note: '3 V' },
   bulb: { e: '💡', n: 'Bulb' },
   wire: { e: '〰️', n: 'Wire' },
@@ -14,96 +17,25 @@ export const PARTS = {
   motor: { e: '🌀', n: 'Motor' },
   fuse: { e: '🧨', n: 'Fuse', note: '1 A' },
 };
-const V_BATT = 3, R_INT = 0.5, R_WIRE = 0.01, R_BULB = 10, R_RES = 100, R_MOTOR = 8, LED_VF = 1.8, LED_R = 30;
-
-export function edgeEnds(id, cols) {
-  const [k, r, c] = id.split(':'); const R = +r, C = +c;
-  const a = R * cols + C;
-  return k === 'h' ? [a, a + 1] : [a, a + cols];
-}
-export function allEdges(cols, rows) {
-  const out = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) out.push(`h:${r}:${c}`);
-  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) out.push(`v:${r}:${c}`);
-  return out;
-}
-
-function solve(A, b) {
-  const n = b.length;
-  for (let i = 0; i < n; i++) {
-    let p = i;
-    for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
-    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
-    const d = A[i][i] || 1e-12;
-    for (let r = i + 1; r < n; r++) {
-      const f = A[r][i] / d; if (!f) continue;
-      for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
-      b[r] -= f * b[i];
-    }
-  }
-  const x = new Float64Array(n);
-  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / (A[i][i] || 1e-12); }
-  return x;
-}
+const PARTS = BOARD_PARTS;
+// Electrical values for the shared engine. A bulb pops above 2.2 W (popAt × ratedP), shines fully at 0.8 W.
+const ELEC = {
+  battery: { V: 3, r: 0.5, maxI: 2 }, bulb: { R: 10, ratedP: 0.8, popAt: 2.75 }, wire: {}, switch: {},
+  led: { Vf: 1.8, Ron: 30, Inom: 0.025, maxI: Infinity }, resistor: { R: 100 }, motor: { R: 8 }, fuse: { rating: 1 },
+};
 
 // comps: [{id,type,edge,dir,closed,burnt,blown}]
 export function simulate(cols, rows, comps) {
-  const N = cols * rows;
-  const led = {};
-  let V, out;
-  for (let iter = 0; iter < 14; iter++) {
-    const G = Array.from({ length: N }, () => new Float64Array(N));
-    const I = new Float64Array(N);
-    for (let i = 0; i < N; i++) G[i][i] += 1e-7;
-    const stamp = (a, b, g) => { G[a][a] += g; G[b][b] += g; G[a][b] -= g; G[b][a] -= g; };
-    const src = (p, m, s) => { I[p] += s; I[m] -= s; };
-    const info = [];
-    for (const c of comps) {
-      const [a, b] = edgeEnds(c.edge, cols);
-      let g = 0, Is = 0, p = a, m = b;
-      switch (c.type) {
-        case 'wire': g = 1 / R_WIRE; break;
-        case 'switch': g = c.closed ? 1 / R_WIRE : 0; break;
-        case 'bulb': g = c.burnt ? 0 : 1 / R_BULB; break;
-        case 'resistor': g = 1 / R_RES; break;
-        case 'motor': g = 1 / R_MOTOR; break;
-        case 'fuse': g = c.blown ? 0 : 1 / 0.05; break;
-        case 'battery': g = 1 / R_INT; p = c.dir > 0 ? b : a; m = c.dir > 0 ? a : b; Is = V_BATT * g; break;
-        case 'led': p = c.dir > 0 ? a : b; m = c.dir > 0 ? b : a; // p = anode
-          if (led[c.id]) { g = 1 / LED_R; Is = LED_VF * g; } else g = 1e-9; break;
-      }
-      if (g) stamp(a, b, g);
-      if (Is) src(p, m, Is);
-      info.push({ c, a, b, g, Is, p, m });
-    }
-    V = solve(G, I);
-    let changed = false;
-    out = info.map(({ c, a, b, g, Is, p, m }) => {
-      let Iab = g * (V[a] - V[b]);
-      if (c.type === 'battery') Iab = p === a ? Iab - Is : Iab + Is;
-      if (c.type === 'led') {
-        const Ipm = g * (V[p] - V[m]) - Is;
-        Iab = p === a ? Ipm : -Ipm;
-        if (!led[c.id] && V[p] - V[m] > LED_VF + 0.02) { led[c.id] = true; changed = true; }
-        else if (led[c.id] && Ipm < -1e-6) { led[c.id] = false; changed = true; }
-      }
-      return { id: c.id, type: c.type, I: Iab, Vd: V[a] - V[b], fwd: c.type === 'led' ? g * (V[p] - V[m]) - Is : 0 };
-    });
-    if (!changed) break;
-  }
-  const res = { el: {}, short: false, maxBulb: 0, bulbs: {}, leds: {}, motors: {}, burn: [], blow: [], battI: 0 };
-  for (const o of out) {
-    res.el[o.id] = o;
-    if (o.type === 'battery') { res.battI = Math.max(res.battI, Math.abs(o.I)); if (Math.abs(o.I) > 2) res.short = true; }
-    if (o.type === 'bulb') {
-      const P = o.I * o.I * R_BULB;
-      const br = Math.min(1, P / 0.8);
-      res.bulbs[o.id] = br; res.maxBulb = Math.max(res.maxBulb, br);
-      if (P > 2.2) res.burn.push(o.id);
-    }
-    if (o.type === 'led') res.leds[o.id] = Math.min(1, Math.max(0, o.fwd) / 0.025);
-    if (o.type === 'motor') res.motors[o.id] = o.I;
-    if (o.type === 'fuse' && Math.abs(o.I) > 1) res.blow.push(o.id);
+  const els = comps.map(c => { const [a, b] = edgeEnds(c.edge, cols); return { ...ELEC[c.type], id: c.id, type: c.type, a, b, dir: c.dir, closed: c.closed, burnt: c.burnt, blown: c.blown }; });
+  const sim = solve(cols * rows, els);
+  const res = { el: {}, short: sim.short, maxBulb: 0, bulbs: {}, leds: {}, motors: {}, burn: sim.burn, blow: sim.blow, battI: 0 };
+  for (const c of comps) {
+    const o = sim.el[c.id];
+    res.el[c.id] = { id: c.id, type: c.type, I: o.I, Vd: o.Vd };
+    if (c.type === 'battery') res.battI = Math.max(res.battI, Math.abs(o.I));
+    if (c.type === 'bulb') { const br = Math.min(1, o.light); res.bulbs[c.id] = br; res.maxBulb = Math.max(res.maxBulb, br); }
+    if (c.type === 'led') res.leds[c.id] = Math.min(1, o.light);
+    if (c.type === 'motor') res.motors[c.id] = o.I;
   }
   res.anyLight = res.maxBulb >= 0.05 || Object.values(res.leds).some(x => x > 0.1);
   return res;

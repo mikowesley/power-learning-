@@ -3,8 +3,7 @@
 //   ctx.help({ showMe })    "Show me" + "Skip" after 3 misses (returns { miss, show, finish })
 //   ctx.data                shared notes between steps (cost, choices, counters)
 //   ctx.say(html)           a Sparky tip above the work area
-import { h } from '../core/ui.js';
-import { sfx } from '../core/fx.js';
+import { h, shuffle } from '../core/ui.js';
 import { createBench, fmtA } from './bench.js';
 import { createString } from './string.js';
 import { PARTS, money } from './parts.js';
@@ -13,7 +12,6 @@ import { BUILDS_W3 } from './builds-w3.js';
 import { BUILDS_W4 } from './builds-w4.js';
 import { BUILDS_W5 } from './builds-w5.js';
 
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------------- Build 1: Flashlight ----------------
 const FLASH_BATTERY = { part: 'aa2', at: 'v:0:0', dir: -1, locked: true };

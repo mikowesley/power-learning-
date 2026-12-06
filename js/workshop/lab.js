@@ -24,6 +24,8 @@ export function choiceRow(title, options, onPick, start) {
   return { el: h('div.labgroup', h('div.small.muted', title), row), get value() { return value; }, set(id) { value = id; draw(); } };
 }
 
+// The big red action button used by lab steps (same look as POWER ON).
+export const goBtn = (label, fn) => h('button.btn.powerbtn', { onclick: fn }, label);
 export const status = (cls = 'info', text = '') => h('div.statusline.' + cls, text);
 export function setStatus(el, cls, text) { el.className = 'statusline ' + cls; el.textContent = text; }
 

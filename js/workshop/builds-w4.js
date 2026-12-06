@@ -2,11 +2,9 @@
 import { h } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
 import { createBench, fmtA } from './bench.js';
-import { readout, choiceRow, status, setStatus, createChain } from './lab.js';
+import { readout, choiceRow, status, setStatus, createChain, goBtn } from './lab.js';
 import { money } from './parts.js';
 import { walker } from './builds-w2.js';
-
-const goBtn = (label, fn) => h('button.btn.powerbtn', { onclick: fn }, label);
 
 // ---------------- Build 11: Solar panel ----------------
 const PANEL_WIRES = [{ part: 'wire', at: 'v:0:0', locked: true }, ...[0, 1, 2, 3].map(c => ({ part: 'wire', at: `h:1:${c}`, locked: true }))];

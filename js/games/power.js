@@ -2,8 +2,7 @@
 import { h, rich } from '../core/ui.js';
 import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
 
-import { nextButton, helper } from './assist.js';
-const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
+import { helper, stepNext } from './assist.js';
 const bulbSVG = (on) => `<svg viewBox="-30 -30 60 70" width="54"><circle r="${on ? 28 : 0}" fill="#FFE45C" opacity="${on * .5}"/><circle r="16" fill="${on > .2 ? '#FFF6B0' : '#C9CFE0'}" stroke="#fff" stroke-width="2.5" opacity="${.5 + on / 2}"/><rect x="-8" y="14" width="16" height="12" rx="3" fill="#9AA3B5"/></svg>`;
 
 // ---------- Generator crank ----------
@@ -41,7 +40,7 @@ export function crankGame(el, cfg, done) {
       won = true; help.finish(); tapBtn.classList.remove('glowhint');
       if (!skipped) { sfx('win'); confetti(60); buzz([20, 30, 20]); }
       msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
-      nextBtn(box, r + 1 === cfg.rounds.length, () => { cancelAnimationFrame(raf); r++; r < cfg.rounds.length ? start() : done({ ok: true }); });
+      stepNext(box, r + 1 === cfg.rounds.length, () => { cancelAnimationFrame(raf); r++; r < cfg.rounds.length ? start() : done({ ok: true }); });
     };
     const help = helper(box, {
       idleMs: 15000,
@@ -115,7 +114,7 @@ export function damGame(el, cfg, done) {
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
     msg.textContent = skipped ? '⏭️ Skipped. Dam operators open the gates wider for the morning and evening peaks and save water at night.' : `✨ You matched demand ${Math.round(good / DUR * 100)}% of the day! Hydro is great at this: gates open and close in minutes.`;
     box.querySelectorAll('.againbtn').forEach(b => b.remove());
-    nextBtn(box, true, () => done({ ok: true }));
+    stepNext(box, true, () => done({ ok: true }));
   };
   const help = helper(box, {
     idleMs: 60000,
@@ -171,7 +170,7 @@ export function solarGame(el, cfg, done) {
       won = true; help.finish();
       if (!skipped) { sfx('win'); confetti(50); }
       msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + text;
-      nextBtn(box, r === rounds.length - 1, () => { r++; r < rounds.length ? start() : done({ ok: true }); });
+      stepNext(box, r === rounds.length - 1, () => { r++; r < rounds.length ? start() : done({ ok: true }); });
     };
     const WIN = { tilt: 'Facing the sun head-on catches the most light. Big solar farms often use trackers that tilt panels all day!', shade: 'Shade is solar\'s worst enemy. Even partial shade can slash output. Clean panels help too.', face: 'South! In the US, the sun arcs across the southern sky, so south-facing panels catch the most light. West-facing ones make more in the late afternoon, which can help with the evening peak.' };
     const help = helper(box, { showMe: () => showMeFn(), skip: () => finish(true, WIN[R.k]) });
@@ -245,7 +244,7 @@ export function mixGame(el, cfg, done) {
     won = true; help.finish();
     if (!skipped) { sfx('win'); confetti(80); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ Balanced! ') + 'Real grids mix steady sources (nuclear, gas, hydro) with cheap clean ones (wind, solar). The US mix in 2024 was about 43% gas, 18% nuclear, 15% coal, 10% wind, 7% solar, 6% hydro.';
-    nextBtn(box, true, () => done({ ok: true }));
+    stepNext(box, true, () => done({ ok: true }));
   };
   const help = helper(box, {
     showMe: () => { Object.assign(mix, { gas: 3, coal: 0, nuclear: 3, wind: 2, solar: 1, hydro: 1 }); draw(); },
@@ -300,7 +299,7 @@ export function storageGame(el, cfg, done) {
     if (!skipped) { sfx('win'); confetti(80); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
     msg.textContent = skipped ? '⏭️ Skipped. The trick: charge when power is cheap (like noon) and sell at the 6 PM peak.' : `✨ $${cash} profit! You bought cheap midday solar and sold it at the 6 PM peak. That's exactly how real grid batteries earn money and replace expensive peaker plants.`;
-    nextBtn(box, true, () => done({ ok: true }));
+    stepNext(box, true, () => done({ ok: true }));
   };
   const help = helper(box, {
     showMe: () => { [1, 0, 1, 0, -1, -1].forEach((v, i) => plan[i] = v); draw(); run.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Charge at 3 AM and noon (cheap), sell at 6 PM and 9 PM (expensive). Now tap Run the day!'; },

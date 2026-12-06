@@ -1,14 +1,12 @@
 // Workshop builds 7-10: electromagnet, motor & generator, wind turbine, water wheel.
-import { h } from '../core/ui.js';
+import { h, shuffle } from '../core/ui.js';
 import { sfx, buzz, confetti } from '../core/fx.js';
 import { createBench, fmtA } from './bench.js';
-import { readout, choiceRow, status, setStatus, createCrank } from './lab.js';
+import { readout, choiceRow, status, setStatus, createCrank, goBtn } from './lab.js';
 import { money } from './parts.js';
 import { walker } from './builds-w2.js';
 
 const AA = { part: 'aa2', at: 'v:0:0', dir: -1, locked: true };
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const goBtn = (label, fn) => h('button.btn.powerbtn', { onclick: fn }, label);
 
 // ---------------- Build 7: Electromagnet ----------------
 // Strength ~ turns x amps (ampere-turns). Coil resistance grows with the length of wire.

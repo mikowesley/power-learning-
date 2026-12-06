@@ -1,9 +1,8 @@
 // Stage 5 games: rate case, solar project planner, and the final tycoon game.
-import { h, rich, toast, countUp } from '../core/ui.js';
-import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
+import { h, toast } from '../core/ui.js';
+import { sfx, buzz, confetti } from '../core/fx.js';
 
-import { nextButton, helper } from './assist.js';
-const nextBtn = (box, last, fn) => nextButton(box, last ? 'Next: the quiz! →' : 'Next →', fn);
+import { helper, stepNext } from './assist.js';
 const money = k => (k < 0 ? '−$' : '$') + (Math.abs(k) >= 1000 ? (Math.abs(k) / 1000).toFixed(2).replace(/\.?0+$/, '') + 'M' : Math.round(Math.abs(k)) + 'k');
 
 // ---------- Rate case ----------
@@ -27,7 +26,7 @@ export function rateCaseGame(el, cfg, done) {
   let rcDone = false;
   const help = helper(box, {
     showMe: () => { pick.clear(); ['poles', 'storm', 'meters', 'sub'].forEach(k => pick.add(k)); draw(); go.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Propose only useful, "prudent" investments: poles, storm hardening, smart meters and the data center substation. Now submit!'; },
-    skip: () => { rcDone = true; go.remove(); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Regulators approve useful investments (poles, storm hardening, meters) and reject luxuries like a fancy headquarters. The utility earns about 10% a year on what\'s approved.'; nextBtn(box, false, () => done({ ok: true })); },
+    skip: () => { rcDone = true; go.remove(); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Regulators approve useful investments (poles, storm hardening, meters) and reject luxuries like a fancy headquarters. The utility earns about 10% a year on what\'s approved.'; stepNext(box, false, () => done({ ok: true })); },
   });
   const calc = (onlyOk) => { let base = 0, bill = 0, rel = 0; RC.forEach(o => { if (!pick.has(o.k) || (onlyOk && !o.ok)) return; base += o.cost; if (!o.dc) bill += o.cost * 0.06; rel += o.rel; }); return { base, profit: base * 0.1, bill, rel }; };
   function draw() {
@@ -47,7 +46,7 @@ export function rateCaseGame(el, cfg, done) {
     sfx(win ? 'win' : 'wrong'); if (win) confetti(70);
     msg.className = 'statusline ' + (win ? 'ok' : 'warn');
     msg.innerHTML = `<div style="text-align:left">${notes.map(n => `<div style="margin:4px 0">${n}</div>`).join('')}<div style="margin-top:8px"><b>Approved: $${c.base}M → $${c.profit.toFixed(1)}M/yr profit, +$${c.bill.toFixed(1)}/mo per home.</b> ${win ? 'Deal! You earn money by investing in useful things, and the regulator protects customers.' : c.profit < 12 ? 'Not enough approved investment to hit $12M.' : 'Bills would rise too much. Drop something.'}</div></div>`;
-    if (win) { rcDone = true; help.finish(); go.remove(); nextBtn(box, false, () => done({ ok: true })); }
+    if (win) { rcDone = true; help.finish(); go.remove(); stepNext(box, false, () => done({ ok: true })); }
     else help.miss();
   };
   draw();
@@ -70,7 +69,7 @@ export function projectGame(el, cfg, done) {
   let won = false;
   const help = helper(box, {
     showMe: () => { st.site = SITES[0]; st.deal = DEALS[0]; st.credit = CREDITS[0]; sfx('click'); draw(); },
-    skip: () => { won = true; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Sunny site + net metering + the 30% credit = about 6 years. More sun, better prices and incentives all shrink payback.'; nextBtn(box, false, () => done({ ok: true })); },
+    skip: () => { won = true; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Sunny site + net metering + the 30% credit = about 6 years. More sun, better prices and incentives all shrink payback.'; stepNext(box, false, () => done({ ok: true })); },
   });
   function draw() {
     [[r1, 'site'], [r2, 'deal'], [r3, 'credit']].forEach(([r, k]) => [...r.children].forEach(b => { const on = st[k]?.k === b.dataset.k; b.style.borderColor = on ? 'var(--yellow)' : ''; const c = b.querySelector('.check'); c.classList.toggle('on', on); c.textContent = on ? '✓' : ''; }));
@@ -79,7 +78,7 @@ export function projectGame(el, cfg, done) {
     res.innerHTML = '';
     res.append(h('div.gridstat', h('div', h('b', Math.round(kwh / 1000) + 'k kWh'), h('span', 'made per year')), h('div', h('b', '$' + Math.round(profit).toLocaleString()), h('span', 'profit per year')), h('div', h('b', { style: { color: pb <= 8 ? 'var(--green)' : 'var(--red)' } }, pb.toFixed(1) + ' yrs'), h('span', 'payback'))),
       h('p.small.muted', { style: { margin: '8px 0 0' } }, `Payback = upfront cost $${Math.round(cost).toLocaleString()} ÷ profit $${Math.round(profit).toLocaleString()}/yr. Panels usually last 25+ years, so everything after payback is profit.`));
-    if (pb <= 8 && !won) { won = true; help.finish(); sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years! More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; nextBtn(box, false, () => done({ ok: true })); }
+    if (pb <= 8 && !won) { won = true; help.finish(); sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years! More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; stepNext(box, false, () => done({ ok: true })); }
     else if (!won) { msg.className = 'statusline warn'; msg.textContent = `${pb.toFixed(1)} years is too long. Try more sun, a better deal, or the tax credit.`; if (changedPick) help.miss(); }
     changedPick = false;
   }
@@ -155,12 +154,12 @@ export function tycoonGame(el, cfg, done) {
     else sfx('wrong');
     box.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem' } }, win ? '👑' : '🌱'), h('h2', win ? 'You built a power company!' : 'Not quite a tycoon yet'),
       h('div.bigstat', money(v)), h('p.muted', why || (win ? `Company value after ${YEARS} years, from a $1.5M start. ${s.assets.length} projects, ${s.dc ? 'an AI data center contract, ' : ''}and the lights stayed on.` : `Goal: ${money(GOAL)}. Tip: build early so projects earn for more years, use loans wisely, and pair batteries with solar for the big data center deal.`))));
-    if (win) nextBtn(box, true, () => done({ ok: true }));
+    if (win) stepNext(box, true, () => done({ ok: true }));
     else {
       const again = h('button.btn', '🔁 Play again'); again.onclick = () => { el.innerHTML = ''; tycoonGame(el, cfg, done); }; box.appendChild(again);
       const help = helper(box, {
         showMe: () => { box.querySelector('.tips')?.remove(); box.insertBefore(h('div.card.tips', { html: '<b>💡 A winning plan:</b><br>Year 1: borrow $1M, then build the community solar farm and a battery.<br>Year 3: sign the AI data center deal (you\'ll have both!).<br>Every year after: build a battery when you have $1M+, and rooftops with spare cash.<br>Take hail insurance.' }), again); },
-        skip: () => { box.querySelector('.tips')?.remove(); again.remove(); box.appendChild(h('p.muted', '⏭️ Skipped. You can replay Solar Tycoon anytime from the Sandbox.')); nextBtn(box, true, () => done({ ok: true })); },
+        skip: () => { box.querySelector('.tips')?.remove(); again.remove(); box.appendChild(h('p.muted', '⏭️ Skipped. You can replay Solar Tycoon anytime from the Sandbox.')); stepNext(box, true, () => done({ ok: true })); },
       });
       help.show();
     }

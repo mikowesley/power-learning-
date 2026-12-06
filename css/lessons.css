@@ -1,0 +1,86 @@
+/* ===== Journey map, lessons, quizzes and rewards ===== */
+/* map */
+.zoomladder{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 10px;margin:4px 0 14px;overflow-x:auto}
+.zl{display:flex;flex-direction:column;align-items:center;font-size:.62rem;font-weight:900;color:var(--dim);min-width:40px;gap:1px}
+.zl i{font-style:normal;font-size:1.3rem;filter:grayscale(1);opacity:.5}
+.zl.done i{filter:none;opacity:.9}
+.zl.here{color:var(--yellow)} .zl.here i{filter:none;opacity:1;transform:scale(1.35);animation:bob 1.6s infinite}
+.zarrow{color:var(--line);font-size:.8rem}
+.stagezone{border-radius:26px;padding:16px 10px 10px;margin:0 0 18px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.stagehead{display:flex;align-items:center;gap:12px;padding:0 6px 6px}
+.stagehead .se{font-size:2.3rem}
+.stagehead small{display:block;font-weight:900;color:rgba(255,255,255,.7);font-size:.72rem;letter-spacing:1px;text-transform:uppercase}
+.path{position:relative}
+.path svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;width:76px;height:76px;margin-left:-38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;
+  background:#3A3380;border:4px solid #5A51B5;box-shadow:0 6px 0 #1C1660;transition:transform .1s}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 #1C1660}
+.node.locked{filter:grayscale(1) brightness(.7)}
+.node.locked::after{content:"🔒";position:absolute;bottom:-6px;right:-6px;font-size:1.1rem}
+.node.soon::after{content:"🚧";position:absolute;bottom:-6px;right:-6px;font-size:1.1rem}
+.node.done{background:linear-gradient(#FFE27A,#FFB800);border-color:#FFF1B0;box-shadow:0 6px 0 #B07A00}
+.node.skipped{background:linear-gradient(#7FE7FF,#2BB7E0);border-color:#C8F6FF;box-shadow:0 6px 0 #127A99}
+.node.current{background:linear-gradient(#FF8FC4,#FF4E95);border-color:#FFD1E6;box-shadow:0 6px 0 #A8235E;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 0 #A8235E,0 0 0 0 rgba(255,93,162,.6)}60%{box-shadow:0 6px 0 #A8235E,0 0 0 16px rgba(255,93,162,0)}}
+.node .stars{position:absolute;bottom:-20px;font-size:.75rem;letter-spacing:-2px;white-space:nowrap}
+.nodelabel{position:absolute;width:120px;margin-left:-60px;text-align:center;font-weight:900;font-size:.78rem;line-height:1.1;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.mapsparky{position:absolute;width:52px;height:52px;margin-left:-26px;pointer-events:none;z-index:2}
+.mapsparky svg{width:100%;height:100%;overflow:visible}
+.chest{position:absolute;margin-left:-30px;width:60px;height:60px;font-size:2rem;display:flex;align-items:center;justify-content:center;border-radius:18px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35)}
+
+/* lesson */
+.lessontop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.progress{flex:1;height:14px;background:#120E3A;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#9BFFC4);border-radius:99px;transition:width .4s}
+.swiper{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:4px 14px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.swiper::-webkit-scrollbar{display:none}
+.slide{flex:0 0 calc(100% - 4px);scroll-snap-align:center;scroll-snap-stop:always}
+.learncard{min-height:52vh;display:flex;flex-direction:column;gap:10px}
+.visual{background:linear-gradient(160deg,#30288A,#1A1458);border-radius:18px;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.visual svg{width:100%;max-height:200px}
+.visual .bigemoji{font-size:4.2rem;letter-spacing:4px;text-align:center;padding:10px}
+.compare{background:rgba(61,224,255,.1);border:1px dashed rgba(61,224,255,.5);border-radius:14px;padding:10px 12px;font-size:.95rem}
+.compare b{color:var(--cyan)}
+.dots{display:flex;justify-content:center;gap:7px;margin:8px 0 12px}
+.dots i{width:9px;height:9px;border-radius:9px;background:var(--line);transition:.2s}
+.dots i.on{background:var(--yellow);width:24px}
+.savebtn{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:1.15rem;z-index:2}
+.savebtn.saved{background:var(--yellow)}
+
+/* quiz */
+.qtext{font-size:1.25rem;font-weight:900;margin:8px 0 16px;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{text-align:left;width:100%;min-height:58px;padding:13px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 #15104A;font-weight:800;font-size:1.02rem;display:flex;align-items:center;gap:12px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #15104A}
+.opt .ok{width:30px;height:30px;border-radius:10px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--muted)}
+.opt.right{background:rgba(75,227,138,.2);border-color:var(--green)} .opt.right .ok{background:var(--green);border-color:var(--green);color:#06301A}
+.opt.wrong{background:rgba(255,90,106,.18);border-color:var(--red);animation:shake .35s} .opt.wrong .ok{background:var(--red);border-color:var(--red);color:#fff}
+.opts.locked .opt{pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.feedback{margin-top:14px;border-radius:18px;padding:14px;animation:tin .25s}
+.feedback.good{background:rgba(75,227,138,.14);border:1px solid var(--green)}
+.feedback.bad{background:rgba(255,93,162,.12);border:1px solid var(--pink)}
+.feedback h3{margin-bottom:4px}
+.altbox{background:rgba(155,123,255,.15);border:1px solid var(--purple);border-radius:16px;padding:12px;margin-bottom:12px}
+
+/* rewards */
+.bigstat{font-size:2.4rem;font-weight:900}
+.starrow{font-size:3rem;letter-spacing:6px;margin:6px 0}
+.starrow span{display:inline-block;animation:pop .5s cubic-bezier(.2,.9,.3,1.6) both}
+.starrow span.off{filter:grayscale(1);opacity:.3}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.mbox{font-size:5rem;display:inline-block;cursor:pointer;animation:wobble 1.2s infinite}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.05)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
+.mbox.open{animation:boom .5s forwards}
+@keyframes boom{to{transform:scale(1.8);opacity:0}}
+.prize{font-size:3.5rem;animation:pop .5s cubic-bezier(.2,.9,.3,1.6) both}
+.rarity{font-weight:900;letter-spacing:2px;font-size:.8rem;text-transform:uppercase}
+
+/* bulb burst */
+.burst{position:fixed;left:50%;top:40%;z-index:85;pointer-events:none;transform:translate(-50%,-50%)}
+.burst .b{font-size:5rem;animation:bulbpop .9s ease-out forwards;filter:drop-shadow(0 0 30px #FFE45C)}
+.burst .rays{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,92,.9),rgba(255,226,92,0) 65%);animation:rays .9s ease-out forwards}
+@keyframes bulbpop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5) translateY(-40px);opacity:0}}
+@keyframes rays{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+.coinfly{position:fixed;z-index:86;font-size:1.6rem;pointer-events:none;transition:all .7s cubic-bezier(.5,-.3,.7,1)}
+

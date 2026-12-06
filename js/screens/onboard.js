@@ -1,4 +1,4 @@
-import { h, rich } from '../core/ui.js';
+import { h } from '../core/ui.js';
 import { S, save, award, addXP, log } from '../core/store.js';
 import { sfx, confetti } from '../core/fx.js';
 import { say, sparky } from '../core/mascot.js';
