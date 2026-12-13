@@ -18,6 +18,8 @@ run() { local name="$1"; shift; local t0=$(date +%s); local res; res=$("$@" 2>&1
 run check node "$ROOT/tools/check.mjs"
 run savetest node "$ROOT/tools/savetest.cjs"
 run workshop node "$ROOT/tools/workshoptest.cjs"
+run physics node "$ROOT/tools/simtest.mjs"
+run bench node "$ROOT/tools/benchtest.cjs"
 [ -f "$ROOT/tools/librarytest.cjs" ] && run library node "$ROOT/tools/librarytest.cjs"
 [ -f "$ROOT/tools/fptest.cjs" ] && run firstprinciples node "$ROOT/tools/fptest.cjs"
 run drag node "$ROOT/tools/dragtest.cjs"

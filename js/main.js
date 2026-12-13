@@ -82,7 +82,7 @@ async function route() {
   if (my !== routing) return; // a newer navigation started while this one loaded
   closeSheet(true);
   document.querySelectorAll('.dragghost').forEach(g => g.remove());
-  document.body.classList.remove('fullscreen');
+  document.body.classList.remove('fullscreen', 'shop');
   view.innerHTML = '';
   view.classList.remove('fadein'); void view.offsetWidth; view.classList.add('fadein');
   drawTop(); drawTabs(TAB_OF[name]);

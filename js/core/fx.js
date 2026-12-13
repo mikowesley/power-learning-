@@ -108,3 +108,16 @@ export function coinFly(fromEl, count = 6, emoji = '🪙') {
     setTimeout(() => c.remove(), 900 + i * 60);
   }
 }
+
+// Workshop bench sounds: realistic clicks, pops and tones (no cartoon jingles).
+// audio() gives the shared AudioContext, or null when sound is off.
+export function audio() { return S.settings.sound ? ac() : null; }
+export function benchSound(kind) {
+  if (!S.settings.sound) return;
+  if (kind === 'pop') { noise(0.18, 0.35, 0, 300); tone(140, 0.12, 'square', 0.12, 0, -60); }
+  else if (kind === 'crackle') { for (let i = 0; i < 5; i++) noise(0.03, 0.12, i * 0.07 + Math.random() * 0.03, 2500); }
+  else if (kind === 'snap') { noise(0.05, 0.25, 0, 1500); }
+  else if (kind === 'click') tone(1800, 0.015, 'square', 0.05);
+  else if (kind === 'beep') tone(2700, 0.12, 'square', 0.05);
+  else if (kind === 'hiss') noise(1.2, 0.12, 0, 3000);
+}

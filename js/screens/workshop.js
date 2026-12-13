@@ -22,6 +22,7 @@ export function workshopScreen(view, sub, arg) {
   if (sub === 'b') return runBuild(view, +arg);
   if (sub === 'sandbox') return sandbox(view);
   if (sub === 'daily') return dailyFix(view);
+  if (sub === 'bench') return import('../bench/freebench.js').then(m => m.freeBench(view));
   hub(view);
 }
 
@@ -33,7 +34,8 @@ function hub(view) {
     h('div.row', { style: { justifyContent: 'space-between', alignItems: 'flex-end' } }, h('h1', { style: { margin: 0 } }, '🛠️ Workshop'), h('span.pill.y', `${done.length}/16 builds · ${stars}⭐`)),
     h('div', { style: { height: '10px' } }),
     say(next ? `Grab your tools! Next build: <b>${next.e} ${next.title}</b>. Tap a part, tap where it goes, then hit <b>POWER ON</b>.` : done.length ? 'Nice work, builder! New builds unlock as you finish levels in your journey.' : 'Builds unlock as you finish levels. Finish <b>Level 1: The light bulb</b> to open your first build!', 'happy', 56),
-    h('div', { style: { height: '14px' } }));
+    h('div', { style: { height: '14px' } }),
+    h('button.li', { 'data-go': 'bench', style: { marginBottom: '12px', borderColor: '#3D7DA3' }, onclick: () => { sfx('tap'); go('#/workshop/bench'); } }, h('span.le', '🔬'), h('div.lx', h('b', 'New: the electronics bench'), h('span', 'A real breadboard, real parts, a real multimeter')), h('span', '▶️')));
   const list = h('div.list');
   BUILDS.forEach(b => {
     const st = buildState(b), rec = W().builds[b.n];
