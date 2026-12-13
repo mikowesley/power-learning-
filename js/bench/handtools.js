@@ -8,6 +8,7 @@ import { buzz } from '../core/fx.js';
 // ---------- wire data (copper, stranded hook-up / landscape wire) ----------
 // AWG: conductor diameter (mm), resistance (Ω per 1000 ft at 20 °C), typical insulated diameter (mm)
 export const AWG = {
+  8: { d: 3.26, ohmKft: 0.6282, od: 4.6 },
   10: { d: 2.59, ohmKft: 0.999, od: 3.9 },
   12: { d: 2.05, ohmKft: 1.588, od: 3.3 },
   14: { d: 1.63, ohmKft: 2.525, od: 2.9 },

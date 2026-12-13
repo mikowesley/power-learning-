@@ -29,7 +29,7 @@ function fresh() {
     feed: { seen: {}, liked: {}, answered: {} },
     words: {}, // glossary term -> first seen ts
     factsSeen: {}, // levelId -> [fact indexes already shown]
-    workshop: { builds: {} }, // build number -> { stars, at, last, plays }
+    workshop: { builds: {}, jobs: {}, daily: {} }, // builds: old Workshop (kept) · jobs: id -> { stars, at, last, plays, best }
     sandbox: { bulbsLit: 0, shorts: 0 },
     math: {}, // level id -> { done, best, last } for the optional Math cards
     library: { books: {}, videos: {}, plan: { start: null, done: {} } }, // book id -> {s:'listening'|'finished', paid}; video id -> {w, paid}

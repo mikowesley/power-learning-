@@ -46,7 +46,7 @@ const lin = (G, Ieq = 0) => [G, Ieq];
 
 export const MODELS = {
   wire: { stamp: p => lin(p.s.broken ? OPEN : 1 / (p.R ?? 0.02)) },
-  res: { stamp: p => lin(p.s.burnt ? OPEN : 1 / p.R) },
+  res: { stamp: p => lin(p.s.burnt || p.s.broken ? OPEN : 1 / p.R) },
   // contact: a joint, spring or plug. R can jump around (bad contact) via p.s.R.
   contact: { stamp: p => lin(p.s.open ? OPEN : 1 / (p.s.R ?? p.R ?? 0.01)) },
   switch: { stamp: p => lin(p.s.on && !p.s.broken ? 1 / (p.R ?? 0.03) : OPEN) },
@@ -54,7 +54,7 @@ export const MODELS = {
   fuse: { stamp: p => lin(p.s.blown ? OPEN : 1 / (p.R ?? 0.1)) },
   lamp: { stamp: p => lin(p.s.burnt ? OPEN : 1 / p.R) },
   // LEDs and diodes: off below Vth, then a small resistance Rd.
-  led: { pwl: true, stamp: p => p.s.burnt || !p.s.on ? lin(OPEN) : lin(1 / p.Rd, p.Vth / p.Rd) },
+  led: { pwl: true, stamp: p => p.s.burnt || p.s.broken || !p.s.on ? lin(OPEN) : lin(1 / p.Rd, p.Vth / p.Rd) },
   diode: { pwl: true, stamp: p => !p.s.on ? lin(OPEN) : lin(1 / p.Rd, p.Vth / p.Rd) },
   // Active buzzer: has a polarity, needs about 2.5 V to sound.
   buzzer: { pwl: true, stamp: p => !p.s.on || p.s.burnt ? lin(OPEN) : lin(1 / p.Rd, p.Vth / p.Rd) },
@@ -270,7 +270,7 @@ export function createSim(parts = []) {
           // I = current from + through the cell to −. Negative while it powers the circuit.
           const r0 = rint(p.chem, s.soc) * p.n;
           heat(I * I * r0, p.theta ?? 25, (p.theta ?? 25) * (p.Cth ?? 20)); // Cth = heat capacity (J/K): an AA is about 20, an 18650 about 40
-          if (s.enabled) s.soc = Math.min(1.02, Math.max(0, s.soc + I * dt / (3600 * p.Ah)));
+          if (s.enabled) s.soc = Math.min(1.04, Math.max(0, s.soc + I * dt / (3600 * p.Ah)));
           const vcell = (vab) / p.n;
           const max = { liion: 4.2, lipo: 4.2, lfp: 3.65, lead: 2.42 }[p.chem];
           if (max && I > 0 && vcell > max + 0.05) {

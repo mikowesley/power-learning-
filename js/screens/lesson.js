@@ -176,10 +176,10 @@ export function lessonScreen(view, id) {
     if (stars === 3) award('perfect');
     const stageDone = stageLevels(L.stage).every(x => levelDone(x.id));
     if (stageDone) award('stage' + L.stage);
-    import('./workshop.js').then(({ buildState }) => import('../workshop/builds.js').then(({ BUILDS }) => {
-      const b = BUILDS.find(x => x.level === L.id && !S.workshop?.builds?.[x.n] && buildState(x).open);
-      if (b) setTimeout(() => toast(`🛠️ New Workshop build unlocked: ${b.e} ${b.title}!`, 3500), 1500);
-    }));
+    import('./workshop.js').then(({ JOBS, jobOpen }) => {
+      const j = JOBS.find(x => x.level === L.id && !S.workshop?.jobs?.[x.id] && jobOpen(x));
+      if (j) setTimeout(() => toast(`🛠️ New Workshop job: ${j.title}`, 3500), 1500);
+    });
     save(); emit('stats');
 
     const surprise = Math.random() < 0.3 ? 10 + Math.floor(Math.random() * 4) * 10 : 0;

@@ -94,7 +94,7 @@ export function partArt(cat, A, B, st = {}, opt = {}) {
   const a = ang(A, B), L = dist(A, B);
   const hot = st.T > 70 ? `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="${f(18 + Math.min(40, (st.T - 70) / 6))}" fill="url(#g-heat)" opacity="${Math.min(.9, (st.T - 70) / 300)}"/>` : '';
   switch (k) {
-    case 'wire': return wirePath(A, B, opt.color || 'red', { glow: st.T > 300 ? (st.T - 300) / 500 : 0 }) + (st.broken ? `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="6" fill="#111"/><circle cx="${f(M.x)}" cy="${f(M.y)}" r="3" fill="#FF6A1A"/>` : '');
+    case 'wire': return wirePath(A, B, opt.color || 'red', { glow: st.T > 300 ? (st.T - 300) / 500 : 0 }) + (st.broken && st.melted ? `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="6" fill="#111"/><circle cx="${f(M.x)}" cy="${f(M.y)}" r="3" fill="#FF6A1A"/>` : '');
     case 'res': {
       const standing = L < 60;
       const [d1, d2, m] = bands(cat.R);
@@ -188,6 +188,9 @@ export function partArt(cat, A, B, st = {}, opt = {}) {
       return lead(A, M, 2.4) + lead(B, M, 2.4) + `<g transform="translate(${f(M.x)} ${f(M.y)})">${shadow('<rect x="-46" y="-30" width="92" height="60" rx="5"/>', 4, 7, .5)}<rect x="-46" y="-30" width="92" height="60" rx="5" fill="#E9ECEE" stroke="#777"/><rect x="-40" y="-24" width="80" height="18" rx="2" fill="#1E3A4C"/><text x="0" y="-11" text-anchor="middle" font-size="9" fill="#9FE3FF" font-family="ui-monospace,monospace">${st.on ? 'CHARGING' : 'PWM 10A'}</text>`
         + `<text x="0" y="6" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui">SOLAR CHARGE CONTROLLER</text><g font-size="6.5" fill="#333" font-family="system-ui" text-anchor="middle"><text x="-26" y="22">PV</text><text x="0" y="22">BATT</text><text x="26" y="22">LOAD</text></g><circle cx="38" cy="-1" r="3" fill="${st.on ? '#5AE07A' : '#334'}"/></g>`;
     }
+    case 'load': {
+      return lead(A, M, 2.4) + lead(B, M, 2.4) + `<g transform="translate(${f(M.x)} ${f(M.y)})">${shadow('<rect x="-44" y="-26" width="88" height="52" rx="4"/>', 4, 7, .5)}<rect x="-44" y="-26" width="88" height="52" rx="4" fill="#3A4045" stroke="#111"/><text x="0" y="-8" text-anchor="middle" font-size="8" font-weight="700" fill="#DDE" font-family="system-ui">${esc(cat.short.toUpperCase())}</text><text x="0" y="6" text-anchor="middle" font-size="7" fill="#9AA" font-family="system-ui">${esc(cat.spec)}</text><circle cx="32" cy="14" r="3" fill="${(st.T || 0) >= 0 ? '#5AE07A' : '#333'}"/></g>`;
+    }
     case 'fuse': {
       return lead(A, M, 2.2) + lead(B, M, 2.2) + shadow(`<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40"/>`)
         + `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40" fill="url(#g-black)" stroke="#000"/><text x="${f(M.x)}" y="${f(M.y - 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ddd" font-family="system-ui">${cat.mark || 'T 500mA'}</text><text x="${f(M.x)}" y="${f(M.y + 10)}" text-anchor="middle" font-size="8" fill="#999" font-family="system-ui">250V</text>`
@@ -242,7 +245,7 @@ export function trayArt(cat, X, Y, st = {}) {
     return {
       svg: shadow(`<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3"/>`, 4, 7, .5) + `<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3" fill="#D5D9DE" stroke="#888"/>` + cells.join('')
         + `<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3" fill="#fff" opacity="${f(0.05 + 0.12 * Math.min(1, (st.irr ?? 1000) / 1000))}"/>`
-        + `<rect x="${X + 22}" y="${Y + 56}" width="50" height="11" rx="2" fill="#0E1418" opacity=".8"/><text x="${X + 47}" y="${Y + 64}" text-anchor="middle" font-size="7" fill="#DDE" font-family="ui-monospace,monospace">${cat.Isc > 1 ? '20W 12V' : '1W 6V'}</text>`,
+        + `<rect x="${X + 22}" y="${Y + 56}" width="50" height="11" rx="2" fill="#0E1418" opacity=".8"/><text x="${X + 47}" y="${Y + 64}" text-anchor="middle" font-size="7" fill="#DDE" font-family="ui-monospace,monospace">${cat.mark || ''}</text>`,
       a: { x: X - 20, y: Y + 70 }, b: { x: X, y: Y + 70 }, hit: { x: X - 74, y: Y, w: 148, h: 72 },
     };
   }
@@ -280,7 +283,7 @@ export function trayArt(cat, X, Y, st = {}) {
     return {
       svg: shadow(`<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5"/>`, 4, 7, .5) + `<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5" fill="${big ? '#1E2124' : '#2A2D30'}" stroke="#000"/><rect x="${X - 62}" y="${Y + 4}" width="124" height="14" rx="5" fill="#34383C"/>`
         + `<rect x="${X - 48}" y="${Y - 4}" width="16" height="12" rx="2" fill="#B3261C"/><rect x="${X + 32}" y="${Y - 4}" width="16" height="12" rx="2" fill="#2A2A2A" stroke="#555"/><text x="${X - 40}" y="${Y + 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#E05A4A">+</text><text x="${X + 40}" y="${Y + 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#AAB">−</text>`
-        + `<text x="${X}" y="${Y + 44}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#EEE" font-family="system-ui">${big ? '12V 45Ah · 450 CCA' : 'SLA 12V 7Ah AGM'}</text><text x="${X}" y="${Y + 58}" text-anchor="middle" font-size="7" fill="#AAB" font-family="system-ui">${big ? 'LEAD-ACID · GROUP 35' : 'Cycle 14.4–15.0V · Standby 13.5–13.8V'}</text>`
+        + `<text x="${X}" y="${Y + 44}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#EEE" font-family="system-ui">${cat.label || (big ? '12V 45Ah · 450 CCA' : 'SLA 12V 7Ah AGM')}</text><text x="${X}" y="${Y + 58}" text-anchor="middle" font-size="7" fill="#AAB" font-family="system-ui">${cat.sub || (big ? 'LEAD-ACID · GROUP 35' : 'Cycle 14.4–15.0V · Standby 13.5–13.8V')}</text>`
         + (st.T > 45 ? `<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5" fill="#FF5A1A" opacity="${Math.min(.5, (st.T - 45) / 80)}"/>` : ''),
       a: { x: X - 40, y: Y + 6 }, b: { x: X + 40, y: Y + 6 }, hit: { x: X - 62, y: Y - 4, w: 124, h: 84 },
     };

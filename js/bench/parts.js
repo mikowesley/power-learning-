@@ -32,7 +32,7 @@ Object.assign(CATALOG, {
   li18650: { kind: 'li18650', type: 'cell', off: true, chem: 'liion', n: 1, Ah: 3, Cth: 40, theta: 15, name: '18650 Li-ion cell 3000 mAh in holder', short: '18650 cell', price: 8, spec: '3.6 V nominal, 4.2 V full · can push 20 A+' },
   motor: { kind: 'motor', type: 'motor', off: true, R: 2.5, name: 'DC motor, 130 size, 3 V', short: 'DC motor', price: 1.5, spec: '~120 mA no load, ~1.2 A stalled · ~6,000 rpm' },
   psu: { kind: 'psu', type: 'psu', off: true, Vset: 5, Ilim: 0.1, name: 'Bench power supply 0–30 V, 0–3 A', short: 'Bench supply', price: 0, spec: 'constant voltage, with a current limit' },
-  panel: { kind: 'panel', type: 'solar', off: true, Voc: 7.2, Isc: 0.2, cells: 12, name: 'Mini solar panel 6 V 1 W', short: 'Solar 6 V 1 W', price: 3, spec: '7.2 V open circuit · 0.2 A short circuit, full sun' },
+  panel: { kind: 'panel', type: 'solar', off: true, mark: '1W 6V', Voc: 7.2, Isc: 0.2, cells: 12, name: 'Mini solar panel 6 V 1 W', short: 'Solar 6 V 1 W', price: 3, spec: '7.2 V open circuit · 0.2 A short circuit, full sun' },
   // parts used by customer jobs
   bulb: { kind: 'lamp', type: 'lamp', name: 'Flashlight bulb PR2 (krypton) 2.4 V 0.7 A', short: 'Bulb 2.4 V', price: 2.5, R: 3.4, Prated: 1.7, span: [2, 4], spec: '2.4 V, 0.7 A · the filament is about 0.4 Ω cold' },
   lamp12: { kind: 'lamp', type: 'lamp', name: 'Landscape bulb T5 wedge 12 V 7 W', short: 'Bulb 12 V 7 W', price: 3, R: 20.6, Prated: 7, span: [2, 4], spec: '12 V AC/DC, 0.58 A' },
@@ -45,7 +45,11 @@ Object.assign(CATALOG, {
   chime: { kind: 'chime', type: 'load', off: true, R: 10, name: 'Wired doorbell chime (2 notes)', short: 'Door chime', price: 30, spec: '16 V AC solenoid, about 1.5 A while ringing' },
   car12: { kind: 'lead12', type: 'cell', off: true, chem: 'lead', n: 6, Ah: 45, Cth: 15000, theta: 2, extraR: 0.002, name: 'Car battery 12 V 45 Ah (group 35)', short: 'Car battery 12 V', price: 0, spec: '12.6 V full, 450 cold-cranking amps' },
   sla12: { kind: 'lead12', type: 'cell', off: true, chem: 'lead', n: 6, Ah: 7, Cth: 2500, theta: 3, extraR: 0.01, name: 'Sealed lead-acid battery 12 V 7 Ah (AGM)', short: 'SLA 12 V 7 Ah', price: 22, spec: '12.8 V full · charge to 14.4 V' },
-  panel20: { kind: 'panel', type: 'solar', off: true, Voc: 21.6, Isc: 1.22, cells: 36, name: 'Solar panel 20 W 12 V (36 cells)', short: 'Solar 20 W', price: 35, spec: 'Voc 21.6 V · Isc 1.22 A · Vmp 18 V' },
+  panel20: { kind: 'panel', type: 'solar', off: true, mark: '20W 12V', Voc: 21.6, Isc: 1.22, cells: 36, name: 'Solar panel 20 W 12 V (36 cells)', short: 'Solar 20 W', price: 35, spec: 'Voc 21.6 V · Isc 1.22 A · Vmp 18 V' },
+  lfp24: { kind: 'lead12', type: 'cell', off: true, chem: 'lfp', n: 8, Ah: 100, Cth: 30000, theta: 1, extraR: 0.004, label: 'LiFePO4 24V 100Ah', sub: '25.6V nominal · 2,560 Wh · BMS 100A', name: 'LiFePO4 battery 24 V 100 Ah', short: 'LiFePO4 24 V', price: 0, spec: '25.6 V nominal' },
+  module400: { kind: 'panel', type: 'solar', off: true, mark: '400W', Voc: 37.1, Isc: 13.9, cells: 54, name: 'Rooftop solar module 400 W (108 half-cut cells)', short: 'Module 400 W', price: 0, spec: 'Voc 37.1 V · Isc 13.9 A · −0.27%/°C' },
+  run: { kind: 'wire', type: 'wire', theta: 0.4, tau: 30, R: 0.03, name: 'Cable run', short: 'Cable run', price: 0, span: [1, 40], spec: 'copper cable' },
+  dcload: { kind: 'load', type: 'load', R: 2.37, name: 'Cabin DC load center (lights, fridge, pump)', short: 'DC loads', price: 0, span: [2, 8], spec: 'about 10.8 A at 25.6 V' },
   phonebat: { kind: 'phonebat', type: 'cell', off: true, chem: 'lipo', n: 1, Ah: 3.2, Cth: 40, theta: 20, name: 'Phone battery 3.7 V 3,200 mAh (Li-ion polymer)', short: 'Phone battery', price: 25, spec: '3.7 V nominal · 4.2 V full' },
 });
 // Resistor color code: digit colors for bands 1-2, multiplier for band 3, gold = ±5%.
@@ -65,7 +69,7 @@ export const usd = v => '$' + (Math.round(v * 100) / 100).toFixed(2);
 export function toSim(part, cat, nodeA, nodeB) {
   const c = typeof cat === 'string' ? CATALOG[cat] : cat;
   const p = { id: part.uid, type: c.type, a: nodeA, b: nodeB, label: c.short };
-  for (const k of ['R', 'Prated', 'Vrms', 'r', 'Vth', 'Rd', 'Imax', 'Inom', 'C', 'Vmax', 'polar', 'rating', 'chem', 'n', 'Ah', 'extraR', 'Cth', 'theta', 'Voc', 'Isc', 'cells', 'Vset', 'Ilim']) if (c[k] !== undefined) p[k] = c[k];
+  for (const k of ['R', 'tau', 'Prated', 'Vrms', 'r', 'Vth', 'Rd', 'Imax', 'Inom', 'C', 'Vmax', 'polar', 'rating', 'chem', 'n', 'Ah', 'extraR', 'Cth', 'theta', 'Voc', 'Isc', 'cells', 'Vset', 'Ilim']) if (c[k] !== undefined) p[k] = c[k];
   if (c.type === 'res') p.theta = 300 * 0.25 / c.Pmax;
   if (c.type === 'switch') p.on = !!part.on;
   if (c.type === 'psu') { p.Vset = part.Vset ?? c.Vset; p.Ilim = part.Ilim ?? c.Ilim; }

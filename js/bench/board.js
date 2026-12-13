@@ -49,7 +49,7 @@ export function openBench(opts = {}) {
   const viewBtn = h('button.bbtn', { onclick: () => setView(view === 'bench' ? 'schem' : 'bench'), 'data-act': 'view' }, 'Schematic view');
   const labelBtn = h('button.bbtn', { onclick: () => { labels = !labels; labelBtn.classList.toggle('on', labels); render(true); } }, 'Labels');
   labelBtn.classList.toggle('on', labels);
-  const powerBtn = h('button.bbtn.power', { 'data-act': 'power', onclick: () => setPower(!poweredSources()) }, 'Power');
+  const powerBtn = h('button.bbtn.power', { 'data-act': 'power', onclick: () => setPower(!switchedOn()) }, 'Power');
   const speedBtns = [1, 10, 60, 600].map(x => h('button.bbtn.speed', { 'data-speed': x, onclick: () => setSpeed(x) }, x === 1 ? '1×' : x + '×'));
   const toolbar = h('div.benchbar', viewBtn, labelBtn, powerBtn, opts.speeds ? h('div.speedgrp', { title: 'Time speed' }, speedBtns) : null);
   const drawer = opts.drawer ? h('div.drawer', opts.drawer.map(id => {
@@ -120,6 +120,12 @@ export function openBench(opts = {}) {
       return t === 'cell' ? p.s.enabled !== false : t === 'psu' ? !!p.s.on : t === 'solar' ? (env.irr ?? 1000) > 5 : false;
     }) || extra.some(x => (x.type === 'psu' && x.s.on) || x.type === 'cell');
   }
+  // Sunlight can't be switched off, so the Power button looks only at batteries and supplies.
+  function switchedOn() {
+    const any = placed.some(p => { const t = CATALOG[p.cat].type; return (t === 'cell' || t === 'psu') && p.a && p.b; }) || extra.some(x => x.type === 'psu');
+    if (!any) return poweredSources();
+    return placed.some(p => { const t = CATALOG[p.cat].type; return p.a && p.b && (t === 'cell' ? p.s.enabled !== false : t === 'psu' ? !!p.s.on : false); }) || extra.some(x => x.type === 'psu' && x.s.on);
+  }
   function setPower(on) {
     for (const p of placed) { const t = CATALOG[p.cat].type; if (t === 'cell') p.s.enabled = on; if (t === 'psu') p.s.on = on; }
     for (const x of extra) if (x.type === 'psu') x.s.on = on;
@@ -132,7 +138,9 @@ export function openBench(opts = {}) {
   setSpeed(timeScale);
 
   function liveEdit() {
-    if (!poweredSources()) return false;
+    // With a battery or supply on the bench, Power switches those off; a panel alone is current-limited
+    // to its short-circuit current (about 1 A here), which pros treat as "covered" once the battery is out.
+    if (!switchedOn()) return false;
     opts.onLiveEdit ? opts.onLiveEdit() : setStatus('Careful: you changed the circuit with the power on. Pros disconnect power first.', 'warn');
     return true;
   }

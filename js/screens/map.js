@@ -45,12 +45,12 @@ export function mapScreen(view) {
       h('div.te', due + mis ? '🧠' : '😌'), h('div', h('b', 'Smart review'), h('span', due + mis ? `${due} ready · ${mis} to replay` : 'All caught up!'))));
   view.appendChild(quick);
   // Workshop shortcut when a build is waiting
-  import('./workshop.js').then(({ buildState }) => import('../workshop/builds.js').then(({ BUILDS }) => {
-    const b = BUILDS.find(x => !S.workshop?.builds?.[x.n] && buildState(x).open);
-    if (!b || !quick.isConnected) return;
-    quick.after(h('button.li', { style: { margin: '0 0 8px', borderColor: 'var(--orange)' }, onclick: () => { sfx('tap'); go('#/workshop/b/' + b.n); } },
-      h('span.le', '🛠️'), h('div.lx', h('b', `Workshop: ${b.e} ${b.title}`), h('span', 'A new build is ready on your workbench!')), h('span', '▶️')));
-  }));
+  import('./workshop.js').then(({ nextJob }) => {
+    const j = nextJob();
+    if (!j || !quick.isConnected) return;
+    quick.after(h('button.li', { style: { margin: '0 0 8px', borderColor: 'var(--orange)' }, onclick: () => { sfx('tap'); go('#/workshop/job/' + j.id); } },
+      h('span.le', '🛠️'), h('div.lx', h('b', `Workshop job: ${j.title}`), h('span', `${j.who} has a work order waiting.`)), h('span', '▶️')));
+  });
 
   // Library hook: the book you're listening to
   import('./library.js').then(({ nowListeningCard }) => { if (quick.isConnected) quick.after(nowListeningCard()); }).catch(() => {});

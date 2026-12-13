@@ -99,13 +99,17 @@ window.addEventListener('hashchange', route);
 // global celebrations
 on('stats', () => { if (!document.body.classList.contains('fullscreen')) drawTop(); else drawTop(); });
 on('review', () => drawTabs(TAB_OF[(location.hash.split('/')[1]) || 'map']));
-on('badge', b => { setTimeout(() => { toast(`<span style="font-size:1.8rem">${b.e}</span><div><div class="small muted">New badge!</div>${b.n}</div>`, 3500); sfx('coin'); buzz([15, 30, 15]); }, 600); });
-on('rankup', r => {
-  setTimeout(() => {
-    sfx('levelup'); confetti(180); buzz([40, 60, 40, 60, 100]);
-    const close = modal(h('div.stack', h('div.rarity', { style: { color: 'var(--yellow)' } }, 'Rank up!'), h('div', { style: { fontSize: '4.5rem' } }, r.e), h('h1', r.name), say('You\'re getting seriously electric. ⚡', 'party', 50), h('button.btn', { onclick: () => close() }, 'Let\'s keep going!')));
-  }, 1200);
-});
+// Inside the Workshop (body.shop) there are no mascots or emoji: badges show as a plain note and a
+// rank-up waits until the player leaves the bench.
+const inShop = () => document.body.classList.contains('shop');
+on('badge', b => { setTimeout(() => { toast(inShop() ? `<div><div class="small muted">New badge</div>${b.n}</div>` : `<span style="font-size:1.8rem">${b.e}</span><div><div class="small muted">New badge!</div>${b.n}</div>`, 3500); sfx('coin'); buzz([15, 30, 15]); }, 600); });
+let pendingRank = null;
+function showRank(r) {
+  sfx('levelup'); confetti(180); buzz([40, 60, 40, 60, 100]);
+  const close = modal(h('div.stack', h('div.rarity', { style: { color: 'var(--yellow)' } }, 'Rank up!'), h('div', { style: { fontSize: '4.5rem' } }, r.e), h('h1', r.name), say('You\'re getting seriously electric. ⚡', 'party', 50), h('button.btn', { onclick: () => close() }, 'Let\'s keep going!')));
+}
+on('rankup', r => { setTimeout(() => { if (inShop()) pendingRank = r; else showRank(r); }, 1200); });
+window.addEventListener('hashchange', () => setTimeout(() => { if (pendingRank && !inShop()) { const r = pendingRank; pendingRank = null; showRank(r); } }, 600));
 on('played', d => { if (d.msg === 'shield') setTimeout(() => toast('🛡️ A streak shield saved your flame! Welcome back.', 3500), 900); });
 
 // welcome back: gentle bonus, never guilt

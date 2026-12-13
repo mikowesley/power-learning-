@@ -215,12 +215,13 @@ const splice = {
         start();
         ctx.on({});
         // the shrink result comes in a second call
-        const iv = setInterval(() => { const j = ctx.data.joint; if (!box.isConnected) clearInterval(iv); if (j && j.fit && j.quality !== 'cold' && j.sleeve) { clearInterval(iv); ctx.done(); } }, 300);
+        const stepNow = ctx.cur;
+        const iv = setInterval(() => { const j = ctx.data.joint; if (!box.isConnected || ctx.cur !== stepNow) { clearInterval(iv); return; } if (j && j.fit && j.quality !== 'cold' && j.sleeve) { clearInterval(iv); ctx.done(); } }, 300);
       },
     },
     {
       title: 'Test before you bury it', text: 'The splice and one path light are on the bench, with the bench supply standing in for the transformer. 1) Power off: continuity across the splice should beep. 2) Power on: the light should get close to the full 12 V.',
-      hint: 'Dial to ·))) (continuity). Probes on hole a5 and a9 (each side of the splice) with the supply off. Then V⎓ with red on c9... actually: red on the + rail, black on the − rail is the supply; red on row 12 and black on the − rail is the light. Tap Power to turn the supply on.',
+      hint: 'Dial to ·))) (continuity). Red probe on hole e5 and black on e9 (one on each side of the splice) with the supply off. Then tap Power, dial to V⎓, red probe on hole e12 (the + side of the light) and black on the − rail.',
       run(area, ctx) {
         const j = ctx.data.joint || { quality: 'good', R: 0.002, sleeve: true };
         const { el } = ctx.bench({ rows: 14, preset: [
@@ -302,7 +303,7 @@ const doorbell = {
   steps: [
     {
       title: 'Find the dead part', text: 'The doorbell circuit is on the bench: transformer → button → chime → back. Doorbells run on low-voltage <b>AC</b>. 1) Check the transformer\'s output. 2) Check the button: hold it down while you measure across it.',
-      hint: 'Dial to V~ (AC). Red on the + rail, black on the − rail = transformer. Then red on the + rail and black on hole a3 = across the button. Hold the button down while you read. V⎓ on AC reads about zero: a classic trap.',
+      hint: 'Dial to V~ (AC). Red on the + rail, black on the − rail = transformer. Then red on the + rail and black on hole c3 = across the button. Hold the button down while you read. V⎓ on AC reads about zero: a classic trap.',
       run(area, ctx) {
         const { el } = ctx.bench({ rows: 8, preset: [
           { cat: 'xfmr', slot: 0, a: 'L+:2', b: 'L-:2' },
@@ -346,7 +347,7 @@ const doorbell = {
     },
     {
       title: 'Test it', text: 'New button installed. Press it and prove it: the chime should ring, and the voltage across the pressed button should drop to almost zero (all the voltage now goes to the chime).',
-      hint: 'V~, red on the + rail, black on hole a3. Hold the button while you read.',
+      hint: 'V~, red on the + rail, black on hole c3. Hold the button while you read.',
       run(area, ctx) {
         const { el } = ctx.bench({ rows: 8, preset: [
           { cat: 'xfmr', slot: 0, a: 'L+:2', b: 'L-:2' },
@@ -393,12 +394,11 @@ const phone = {
       title: 'Test before you open anything', text: 'Plug the phone into the shop charger through a <b>USB power meter</b> (an inline meter that shows the volts and amps going into the phone). Try the customer\'s cable, then a known-good cable, and look into the port.',
       hint: 'Run all three tests and compare. 5 V with almost 0 A means nothing is accepting charge. Charging pulls 1–3 A.',
       run(area, ctx) {
-        ctx.needOnAction(['esd'], 'while handling a customer\'s phone at the bench');
         ctx.data.variant ||= ['cable', 'port', 'battery'][Math.floor(ctx.rng() * 3)];
         const V = USB[ctx.data.variant];
         const lcd = h('div.usbm', h('div.usbv', '-.-- V'), h('div.usba', '-.--- A'), h('div.usbl', 'USB-C POWER METER'));
         const seen = new Set();
-        const show = (k, label) => { ctx.labor(2, 'testing'); seen.add(k); benchSound('click');
+        const show = (k, label) => { if (!seen.size) ctx.need(['esd'], 'while handling a customer\'s phone at the bench'); ctx.labor(2, 'testing'); seen.add(k); benchSound('click');
           if (k === 'look') { lcd.querySelector('.usbl').textContent = 'PORT INSPECTION'; note.innerHTML = `<b>Flashlight in the port:</b> ${V.port}`; }
           else { const [v, a] = V[k]; lcd.querySelector('.usbv').textContent = v.toFixed(2) + ' V'; lcd.querySelector('.usba').textContent = a.toFixed(3) + ' A'; lcd.querySelector('.usbl').textContent = label; note.innerHTML = a > 1 ? `<b>${a.toFixed(2)} A: it's charging.</b>` : `<b>${a.toFixed(2)} A:</b> 5 V is there, but almost no current flows into the phone.`; }
           if (seen.size === 3 && !ctx.cur.nextShown) ctx.done();

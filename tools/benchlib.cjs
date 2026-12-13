@@ -22,7 +22,7 @@ async function placeTwo(p, id, a, b) { await part(p, id); await hole(p, a); awai
 const SLOT_X = [70, 204, 338];
 async function selectTray(p, slot) { await tapSvg(p, SLOT_X[slot], 40); }
 async function act(p, text) { await p.locator('.benchactions button', { hasText: text }).first().click(); await p.waitForTimeout(150); }
-async function probe(p, color, id) { await p.locator(`[data-probe="${color}"]`).click(); await hole(p, id); }
+async function probe(p, color, id) { const chip = p.locator(`[data-probe="${color}"]`); if (!(await chip.getAttribute('class')).includes('armed')) await chip.click(); await hole(p, id); }
 async function dial(p, k) { await p.locator(`.dmm [data-dial="${k}"]`).click({ force: true }); await p.waitForTimeout(120); }
 async function jack(p, k) { await p.locator(`.dmm [data-jack="${k}"]`).click({ force: true }); await p.waitForTimeout(120); }
 async function lcd(p) { await p.waitForTimeout(250); return p.evaluate(() => (document.querySelector('.lcdv')?.textContent || '') + ' ' + (document.querySelector('.lcdu')?.textContent || '')); }

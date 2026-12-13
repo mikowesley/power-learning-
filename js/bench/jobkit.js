@@ -246,7 +246,8 @@ export function runJob(view, job, { JOBS, exit, onFinish } = {}) {
     const xp = first ? 60 + stars * 20 : 10 + gain * 20;
     const coins = first ? 25 + stars * 10 : gain * 10;
     WJ().jobs[job.id] = { stars: Math.max(stars, prev?.stars || 0), at: prev?.at || Date.now(), last: Date.now(), plays: (prev?.plays || 0) + 1, best: { labor: Math.min(J.labor, prev?.best?.labor ?? Infinity), spent: Math.min(J.spent, prev?.best?.spent ?? Infinity) } };
-    save(); addXP(xp); if (coins) addCoins(coins); markPlayed(); log('job', { id: job.id, stars });
+    addXP(xp); if (coins) addCoins(coins); markPlayed(); log('job', { id: job.id, stars });
+    save(true); // write the finished job to the phone right away
     award('wfirst');
     if (stars === 3) award('w3star');
     if (Object.keys(WJ().jobs).length >= 3) award('wbuilder3');

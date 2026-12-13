@@ -36,7 +36,8 @@ function interp(table, x) {
   }
   return table[table.length - 1][1];
 }
-export const ocv = (chem, soc) => interp(OCV[chem] || OCV.alkaline, soc);
+// Above 100% a lithium cell's voltage climbs steeply (lithium plating, electrolyte breakdown): overcharge.
+export const ocv = (chem, soc) => interp(OCV[chem] || OCV.alkaline, soc) + (soc > 1 && /li|lfp/.test(chem) ? (Math.min(soc, 1.04) - 1) * 40 : 0);
 export function rint(chem, soc) {
   const [full, empty] = RINT[chem] || RINT.alkaline;
   const s = Math.max(0, Math.min(1, soc));
