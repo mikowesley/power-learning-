@@ -17,16 +17,6 @@ const RINT = {
   alkaline: [0.15, 0.6], nimh: [0.03, 0.08], liion: [0.035, 0.07], lipo: [0.02, 0.05],
   lfp: [0.004, 0.008], lead: [0.004, 0.012], coin: [15, 40],
 };
-export const CELL_CHEMS = {
-  alkaline: { name: 'Alkaline', nominal: 1.5 },
-  nimh: { name: 'NiMH rechargeable', nominal: 1.2 },
-  liion: { name: 'Li-ion (NMC)', nominal: 3.6 },
-  lipo: { name: 'LiPo pouch', nominal: 3.7 },
-  lfp: { name: 'LiFePO4', nominal: 3.2 },
-  lead: { name: 'Lead-acid (AGM)', nominal: 2.0 },
-  coin: { name: 'Lithium coin', nominal: 3.0 },
-};
-
 function interp(table, x) {
   x = Math.max(0, Math.min(1.02, x));
   if (x >= 1) return table[table.length - 1][1] + (x - 1) * 2 * (table[table.length - 1][1] - table[table.length - 2][1]);
@@ -44,9 +34,3 @@ export function rint(chem, soc) {
   return full + (empty - full) * Math.pow(1 - s, 2);
 }
 // State of charge from a resting voltage (for "what does this reading mean?").
-export function socFromV(chem, vcell) {
-  const t = OCV[chem] || OCV.alkaline;
-  if (vcell <= t[0][1]) return 0;
-  for (let i = 1; i < t.length; i++) if (vcell <= t[i][1]) return t[i - 1][0] + (t[i][0] - t[i - 1][0]) * (vcell - t[i - 1][1]) / (t[i][1] - t[i - 1][1]);
-  return 1;
-}

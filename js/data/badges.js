@@ -29,7 +29,7 @@ export const BADGES = {
   placement: { e: '🎯', n: 'Show-Off', d: 'Took the placement test.' },
   wfirst: { e: '🔧', n: 'First Build', d: 'Finished your first Workshop build.' },
   w3star: { e: '🌟', n: 'Perfect Build', d: 'Earned 3 stars on a Workshop build.' },
-  wbuilder3: { e: '🧰', n: 'Tinkerer', d: 'Finished 3 Workshop builds.' },
+  wbuilder3: { e: '🧰', n: 'Tinkerer', d: 'Finished 3 Workshop jobs (or 3 builds in the old Workshop).' },
   wdailyfix: { e: '🩺', n: 'Fix-It Pro', d: 'Solved a Workshop Daily Fix.' },
   math1: { e: '🧮', n: 'Number Cruncher', d: 'Solved your first Math card.' },
   mathall: { e: '📐', n: 'Math Whiz', d: 'Solved every Math card.' },

@@ -1,5 +1,5 @@
-// Shared circuit engine for the lesson breadboard (js/games/circuit.js) and the Workshop
-// (js/workshop/). A small, honest DC solver (Ohm's law + Kirchhoff, via nodal analysis).
+// Small circuit engine for the lesson breadboard (js/games/circuit.js). The Workshop bench uses
+// its own fuller solver (js/bench/sim.js). A small, honest DC solver (Ohm's law + Kirchhoff, via nodal analysis).
 // Elements connect two nodes (a, b). Everything is linear except LEDs, which are solved by
 // trying on/off states until they agree. Not a pro simulator, just enough to be true.
 //

@@ -3,6 +3,8 @@ body.shop{background:#111416;--wk-bg:#111416;--wk-panel:#1A1F22;--wk-panel2:#222
 html:has(body.shop){background:#111416}
 body.shop #topbar{background:linear-gradient(#111416 70%,rgba(17,20,22,0))}
 body.shop #tabbar{background:rgba(20,24,27,.97);border-top-color:#2A3237}
+body.shop #topbar .chip,body.shop #topbar .rankbox{background:#1A1F22;border-color:#2E383E;color:#DDE4E8;box-shadow:none;filter:grayscale(1)}
+body.shop #topbar .bar{background:#222A2E}body.shop #topbar .bar i{background:#7FD3FF;box-shadow:none}
 .wk{color:var(--wk-text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.1px}
 .wk h1,.wk h2,.wk h3{font-weight:700;letter-spacing:-.2px}
 .wk h1{font-size:1.45rem;margin:4px 0 2px}

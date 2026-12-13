@@ -4,15 +4,15 @@ Live game: https://mikowesley.github.io/power-learning-/ (once GitHub Pages is t
 Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushed to **both** that branch and `main`, so the site updates whichever one GitHub Pages publishes from.
 
 ## How the code is organized
-**Rule: new features go in their own module folder** (like `js/workshop/` or `js/library/`), with only small hooks in existing screens.
+**Rule: new features go in their own module folder** (like `js/bench/` or `js/library/`), with only small hooks in existing screens.
 - `index.html`: the app shell. Loads the styles and `js/main.js`.
-- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `workshop.css` (Workshop), `library.css` (Library).
+- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `bench.css` (Workshop bench, jobs and tools), `library.css` (Library).
 - `js/main.js`: router, top bar, tab bar, service worker.
 - `js/core/`: shared engine room: save data (`store.js`), UI helpers (`ui.js`), sounds and effects (`fx.js`), Sparky (`mascot.js`), rewards, and the shared circuit solver (`circuit-engine.js`).
 - `js/data/`: lesson content, glossary, feed cards, badges, shop items, appliance wattages.
 - `js/games/`: the hands-on challenges inside lessons (`circuit.js` breadboard, battery, sorts, house, power, grid, business games) plus `assist.js` (Next / Show me / Skip).
 - `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop, library).
-- `js/workshop/`: the Workshop: parts catalog, workbench, lab widgets and builds 1-16.
+- `js/bench/`: the Workshop: `sim.js` (circuit solver and physics), `chem.js` (batteries), `parts.js` (parts catalog with US prices), `art.js` (part drawings), `board.js` (breadboard bench), `meter.js` (multimeter), `tools.js` (bench supply, sun panel), `handtools.js` (strippers, soldering, heat shrink, clamp meter, safety kit), `jobkit.js` (job engine and invoice), `jobs-a.js` + `jobs-b.js` (the 12 jobs), `dailyfix.js`, `freebench.js`.
 - `js/battery/`: the bonus Battery stage (levels 20-22): `stage6.js` (lessons, pictures) and `games.js` (its 3 challenges).
 - `js/math/`: optional Math cards: `data.js` (one card per level) and `screen.js` (More → Math cards, plus a sheet on the lesson finish screen).
 - `js/fermi/`: the "Estimate it" daily puzzle: `data.js` (questions) and `game.js` (the orders-of-magnitude slider).
@@ -85,7 +85,7 @@ Mike's request: the Workshop felt like a cartoon and too simple. Rebuild it as a
 - [x] **Stage 2 Real physics:** nodal analysis solver (Kirchhoff's current law at every node, Ohm's law on every branch, LEDs/diodes, capacitors over time, motors with back-EMF). Part limits with heat: LED burnout + smoke, resistor browning, battery heating and wire glow on a short, capacitor venting. Batteries with internal resistance and real discharge curves (alkaline, 9 V, Li-ion, LiFePO4, lead-acid). Solar from real sun angle, clouds and time of day for a real US city; wind power from the cube of wind speed. Real units everywhere.
 - [x] **Stage 3 Real tools:** digital multimeter with a rotary dial (V⎓, V~, Ω, continuity/diode, mA, 10 A), 3 jacks, red/black probes you drag. Wrong jack or measuring current across a source blows the fuse (and costs a replacement). Wire strippers (AWG notches), soldering iron (good vs cold joint), heat shrink, bench power supply with voltage and current-limit knobs (CV/CC), clamp meter. Safety: glasses, power off before changes, discharge capacitors, ESD strap. Skipping them costs points.
 - [x] **Stage 4 Real jobs:** a job board replaces the build list. Each job: customer note, budget, parts with US prices, labor-time limit, a fix to verify with the meter, and a "what a real pro would do" note. Jobs: bench check-in, flickering flashlight, wire splice, car dome-light fade (capacitor), dead doorbell (AC), phone won't charge (cable vs port vs battery, real repair order), garage outlet keeps tripping, shed solar light kit, ranch wind turbine check, charging a lithium pack (CC/CV), off-grid cabin sizing, rooftop solar quote.
-- [ ] **Stage 5 Cleanup and test:** remove the old cartoon Workshop code, new `tools/workshoptest.cjs` that plays every job at 390×844, all suites green, PROGRESS updated, deployed.
+- [x] **Stage 5 Cleanup and test:** remove the old cartoon Workshop code, new `tools/workshoptest.cjs` that plays every job at 390×844, all suites green, PROGRESS updated, deployed.
 
 **Stage 1+2 done (`js/bench/`):** `sim.js` (the solver), `chem.js` (battery curves), `parts.js` (catalog with US prices and color bands), `art.js` (SVG parts and schematic symbols), `board.js` (the bench: 30-row breadboard, tray, drawer, Bench/Schematic toggle, time fast-forward), `meter.js` (the DMM), `tools.js` (bench supply and sunlight panels), `freebench.js` (Workshop → "New: the electronics bench"). Tests: `tools/simtest.mjs` (17 physics checks against hand-worked numbers) and `tools/benchtest.cjs` (plays the bench at 390×844).
 - Choices made (most realistic option):
@@ -108,9 +108,11 @@ Mike's request: the Workshop felt like a cartoon and too simple. Rebuild it as a
 
 Save safety: `S.workshop.builds` (old build stars) stays in the save untouched and is shown as "Earlier builds"; badges stay earned. New fields get defaults: `S.workshop.jobs`, `S.workshop.meter`, `S.workshop.bench`.
 
+**Stage 5 done:** the old cartoon Workshop is gone: `js/workshop/` (old bench, builds 1-16, lab widgets, phone repair, string lights; about 2,500 lines) and `css/workshop.css`. The lesson breadboard keeps its own small solver (`js/core/circuit-engine.js`). Inside the Workshop the top bar turns bench-gray, badge pop-ups show without emoji and rank-ups wait until you leave the bench. Tests: `tools/workshoptest.cjs` plays all 12 jobs through the screen at 390×844 and checks each gets 3/3 marks and fits the phone; `tools/benchtest.cjs` checks the bench and tools; `tools/simtest.mjs` checks the physics against hand calculations; `tools/savetest.cjs` loads old saves (with old builds and Daily Fix days) and opens a job, the free bench and the Daily Fix without losing a value.
+
 ## Code cleanup (no new features)
 - [x] One shared circuit engine: `js/core/circuit-engine.js` (solver, `edgeEnds`, `allEdges`) is used by the lesson breadboard (`js/games/circuit.js`) and the Workshop (`bench.js`, `string.js`). Checked on 400 random circuits: same currents, brightness, pops and shorts as the old lesson solver.
-  - Left unmerged on purpose: the two parts catalogs. The lesson board has one fixed size of each part (`BOARD_PARTS` in `circuit.js`, with its values in `ELEC`); the Workshop has many sizes with costs (`js/workshop/parts.js`). The two board UIs also stay separate: the lesson board has drag-and-drop and lesson goals, the Workshop bench has a parts bin, a multimeter and budgets.
+  - Left unmerged on purpose: the two parts catalogs. The lesson board has one fixed size of each part (`BOARD_PARTS` in `circuit.js`, with its values in `ELEC`); the Workshop has many sizes with costs (now `js/bench/parts.js`). The two board UIs also stay separate: the lesson board has drag-and-drop and lesson goals, the Workshop bench has a parts bin, a multimeter and budgets.
   - Two different `money()` helpers stay too, because they format differently: cents for daily puzzles (`daily.js`) and $k/$M for the business games (`biz.js`). The Workshop's is in `js/workshop/parts.js`.
 - [x] Styles split from one `css/app.css` into `base.css`, `lessons.css`, `games.css`, `screens.css` and `workshop.css` (same rules in the same order, so nothing looks different).
 - [x] Removed:
@@ -160,3 +162,4 @@ Save safety: `S.workshop.builds` (old build stars) stays in the save untouched a
 - Audible links go to the US store (audible.com). If one doesn't open the right book, tell me which and I'll fix the link.
 - The plan gives The Quest (29 h) only weeks 7-8, as asked. That's about 1.7 hours a day at 1.25x those two weeks, more than the 1-hour pace. Want it spread over weeks 7-9 instead (and Gates moved to week 10)?
 - Coins in the Library are on the honor system (+50 per finished book, +10 per watched video). Each is paid only once, even if you untick and tick again.
+- Old Workshop builds don't turn into job stars (the jobs are different work). Your old build stars stay in the save and show under "Earlier builds", and the badges you earned stay. Want old builds to count toward the new jobs?

@@ -112,3 +112,4 @@ body.fullscreen #view{padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b)
 .bubble{background:#fff;color:#251B5C;border-radius:18px 18px 18px 4px;padding:11px 14px;font-weight:700;font-size:.98rem;position:relative;flex:1;box-shadow:0 4px 0 #CFC8FF}
 .bubble b{color:#7A3CFF}
 
+#tabbar .tab{font-size:.66rem}
