@@ -70,59 +70,24 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
 - [x] Spark Feed: 15 more cards for Stages 3-5 (56 total).
 - [x] Daily challenge: 4 new puzzle types unlocked by progress: Battery Trader (level 13+), Homes Powered (12+), Line Loss Lab (15+), Payback Pro (19). Fixed an old bug where "Battery Tower" could show a "NaN V" answer. Test: `tools/dailytest.cjs` checks 400 days of puzzles.
 
-## Workshop
-A new 🛠️ Workshop tab where you build things on a virtual workbench: tap a part in the parts bin, tap where it goes, press POWER ON. Works: it lights, spins and shows current as moving dots. Wrong: a fun fail (dim bulb, pop, smoke) plus a hint. A virtual multimeter (volts, amps, ohms) is taught in build 1 and used everywhere after. Each build: 1-3 stars (works / works efficiently / under budget), a "Real world" card (uses, jobs, one safety rule), and a shareable picture card. Progress is saved in the browser like the rest of the game. Code lives in `js/workshop/` and `js/screens/workshop.js`.
+## Workshop 2.0: a real electronics bench (Dec 2026)
+Mike's request: the Workshop felt like a cartoon and too simple. Rebuild it as a real repair/install bench: real-looking parts, real tools, real numbers, real mistakes, customer jobs.
 
-**Unlock rule:** a build opens when its game level is done (or tested out) AND the previous build is finished.
+### Inventory before the rebuild (what the old Workshop had)
+- **16 builds** (`js/workshop/builds*.js`, `repair.js`, `string.js`): 1 Flashlight + meter lesson, 2 Holiday lights, 3 Broken lamp, 4 LED board, 5 Lemon/coin batteries, 6 Phone repair shop, 7 Electromagnet, 8 Motor & generator, 9 Wind turbine, 10 Water wheel, 11 Solar panel, 12 Charge controller, 13 Off-grid cabin, 14 House circuit safety, 15 Grid tycoon, 16 AI data center quote. Plus Sandbox and Daily Fix.
+- **Tools:** one simple multimeter (V/A/Ω buttons, no dial, no probes, no fuse), POWER ON button, Show me/Skip helper.
+- **Visuals:** emoji parts on a brown cartoon grid (`bench.js`), mascot speech bubbles, confetti, star rows, a cartoon share card, candy-colored meter.
+- **Physics:** `js/core/circuit-engine.js` (simple series/parallel solver with on/off LED states; no internal resistance curves, no capacitors, no heat, no batteries running down). Shared with the lesson breadboard.
+- **Broken or weak spots found:** current could be "measured" without breaking the circuit (no series rule, no fuse); LEDs never burned out from too much current over time, only on/off; batteries never ran down; wire size never mattered on the bench; the meter had no AC volts or continuity beep; solar was a fixed number, not sun angle. Duplicated: 3 separate "lab" readout widgets (`lab.js`, `bench.js`, `repair.js`) and 2 parts tables (`workshop/parts.js` vs the lesson board's).
 
-| # | Build | Unlocks after level |
-|---|---|---|
-| 1 | Flashlight (+ multimeter lesson) | 1 The light bulb |
-| 2 | Holiday lights: series vs parallel | 4 Circuits |
-| 3 | Fix a broken lamp (multimeter detective) | 4 Circuits |
-| 4 | Circuit board: LED, resistor, button | 4 Circuits |
-| 5 | Build a battery: lemon and coin cells | 2 Batteries |
-| 6 | Phone repair shop | 5 The outlet (chargers, AC/DC) |
-| 7 | Electromagnet | 9 Magnets & generators |
-| 8 | Motor and generator | 9 Magnets & generators |
-| 9 | Wind turbine | 12 Wind, gas, coal & nuclear |
-| 10 | Water wheel / mini hydro | 10 Dams |
-| 11 | Solar panel | 11 Solar panels |
-| 12 | Charge controller + battery bank | 13 Giant batteries |
-| 13 | Off-grid cabin | 13 Giant batteries |
-| 14 | House circuit safety (virtual only) | 8 Safety |
-| 15 | Mini power grid tycoon | 15 The grid |
-| 16 | AI data center quote | 16 AI & the new demand |
+### Plan (each stage committed and pushed, game working the whole time, saves kept)
+- [ ] **Stage 1 Real look:** new `js/bench/` module. Dark anti-static mat, top-down light, detailed SVG parts (400-point breadboard with rails, resistors with correct color bands, LEDs with long/short legs, electrolytic caps with stripe, AA/9 V/18650 cells, switch, button, buzzer, motor, mini solar panel, jumper wires with stripped ends). Bench view / Schematic view toggle (real IEC/ANSI symbols). No emoji, mascot or confetti inside the Workshop.
+- [ ] **Stage 2 Real physics:** nodal analysis solver (Kirchhoff's current law at every node, Ohm's law on every branch, LEDs/diodes, capacitors over time, motors with back-EMF). Part limits with heat: LED burnout + smoke, resistor browning, battery heating and wire glow on a short, capacitor venting. Batteries with internal resistance and real discharge curves (alkaline, 9 V, Li-ion, LiFePO4, lead-acid). Solar from real sun angle, clouds and time of day for a real US city; wind power from the cube of wind speed. Real units everywhere.
+- [ ] **Stage 3 Real tools:** digital multimeter with a rotary dial (V⎓, V~, Ω, continuity/diode, mA, 10 A), 3 jacks, red/black probes you drag. Wrong jack or measuring current across a source blows the fuse (and costs a replacement). Wire strippers (AWG notches), soldering iron (good vs cold joint), heat shrink, bench power supply with voltage and current-limit knobs (CV/CC), clamp meter. Safety: glasses, power off before changes, discharge capacitors, ESD strap. Skipping them costs points.
+- [ ] **Stage 4 Real jobs:** a job board replaces the build list. Each job: customer note, budget, parts with US prices, labor-time limit, a fix to verify with the meter, and a "what a real pro would do" note. Jobs: bench check-in, flickering flashlight, wire splice, car dome-light fade (capacitor), dead doorbell (AC), phone won't charge (cable vs port vs battery, real repair order), garage outlet keeps tripping, shed solar light kit, ranch wind turbine check, charging a lithium pack (CC/CV), off-grid cabin sizing, rooftop solar quote.
+- [ ] **Stage 5 Cleanup and test:** remove the old cartoon Workshop code, new `tools/workshoptest.cjs` that plays every job at 390×844, all suites green, PROGRESS updated, deployed.
 
-**Stages (each one tested at phone width, then pushed):**
-- [x] W1: Workbench, circuit engine, POWER ON + fun fails, multimeter, stars, Real-world card, share card, Workshop tab. Builds 1-3.
-  - Files: `js/core/circuit-engine.js` (DC solver: Ohm's law, series/parallel, LEDs, bulb pop, fuses, shorts, "open" faults; was `js/workshop/engine.js`), `parts.js` (catalog + costs), `bench.js` (workbench: bin, tap-to-place, POWER ON, multimeter V/A/Ω, highlights), `string.js` (holiday light string builder), `builds.js` (build steps, goals, Show me answers, star rules, Real world cards), `js/screens/workshop.js` (hub, runner, finish screen, canvas share card).
-  - Saved in `S.workshop.builds[n] = { stars, at, last, plays }`. Badges: First Build, Perfect Build, Tinkerer.
-  - A "new build unlocked" toast after the matching lesson, and a Workshop shortcut card on the Journey map.
-  - Test: `tools/workshoptest.cjs` (hub, builds 1-3 with fun fails, meter readings, stars, share card, saved progress, Show me).
-  - Merged `main`'s "Fix gameplay, progression, diagram, and UI bugs" commit with the earlier fixes; all old tests pass on the merged code (`dragtest` updated for the "Next →" button).
-- [x] W2: Builds 4-6, Workshop Sandbox (unlocks after 3 builds), Daily Fix.
-  - Files: `js/workshop/builds-w2.js` (circuit board: LED + resistor + button and an Ohm's-law check; build a battery: lemons in series, coin cells in parallel; shared Show-me `walker()`), `js/workshop/repair.js` (phone repair shop: 4 customers, meter diagnosis, swap parts, tips, swollen-battery lesson).
-  - Sandbox: free building with every part unlocked by finished builds (`UNLOCKS` map in `builds.js`). Daily Fix: a new broken circuit each day (dead bulb, bad switch, backwards LED), +30 coins, saved in `S.workshop.daily`.
-  - New parts: 9 V battery, red LED, 33/330/10k resistors, push button, lemon cell, CR2032 coin cell.
-- [x] W3: Builds 7-10.
-  - File: `js/workshop/builds-w3.js`, plus `js/workshop/lab.js` (shared "lab" widgets: meter-style readout, choice rows, hand-crank generator).
-  - 7 Electromagnet: battery + switch + coil picks up paperclips; turns × amps lab (pencil vs iron core, overheating short coil); scrapyard crane sort (steel vs aluminum).
-  - 8 Motor & generator: build a fan, flip the battery to reverse it, crank a generator to light 1 and then 3 bulbs (too fast pops the bulb).
-  - 9 Wind turbine: rotor design (blades × length vs budget), the wind "cube rule", storm night with a brake (above 25 m/s the blades break).
-  - 10 Water wheel: match wheel type to 3 sites, mini hydro sizing (power = 9.8 × L/s × m × 75%, leave half the creek for fish), kWh per day.
-- [x] W4: Builds 11-13.
-  - File: `js/workshop/builds-w4.js`; `lab.js` gained `createChain()` (tap-to-place wiring chain with a multimeter, for bigger systems).
-  - 11 Solar panel: cells in series spin a fan, one leaf vs bypass diodes, aim the panel (face south, tilt ≈ latitude) for a random US city.
-  - 12 Charge controller + battery bank: controller and fuse in the right slots (fun fails: overcharging, no fuse), size a lead-acid vs LFP bank, survive a cloudy week by cutting loads.
-  - 13 Off-grid cabin: daily load list (space heater fail), size panels/batteries/inverter (pump surge), wire panels → controller → fuse → batteries → inverter → breakers → outlets, measure 120 V AC.
-- [x] W5: Builds 14-16.
-  - File: `js/workshop/builds-w5.js`.
-  - 14 House circuit safety (virtual only): breaker vs wire gauge, breakfast rush on two 20 A circuits (clamp meter), GFCI rooms + test.
-  - 15 Mini power grid tycoon: build a fleet for a 110 MW evening peak on a budget, run 24 hours keeping 60 Hz, the duck curve.
-  - 16 AI data center quote: GPUs × kW × PUE, pick a site (grid wait times), yearly bill → a quote card.
-  - Test: `tools/workshoptest.cjs` covers every build (`ONLY=w1,w2,w3,w4,w5`), including fun fails, Show me, stars and Real world cards.
-- [ ] Bonus (ask first): e-bike/EV battery pack, small solar business mode, "Build it for real" kit steps.
+Save safety: `S.workshop.builds` (old build stars) stays in the save untouched and is shown as "Earlier builds"; badges stay earned. New fields get defaults: `S.workshop.jobs`, `S.workshop.meter`, `S.workshop.bench`.
 
 ## Code cleanup (no new features)
 - [x] One shared circuit engine: `js/core/circuit-engine.js` (solver, `edgeEnds`, `allEdges`) is used by the lesson breadboard (`js/games/circuit.js`) and the Workshop (`bench.js`, `string.js`). Checked on 400 random circuits: same currents, brightness, pops and shorts as the old lesson solver.
