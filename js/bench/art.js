@@ -162,9 +162,35 @@ export function partArt(cat, A, B, st = {}, opt = {}) {
         + `<circle cx="${f(M.x)}" cy="${f(M.y + 30)}" r="5" fill="#000"/><text x="${f(A.x + (M.x - A.x) * 0.3)}" y="${f(A.y + (M.y - A.y) * 0.3 - 8)}" text-anchor="middle" font-size="13" font-weight="900" fill="#ddd">+</text>`
         + (sound ? `<g fill="none" stroke="#9FD8FF" stroke-width="2" opacity=".75" class="buzzwave"><path d="M${f(M.x + r + 6)} ${f(M.y - 14)} q8 14 0 28"/><path d="M${f(M.x + r + 14)} ${f(M.y - 22)} q12 22 0 44"/></g>` : '');
     }
+    case 'lamp': {
+      const g = st.burnt ? 0 : Math.min(1.6, st.glow || 0), r = 20;
+      const halo = g > 0.03 ? `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="${f(r + 10 + 18 * Math.min(1.2, g))}" fill="#FFD98A" opacity="${f(0.12 + 0.25 * Math.min(1, g))}" filter="url(#f-soft)"/><circle cx="${f(M.x)}" cy="${f(M.y)}" r="${f(r * 0.8)}" fill="url(#g-glowhalo)" opacity="${f(Math.min(1, g))}"/>` : '';
+      return lead(A, M, 2.2) + lead(B, M, 2.2) + shadow(`<circle cx="${f(M.x)}" cy="${f(M.y)}" r="${r + 4}"/>`, 4, 6, .45)
+        + `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="${r + 4}" fill="url(#g-steel)" stroke="#555"/><circle cx="${f(M.x)}" cy="${f(M.y)}" r="${r}" fill="#EDEFF2" fill-opacity=".55" stroke="#9AA2A8"/>`
+        + `<path d="M${f(M.x - 8)} ${f(M.y + 4)} q2 -8 4 0 t4 0 t4 0 t4 0" fill="none" stroke="${g > 0.03 ? '#FFF2C0' : st.burnt ? '#333' : '#6A5A40'}" stroke-width="1.6"/>${st.burnt ? `<path d="M${f(M.x - 2)} ${f(M.y - 2)}l4 4" stroke="#111" stroke-width="2"/>` : ''}`
+        + `<ellipse cx="${f(M.x - 7)}" cy="${f(M.y - 8)}" rx="6" ry="3.5" fill="#fff" opacity=".55"/>` + halo
+        + `<text x="${f(M.x)}" y="${f(M.y + r + 15)}" text-anchor="middle" font-size="8" fill="#C9D3DA" font-family="ui-monospace,monospace">${esc(cat.short.replace('Bulb ', ''))}</text>`;
+    }
+    case 'contact': {
+      // a coil spring (battery contact) or a soldered splice
+      const fx = Math.cos(a * Math.PI / 180), fy = Math.sin(a * Math.PI / 180);
+      const bad = (st.R ?? cat.R) > 0.3 || st.open;
+      if (cat.short === 'Splice') {
+        const q = st.quality || 'good';
+        const col = q === 'good' ? '#D9DDE0' : q === 'cold' ? '#8C8F88' : '#7A5A3A';
+        return lead(A, B, 3) + `<g transform="translate(${f(M.x)} ${f(M.y)}) rotate(${f(a)})">${shadow('<rect x="-22" y="-9" width="44" height="18" rx="9"/>')}<rect x="-22" y="-9" width="44" height="18" rx="9" fill="${st.sleeve ? '#1A1A1A' : col}" stroke="#333"/>${st.sleeve ? '<rect x="-18" y="-6" width="36" height="3" rx="1.5" fill="#fff" opacity=".15"/>' : `<ellipse cx="-4" cy="-3" rx="10" ry="3" fill="#fff" opacity="${q === 'good' ? .7 : .15}"/>`}</g>`;
+      }
+      const coils = Array.from({ length: 6 }, (_, i) => `<ellipse cx="${-15 + i * 6}" cy="0" rx="4" ry="13" fill="none" stroke="${bad ? '#9AA58C' : '#C9CED3'}" stroke-width="2.4"/>`).join('');
+      return lead(A, { x: M.x - fx * 18, y: M.y - fy * 18 }, 2.4) + lead(B, { x: M.x + fx * 18, y: M.y + fy * 18 }, 2.4)
+        + `<g transform="translate(${f(M.x)} ${f(M.y)}) rotate(${f(a)})">${shadow('<rect x="-20" y="-14" width="40" height="28" rx="6"/>', 3, 5, .3)}${coils}${bad ? '<g fill="#DDE8C8" opacity=".85"><circle cx="-8" cy="-6" r="4"/><circle cx="4" cy="7" r="5"/><circle cx="10" cy="-8" r="3"/><circle cx="-2" cy="2" r="3"/></g><g fill="#6FA06A" opacity=".7"><circle cx="-6" cy="8" r="2.5"/><circle cx="8" cy="2" r="2"/></g>' : ''}</g>`;
+    }
+    case 'ctrl': {
+      return lead(A, M, 2.4) + lead(B, M, 2.4) + `<g transform="translate(${f(M.x)} ${f(M.y)})">${shadow('<rect x="-46" y="-30" width="92" height="60" rx="5"/>', 4, 7, .5)}<rect x="-46" y="-30" width="92" height="60" rx="5" fill="#E9ECEE" stroke="#777"/><rect x="-40" y="-24" width="80" height="18" rx="2" fill="#1E3A4C"/><text x="0" y="-11" text-anchor="middle" font-size="9" fill="#9FE3FF" font-family="ui-monospace,monospace">${st.on ? 'CHARGING' : 'PWM 10A'}</text>`
+        + `<text x="0" y="6" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui">SOLAR CHARGE CONTROLLER</text><g font-size="6.5" fill="#333" font-family="system-ui" text-anchor="middle"><text x="-26" y="22">PV</text><text x="0" y="22">BATT</text><text x="26" y="22">LOAD</text></g><circle cx="38" cy="-1" r="3" fill="${st.on ? '#5AE07A' : '#334'}"/></g>`;
+    }
     case 'fuse': {
       return lead(A, M, 2.2) + lead(B, M, 2.2) + shadow(`<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40"/>`)
-        + `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40" fill="url(#g-black)" stroke="#000"/><text x="${f(M.x)}" y="${f(M.y - 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ddd" font-family="system-ui">T 500mA</text><text x="${f(M.x)}" y="${f(M.y + 10)}" text-anchor="middle" font-size="8" fill="#999" font-family="system-ui">250V</text>`
+        + `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40" fill="url(#g-black)" stroke="#000"/><text x="${f(M.x)}" y="${f(M.y - 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ddd" font-family="system-ui">${cat.mark || 'T 500mA'}</text><text x="${f(M.x)}" y="${f(M.y + 10)}" text-anchor="middle" font-size="8" fill="#999" font-family="system-ui">250V</text>`
         + (st.blown ? `<circle cx="${f(M.x)}" cy="${f(M.y)}" r="40" fill="#3A1A0A" opacity=".5"/><text x="${f(M.x)}" y="${f(M.y + 26)}" text-anchor="middle" font-size="8" font-weight="900" fill="#FF8A5A" font-family="system-ui">OPEN</text>` : '');
     }
   }
@@ -215,7 +241,8 @@ export function trayArt(cat, X, Y, st = {}) {
     for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) cells.push(`<rect x="${X - 70 + i * 23.4}" y="${Y + 4 + j * 30}" width="22" height="28" fill="url(#g-pv)" stroke="#0A1230"/><path d="M${X - 70 + i * 23.4 + 7} ${Y + 4 + j * 30}v28M${X - 70 + i * 23.4 + 15} ${Y + 4 + j * 30}v28" stroke="#C9D0DC" stroke-width=".6" opacity=".7"/>`);
     return {
       svg: shadow(`<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3"/>`, 4, 7, .5) + `<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3" fill="#D5D9DE" stroke="#888"/>` + cells.join('')
-        + `<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3" fill="#fff" opacity="${f(0.05 + 0.12 * Math.min(1, (st.irr ?? 1000) / 1000))}"/>`,
+        + `<rect x="${X - 74}" y="${Y}" width="148" height="68" rx="3" fill="#fff" opacity="${f(0.05 + 0.12 * Math.min(1, (st.irr ?? 1000) / 1000))}"/>`
+        + `<rect x="${X + 22}" y="${Y + 56}" width="50" height="11" rx="2" fill="#0E1418" opacity=".8"/><text x="${X + 47}" y="${Y + 64}" text-anchor="middle" font-size="7" fill="#DDE" font-family="ui-monospace,monospace">${cat.Isc > 1 ? '20W 12V' : '1W 6V'}</text>`,
       a: { x: X - 20, y: Y + 70 }, b: { x: X, y: Y + 70 }, hit: { x: X - 74, y: Y, w: 148, h: 72 },
     };
   }
@@ -227,6 +254,44 @@ export function trayArt(cat, X, Y, st = {}) {
         + `<circle cx="${X - 30}" cy="${Y + 44}" r="13" fill="#B3261C" stroke="#5A0F0A" stroke-width="2"/><circle cx="${X - 30}" cy="${Y + 44}" r="5" fill="#3A0A06"/><circle cx="${X + 30}" cy="${Y + 44}" r="13" fill="#1A1A1A" stroke="#000" stroke-width="2"/><circle cx="${X + 30}" cy="${Y + 44}" r="5" fill="#000"/>`
         + `<circle cx="${X}" cy="${Y + 44}" r="5" fill="${on ? (st.cc ? '#FF5A3A' : '#5AE07A') : '#333'}"/><text x="${X}" y="${Y + 64}" text-anchor="middle" font-size="7" fill="#9AA6AE" font-family="system-ui">${on ? (st.cc ? 'CC' : 'CV') : 'OUT OFF'}</text>`,
       a: { x: X - 30, y: Y + 58 }, b: { x: X + 30, y: Y + 58 }, hit: { x: X - 66, y: Y + 2, w: 132, h: 70 },
+    };
+  }
+  if (k === 'xfmr') {
+    return {
+      svg: shadow(`<rect x="${X - 56}" y="${Y}" width="112" height="78" rx="6"/>`, 4, 7, .5) + `<rect x="${X - 56}" y="${Y}" width="112" height="78" rx="6" fill="#D9D4C6" stroke="#8C8676"/><rect x="${X - 44}" y="${Y + 8}" width="88" height="28" rx="3" fill="#C7C1B0"/>`
+        + `<text x="${X}" y="${Y + 20}" text-anchor="middle" font-size="9" font-weight="800" fill="#333" font-family="system-ui">CLASS 2 TRANSFORMER</text><text x="${X}" y="${Y + 31}" text-anchor="middle" font-size="7.5" fill="#444" font-family="system-ui">PRI 120V 60Hz · SEC 16V 10VA</text>`
+        + `<circle cx="${X - 20}" cy="${Y + 56}" r="8" fill="url(#g-steel)" stroke="#555"/><path d="M${X - 25} ${Y + 56}h10" stroke="#444" stroke-width="2"/><circle cx="${X + 20}" cy="${Y + 56}" r="8" fill="url(#g-steel)" stroke="#555"/><path d="M${X + 15} ${Y + 56}h10" stroke="#444" stroke-width="2"/>`
+        + `<text x="${X}" y="${Y + 60}" text-anchor="middle" font-size="7" fill="#555" font-family="system-ui">16V~</text>`,
+      a: { x: X - 20, y: Y + 64 }, b: { x: X + 20, y: Y + 64 }, hit: { x: X - 56, y: Y, w: 112, h: 80 },
+    };
+  }
+  if (k === 'chime') {
+    const ring = st.ring;
+    return {
+      svg: shadow(`<rect x="${X - 60}" y="${Y}" width="120" height="76" rx="10"/>`, 4, 7, .5) + `<rect x="${X - 60}" y="${Y}" width="120" height="76" rx="10" fill="#F2F0EA" stroke="#A9A496"/>`
+        + `<rect x="${X - 46}" y="${Y + 14}" width="92" height="9" rx="3" fill="url(#g-steel)"/><rect x="${X - 40}" y="${Y + 30}" width="80" height="9" rx="3" fill="url(#g-steel)"/><rect x="${X - 8}" y="${Y + 8}" width="16" height="40" rx="4" fill="#3A3D40" transform="${ring ? `rotate(-12 ${X} ${Y + 28})` : ''}"/>`
+        + `<text x="${X}" y="${Y + 62}" text-anchor="middle" font-size="8" fill="#555" font-family="system-ui">CHIME · 16V AC</text>`
+        + (ring ? `<g fill="none" stroke="#7FD3FF" stroke-width="2" opacity=".8"><path d="M${X + 64} ${Y + 18} q10 18 0 36"/><path d="M${X + 72} ${Y + 10} q14 26 0 52"/></g>` : ''),
+      a: { x: X - 20, y: Y + 76 }, b: { x: X + 20, y: Y + 76 }, hit: { x: X - 60, y: Y, w: 120, h: 80 },
+    };
+  }
+  if (k === 'lead12') {
+    const big = cat.Ah > 20;
+    return {
+      svg: shadow(`<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5"/>`, 4, 7, .5) + `<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5" fill="${big ? '#1E2124' : '#2A2D30'}" stroke="#000"/><rect x="${X - 62}" y="${Y + 4}" width="124" height="14" rx="5" fill="#34383C"/>`
+        + `<rect x="${X - 48}" y="${Y - 4}" width="16" height="12" rx="2" fill="#B3261C"/><rect x="${X + 32}" y="${Y - 4}" width="16" height="12" rx="2" fill="#2A2A2A" stroke="#555"/><text x="${X - 40}" y="${Y + 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#E05A4A">+</text><text x="${X + 40}" y="${Y + 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#AAB">−</text>`
+        + `<text x="${X}" y="${Y + 44}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#EEE" font-family="system-ui">${big ? '12V 45Ah · 450 CCA' : 'SLA 12V 7Ah AGM'}</text><text x="${X}" y="${Y + 58}" text-anchor="middle" font-size="7" fill="#AAB" font-family="system-ui">${big ? 'LEAD-ACID · GROUP 35' : 'Cycle 14.4–15.0V · Standby 13.5–13.8V'}</text>`
+        + (st.T > 45 ? `<rect x="${X - 62}" y="${Y + 4}" width="124" height="74" rx="5" fill="#FF5A1A" opacity="${Math.min(.5, (st.T - 45) / 80)}"/>` : ''),
+      a: { x: X - 40, y: Y + 6 }, b: { x: X + 40, y: Y + 6 }, hit: { x: X - 62, y: Y - 4, w: 124, h: 84 },
+    };
+  }
+  if (k === 'phonebat') {
+    const sw = st.swollen;
+    return {
+      svg: shadow(`<rect x="${X - 40}" y="${Y + 2}" width="80" height="86" rx="4"/>`, 4, 7, .5) + `<rect x="${X - 40}" y="${Y + 2}" width="80" height="86" rx="${sw ? 16 : 4}" fill="#B9BEC3" stroke="#666"/><rect x="${X - 36}" y="${Y + 6}" width="72" height="54" rx="2" fill="#D5D9DD"/>`
+        + `<text x="${X}" y="${Y + 22}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#333" font-family="system-ui">Li-ion Polymer</text><text x="${X}" y="${Y + 33}" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui">3.7V 3200mAh</text><text x="${X}" y="${Y + 43}" text-anchor="middle" font-size="7" fill="#333" font-family="system-ui">12.3Wh</text><text x="${X}" y="${Y + 54}" text-anchor="middle" font-size="6" fill="#A33" font-family="system-ui">Do not puncture</text>`
+        + `<rect x="${X - 14}" y="${Y + 62}" width="28" height="22" rx="2" fill="#C9822A"/><rect x="${X - 9}" y="${Y + 78}" width="18" height="8" rx="1" fill="#222"/>`,
+      a: { x: X - 30, y: Y + 88 }, b: { x: X + 30, y: Y + 88 }, hit: { x: X - 40, y: Y, w: 80, h: 92 },
     };
   }
   return { svg: '', a: { x: X, y: Y }, b: { x: X, y: Y }, hit: { x: X - 30, y: Y, w: 60, h: 60 } };
@@ -251,7 +316,7 @@ export function symbol(cat, A, B, st = {}, label = '') {
       g = `<path ${S} d="M-12 -12 L10 0 L-12 12 Z M10 -12 V12"/>` + (k === 'led' ? `<path ${S} stroke-width="1.6" d="M2 -14 l8 -9 m-4 0 h4 v4 M10 -12 l8 -9 m-4 0 h4 v4"/>` + (st.glow > 0.05 ? `<circle r="10" fill="${cat.glow}" opacity="${Math.min(.5, st.glow / 2)}"/>` : '') : ''); break;
     case 'cap': g = `<path ${S} d="M-4 -14 V14"/><path ${S} d="M7 -14 Q2 0 7 14"/><text x="-14" y="-10" font-size="11" font-weight="700" fill="#141414">+</text>`; break;
     case 'psu': g = `<circle r="15" ${S}/><text x="-5" y="-3" font-size="10" font-weight="700" fill="#141414">+</text><text x="-4" y="10" font-size="10" font-weight="700" fill="#141414">−</text>`; break;
-    case 'aa2': case 'v9': case 'li18650': case 'cell':
+    case 'aa2': case 'v9': case 'li18650': case 'cell': case 'lead12': case 'phonebat':
       g = `<path ${S} d="M-14 -14 V14 M-8 -7 V7 M2 -14 V14 M8 -7 V7"/><text x="-24" y="-10" font-size="11" font-weight="700" fill="#141414">+</text>`; break;
     case 'slide': g = st.on ? `<path ${S} d="M-14 0 H14"/><circle cx="-14" r="2.5" fill="#141414"/><circle cx="14" r="2.5" fill="#141414"/>` : `<path ${S} d="M-14 0 L12 -12"/><circle cx="-14" r="2.5" fill="#141414"/><circle cx="14" r="2.5" fill="#141414"/>`; break;
     case 'button': g = `<circle cx="-14" r="2.5" fill="#141414"/><circle cx="14" r="2.5" fill="#141414"/><path ${S} d="M-16 ${st.down ? -3 : -10} H16 M0 ${st.down ? -3 : -10} V-20 M-6 -20 H6"/>`; break;
@@ -260,7 +325,9 @@ export function symbol(cat, A, B, st = {}, label = '') {
     case 'motor': g = `<circle r="15" ${S}/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#141414" font-family="system-ui">M</text>`; break;
     case 'panel': case 'solar': g = `<circle r="16" ${S}/><path ${S} d="M-6 -9 V9 M0 -5 V5"/><path ${S} stroke-width="1.5" d="M-26 -26 l9 9 m0 -5 v5 h-5 M-18 -30 l9 9 m0 -5 v5 h-5"/>`; break;
     case 'lamp': g = `<circle r="14" ${S}/><path ${S} d="M-10 -10 L10 10 M10 -10 L-10 10"/>`; break;
-    case 'ac': g = `<circle r="15" ${S}/><path ${S} d="M-9 0 q4.5 -10 9 0 t9 0"/>`; break;
+    case 'ac': case 'xfmr': g = `<circle r="15" ${S}/><path ${S} d="M-9 0 q4.5 -10 9 0 t9 0"/>`; break;
+    case 'chime': g = `<rect x="-14" y="-12" width="28" height="24" ${S}/><path ${S} d="M-8 6 q8 -18 16 0"/>`; break;
+    case 'ctrl': g = `<rect x="-18" y="-12" width="36" height="24" ${S}/><text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#141414" font-family="system-ui">CC</text>`; break;
     case 'load': g = `<rect x="-16" y="-9" width="32" height="18" ${S}/>`; break;
     case 'contact': g = st.open ? `<path ${S} d="M-8 0 H-2 M2 0 H8"/>` : `<path ${S} d="M-8 0 H8"/>`; break;
     case 'meterA': case 'meterV': g = `<circle r="15" ${S}/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#141414" font-family="system-ui">${k === 'meterA' ? 'A' : 'V'}</text>`; break;
@@ -291,7 +358,10 @@ export function drawerIcon(cat) {
     case 'slide': return wrap(`<rect x="16" y="20" width="48" height="20" rx="2" fill="url(#g-steel)" stroke="#555"/><rect x="24" y="10" width="14" height="14" rx="2" fill="url(#g-black)"/><line x1="26" y1="40" x2="26" y2="54" stroke="#A9AEB3" stroke-width="2"/><line x1="40" y1="40" x2="40" y2="54" stroke="#A9AEB3" stroke-width="2"/><line x1="54" y1="40" x2="54" y2="54" stroke="#A9AEB3" stroke-width="2"/>`);
     case 'button': return wrap(`<rect x="22" y="16" width="36" height="28" rx="3" fill="url(#g-black)"/><rect x="32" y="6" width="16" height="12" rx="3" fill="#222"/><line x1="26" y1="44" x2="26" y2="54" stroke="#A9AEB3" stroke-width="2"/><line x1="54" y1="44" x2="54" y2="54" stroke="#A9AEB3" stroke-width="2"/>`);
     case 'buzzer': return wrap(`<rect x="20" y="8" width="40" height="34" rx="6" fill="url(#g-black)"/><line x1="34" y1="42" x2="34" y2="56" stroke="#A9AEB3" stroke-width="2"/><line x1="46" y1="42" x2="46" y2="52" stroke="#A9AEB3" stroke-width="2"/><text x="26" y="22" font-size="10" fill="#ddd" font-family="system-ui">+</text>`);
-    case 'fuse': return wrap(`<rect x="22" y="8" width="36" height="34" rx="12" fill="url(#g-black)"/><text x="40" y="29" text-anchor="middle" font-size="8" fill="#ddd" font-family="system-ui">500mA</text><line x1="32" y1="42" x2="32" y2="54" stroke="#A9AEB3" stroke-width="2"/><line x1="48" y1="42" x2="48" y2="54" stroke="#A9AEB3" stroke-width="2"/>`);
+    case 'fuse': return wrap(`<rect x="22" y="8" width="36" height="34" rx="12" fill="url(#g-black)"/><text x="40" y="29" text-anchor="middle" font-size="8" fill="#ddd" font-family="system-ui">${(cat.mark || '500mA').replace('ATO ', '')}</text><line x1="32" y1="42" x2="32" y2="54" stroke="#A9AEB3" stroke-width="2"/><line x1="48" y1="42" x2="48" y2="54" stroke="#A9AEB3" stroke-width="2"/>`);
+    case 'lamp': return wrap(`<rect x="30" y="36" width="20" height="14" fill="url(#g-steel)"/><circle cx="40" cy="22" r="15" fill="#EDEFF2" fill-opacity=".6" stroke="#9AA2A8"/><path d="M34 24 q2 -6 3 0 t3 0 t3 0" fill="none" stroke="#6A5A40" stroke-width="1.4"/>`);
+    case 'contact': return wrap(cat.short === 'Splice' ? `<line x1="4" y1="28" x2="76" y2="28" stroke="#C88A4A" stroke-width="3"/><rect x="26" y="20" width="28" height="16" rx="8" fill="#D9DDE0"/>` : Array.from({ length: 6 }, (_, i) => `<ellipse cx="${22 + i * 7}" cy="28" rx="4.5" ry="14" fill="none" stroke="#C9CED3" stroke-width="2.4"/>`).join(''));
+    case 'ctrl': return wrap(`<rect x="10" y="8" width="60" height="40" rx="4" fill="#E9ECEE" stroke="#777"/><rect x="16" y="13" width="48" height="12" rx="2" fill="#1E3A4C"/><text x="40" y="22" text-anchor="middle" font-size="7" fill="#9FE3FF" font-family="ui-monospace,monospace">PWM 10A</text>`);
     case 'wire': return wrap(`<path d="M10 40 Q40 0 70 40" fill="none" stroke="#8E1410" stroke-width="6" stroke-linecap="round"/><path d="M10 40 Q40 0 70 40" fill="none" stroke="#D2281E" stroke-width="4" stroke-linecap="round"/><line x1="4" y1="46" x2="10" y2="40" stroke="#A9AEB3" stroke-width="2.4"/><line x1="70" y1="40" x2="76" y2="46" stroke="#A9AEB3" stroke-width="2.4"/>`);
     case 'aa2': return wrap(`<rect x="6" y="10" width="68" height="38" rx="4" fill="#151617"/><rect x="10" y="13" width="56" height="15" rx="3" fill="url(#g-cellgreen)"/><rect x="14" y="30" width="56" height="15" rx="3" fill="url(#g-cellgreen)"/><text x="38" y="24" text-anchor="middle" font-size="7" fill="#fff" font-family="system-ui">AA 1.5V</text>`);
     case 'v9': return wrap(`<rect x="24" y="8" width="32" height="44" rx="3" fill="url(#g-cellblue)"/><rect x="24" y="36" width="32" height="16" fill="#D7DCE0"/><text x="40" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="system-ui">9V</text><rect x="28" y="2" width="24" height="7" rx="1" fill="#111"/>`);

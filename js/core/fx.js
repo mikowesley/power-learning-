@@ -120,4 +120,5 @@ export function benchSound(kind) {
   else if (kind === 'click') tone(1800, 0.015, 'square', 0.05);
   else if (kind === 'beep') tone(2700, 0.12, 'square', 0.05);
   else if (kind === 'hiss') noise(1.2, 0.12, 0, 3000);
+  else if (kind === 'ding') { tone(659, 0.9, 'sine', 0.12); tone(523, 1.1, 'sine', 0.12, 0.55); }
 }
