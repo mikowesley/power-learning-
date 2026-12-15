@@ -2,9 +2,9 @@
 export const STAGE2 = [
   {
     id: 5, stage: 2, title: 'The outlet in your wall', e: '🔌', zoom: 'house',
-    intro: 'Zoom out! 🔍 We\'re leaving the battery behind and heading into your walls. First stop: that little face on the wall. 🔌',
+    intro: 'Zoom out. 🔍 We\'re leaving the battery behind and heading into your walls. First stop: that little face on the wall. 🔌',
     cards: [
-      { title: '120 volts of push', visual: 'outlet', text: 'A standard US [[outlet]] gives about 120 [[volts]]. That\'s 80 times a AA battery! Big appliances like clothes dryers and electric stoves use special 240-volt outlets.', ce: '🚰', compare: '120 V is a strong garden hose. 240 V is the fire hose for big jobs.' },
+      { title: '120 volts of push', visual: 'outlet', text: 'A standard US [[outlet]] gives about 120 [[volts]]. That\'s 80 times a AA battery. Big appliances like clothes dryers and electric stoves use special 240-volt outlets.', ce: '🚰', compare: '120 V is a strong garden hose. 240 V is the fire hose for big jobs.' },
       { title: 'AC: the back-and-forth', visual: 'acdc', text: 'Wall power is [[AC]], alternating current. Electrons don\'t race around the house. They wiggle back and forth, flipping direction 60 times every second (60 [[hertz]]).', compare: 'Like a saw cutting wood. It only moves back and forth, but it still gets the job done.' },
       { title: 'DC: one way only', visual: 'dc', text: 'Batteries make [[DC]], direct current, which flows in one direction only. Phones, laptops, LEDs and solar panels all run on DC.' },
       { title: 'So why the little box?', visual: 'charger', text: 'The grid uses AC because its voltage is easy to raise and lower with [[transformers]], which is great for sending power far. Your charger turns 120 V AC into low-voltage DC for your phone.', compare: 'The charger is a translator. It speaks "wall" on one side and "phone" on the other.' },
@@ -42,7 +42,7 @@ export const STAGE2 = [
         ex: 'The round hole is ground. It gives stray electricity a safe path so a fault trips the breaker instead of shocking you.',
         alt: 'Think of ground as an emergency exit. If electricity goes somewhere it shouldn\'t, ground gives it a safe way out.' },
     ],
-    mission: { title: 'Outlet safari', text: 'Find an outlet with TEST and RESET buttons (a GFCI). Look in the kitchen, bathroom or outside. Then find the biggest plug in your home, like a dryer or stove plug. Just look, don\'t unplug!', tip: 'Check a laptop charger\'s label: "Input: AC 100-240V" and "Output: DC 20V". AC goes in, DC comes out!' },
+    mission: { title: 'Outlet safari', text: 'Find an outlet with TEST and RESET buttons (a GFCI). Look in the kitchen, bathroom or outside. Then find the biggest plug in your home, like a dryer or stove plug. Just look, don\'t unplug.', tip: 'Check a laptop charger\'s label: "Input: AC 100-240V" and "Output: DC 20V". AC goes in, DC comes out.' },
   },
   {
     id: 6, stage: 2, title: 'Inside your walls', e: '🧰', zoom: 'house',
@@ -52,15 +52,15 @@ export const STAGE2 = [
       { title: 'Three wires', visual: 'wires3', text: 'Each circuit has a black [[hot wire]] bringing power, a white [[neutral wire]] carrying it back, and a bare or green [[ground wire]] for safety. The copper is wrapped in plastic, an [[insulator]].' },
       { title: 'The breaker: your bodyguard', visual: 'breaker', text: 'Each circuit has a [[breaker]], usually 15 or 20 amps. Too much current makes wires hot. So the breaker [[trips|trip]] and cuts the power before a fire can start.', compare: 'A bouncer at a club. Too many people (amps) and the door slams shut.' },
       { title: 'Fuses and grounding', visual: 'fuse', text: 'Older homes use [[fuses]]: a thin metal strip that melts if the current gets too high. [[Grounding]] gives stray electricity a safe road into the earth instead of through you.' },
-      { title: 'The amp math', visual: 'ampmath', text: '**Amps = watts ÷ volts.** A 1,500 W space heater on 120 V pulls 12.5 amps. Add a 1,200 W microwave on the same 15-amp circuit and that\'s 22.5 amps. Click! Tripped.' },
+      { title: 'The amp math', visual: 'ampmath', text: '**Amps = watts ÷ volts.** A 1,500 W space heater on 120 V pulls 12.5 amps. Add a 1,200 W microwave on the same 15-amp circuit and that\'s 22.5 amps. Click. Tripped.' },
     ],
-    facts: ["Thin 14-gauge wire is used for 15-amp circuits. Thicker 12-gauge wire handles 20 amps. That's why you can't just swap in a bigger breaker!", "The National Electrical Code, the rulebook US electricians follow, was first published in 1897 and is updated every 3 years.", "Many US homes built from about 1965 to 1973 used aluminum wiring, which can overheat at connections if not repaired properly.", "Some US homes built before the 1930s still have \"knob and tube\" wiring with no ground wire at all.", "AFCI breakers, required in US bedrooms and many other rooms, can tell a dangerous spark apart from a normal switch click.", "Many newer US homes have a 200-amp main breaker. Older homes often have 100 amps, which can be tight for an EV charger.", "A small overload can take minutes to trip a breaker, but a short circuit trips it almost instantly."],
+    facts: ["Thin 14-gauge wire is used for 15-amp circuits. Thicker 12-gauge wire handles 20 amps. That's why you can't just swap in a bigger breaker.", "The National Electrical Code, the rulebook US electricians follow, was first published in 1897 and is updated every 3 years.", "Many US homes built from about 1965 to 1973 used aluminum wiring, which can overheat at connections if not repaired properly.", "Some US homes built before the 1930s still have \"knob and tube\" wiring with no ground wire at all.", "AFCI breakers, required in US bedrooms and many other rooms, can tell a dangerous spark apart from a normal switch click.", "Many newer US homes have a 200-amp main breaker. Older homes often have 100 amps, which can be tight for an EV charger.", "A small overload can take minutes to trip a breaker, but a short circuit trips it almost instantly."],
     takeaway: 'Power enters at the meter, then the breaker box splits it into circuits. Breakers (or fuses) cut power when too many amps would overheat the wires. Ground is the safety path.',
     challenge: {
-      type: 'breaker', title: 'Don\'t trip the breaker!',
+      type: 'breaker', title: 'Don\'t trip the breaker.',
       rounds: [
-        { text: 'Thanksgiving morning! 🦃 The kitchen has <b>two 20-amp circuits</b>. Plug in everything without tripping a breaker.', circuits: [{ e: '🍳', n: 'Kitchen circuit 1', max: 20 }, { e: '🥘', n: 'Kitchen circuit 2', max: 20 }], apps: ['microwave', 'toaster', 'coffee', 'blender'], win: 'Breakfast is saved! US code requires at least two 20-amp circuits for kitchen counters for exactly this reason.' },
-        { text: 'Now the rest of the house. The bathroom has a <b>20-amp</b> circuit. The bedroom and living room each have <b>15 amps</b>.', circuits: [{ e: '🛁', n: 'Bathroom', max: 20 }, { e: '🛏️', n: 'Bedroom', max: 15 }, { e: '🛋️', n: 'Living room', max: 15 }], apps: ['dryer', 'heater', 'vacuum', 'tv', 'console', 'lamp'], win: 'Lights on, nothing tripped! Spreading big loads across circuits is exactly what electricians plan for.' },
+        { text: 'Thanksgiving morning. 🦃 The kitchen has <b>two 20-amp circuits</b>. Plug in everything without tripping a breaker.', circuits: [{ e: '🍳', n: 'Kitchen circuit 1', max: 20 }, { e: '🥘', n: 'Kitchen circuit 2', max: 20 }], apps: ['microwave', 'toaster', 'coffee', 'blender'], win: 'Breakfast is saved. US code requires at least two 20-amp circuits for kitchen counters for exactly this reason.' },
+        { text: 'Now the rest of the house. The bathroom has a <b>20-amp</b> circuit. The bedroom and living room each have <b>15 amps</b>.', circuits: [{ e: '🛁', n: 'Bathroom', max: 20 }, { e: '🛏️', n: 'Bedroom', max: 15 }, { e: '🛋️', n: 'Living room', max: 15 }], apps: ['dryer', 'heater', 'vacuum', 'tv', 'console', 'lamp'], win: 'Lights on, nothing tripped. Spreading big loads across circuits is exactly what electricians plan for.' },
       ],
     },
     quiz: [
@@ -69,7 +69,7 @@ export const STAGE2 = [
         alt: 'It\'s a bouncer. When too many amps try to crowd onto a circuit, it shuts the door.' },
       { q: 'A 1,500 W heater and a 1,200 W microwave run on one 15-amp, 120-volt circuit. What happens?', o: ['The breaker trips (22.5 amps is too many)', 'Everything works, since each one is under 15 amps', 'Each gets half power', 'The heater runs, but the microwave won\'t start'], a: 0,
         ex: '2,700 W ÷ 120 V = 22.5 A. That\'s over 15 A, so the breaker trips.',
-        alt: 'Each appliance pulls amps like people walking through a door. 12.5 + 10 = 22.5 people for a door built for 15. Jam!' },
+        alt: 'Each appliance pulls amps like people walking through a door. 12.5 + 10 = 22.5 people for a door built for 15. Jam.' },
       { q: 'What is the ground wire for?', o: ['Giving stray electricity a safe path to the earth', 'Bringing power into the house', 'Carrying the normal return current', 'Making appliances use less power'], a: 0,
         ex: 'Ground is a safety path. If a hot wire touches metal, current flows to ground and trips the breaker instead of shocking you.',
         alt: 'Ground is like a storm drain. When water (electricity) spills where it shouldn\'t, the drain carries it safely away.' },
@@ -87,7 +87,7 @@ export const STAGE2 = [
   },
   {
     id: 7, stage: 2, title: 'Your electric bill', e: '🧾', zoom: 'house',
-    intro: 'Every month, a bill shows up. Today we crack the code. 🕵️ And we hunt down the <b>energy hog</b> in your house!',
+    intro: 'Every month, a bill shows up. Today we crack the code. 🕵️ And we hunt down the <b>energy hog</b> in your house.',
     cards: [
       { title: 'Watts vs. kilowatt-hours', visual: 'speedmiles', text: '[[Watts]] tell you how fast energy is used right now. A [[kilowatt-hour]] (kWh) is how much you used over time: 1,000 watts for 1 hour.', compare: 'Watts are your car\'s speed. Kilowatt-hours are the miles you drove.' },
       { title: 'What you pay for', visual: 'meter', text: 'Your [[electric meter]] counts kWh. The [[utility]] charges a [[rate]] per kWh. The US average was about 17 cents in 2025. It ranges from around 11¢ in the cheapest states to around 40¢ in Hawaii.' },
@@ -129,13 +129,13 @@ export const STAGE2 = [
         ex: '10 × $0.17 = $1.70.',
         alt: 'Each kWh is a 17-cent candy bar. Ten candy bars = $1.70.' },
     ],
-    mission: { title: 'Bill detective', text: 'Find your electric bill (paper or in your utility\'s app). Find 3 things: kWh used, the fixed customer charge, and your price per kWh (or total ÷ kWh). Are you above or below the 860 kWh average?', tip: 'Many utility apps show usage hour by hour. See if you can spot when your AC or heat kicks on!' },
+    mission: { title: 'Bill detective', text: 'Find your electric bill (paper or in your utility\'s app). Find 3 things: kWh used, the fixed customer charge, and your price per kWh (or total ÷ kWh). Are you above or below the 860 kWh average?', tip: 'Many utility apps show usage hour by hour. See if you can spot when your AC or heat kicks on.' },
   },
   {
     id: 8, stage: 2, title: 'Safety', e: '⛑️', zoom: 'house',
     intro: 'Electricity is amazing, but it doesn\'t give second chances. Let\'s learn how the pros stay safe. ⛑️',
     cards: [
-      { title: 'Why it\'s dangerous', visual: 'body', text: 'Your body conducts electricity. It\'s mostly salty water! If you become part of a circuit, current flows through you. Just a tenth of an amp through the chest can stop a heart.', compare: 'You become the shortcut in a short circuit. Nobody wants to be the shortcut.' },
+      { title: 'Why it\'s dangerous', visual: 'body', text: 'Your body conducts electricity. It\'s mostly salty water. If you become part of a circuit, current flows through you. Just a tenth of an amp through the chest can stop a heart.', compare: 'You become the shortcut in a short circuit. Nobody wants to be the shortcut.' },
       { title: 'Water + electricity = 🚫', visual: 'gfci', text: 'Water helps current flow into you. That\'s why kitchens, bathrooms, garages and outdoor outlets need [[GFCI]] outlets. They cut power in a split second if current leaks somewhere it shouldn\'t.' },
       { title: 'Home safety rules', visual: 'strips', text: 'Don\'t overload power strips or plug strips into each other. Replace frayed cords. Pull plugs by the plug, not the cord. Keep cords out from under rugs, where they can overheat unseen.' },
       { title: 'Outside safety', visual: 'downline', text: 'Stay far from power lines. Never fly kites or drones near them. If a line is down, treat it as live: stay at least 35 feet away and call 911 and your utility.' },
@@ -160,7 +160,7 @@ export const STAGE2 = [
           { e: '🧤', t: 'Put on safety glasses and insulated gloves', why: 'PPE first, before going near anything electrical.' },
           { e: '🔌', t: 'Turn off the circuit\'s breaker', why: 'Cut the power at the panel.' },
           { e: '🔒', t: 'Lock and tag the breaker', why: 'Lockout/tagout: nobody can flip it back on by accident.' },
-          { e: '🧪', t: 'Test the wires with a voltage tester', why: 'Never trust the label on a breaker. Test, every time!' },
+          { e: '🧪', t: 'Test the wires with a voltage tester', why: 'Never trust the label on a breaker. Test, every time.' },
           { e: '🔧', t: 'Do the repair', why: 'Only now is it safe to work.' },
         ] },
       ],
@@ -174,12 +174,12 @@ export const STAGE2 = [
         alt: 'A downed line can energize the ground around it. The safest move is distance plus a phone call.' },
       { q: 'A pro turned off the breaker. What do they do before touching the wires?', o: ['Test the wires with a voltage tester', 'Nothing, it\'s safe once the breaker is off', 'Touch the wire quickly with the back of a hand', 'Turn the light switch off too'], a: 0,
         ex: 'Breakers can be mislabeled. Pros always test before they touch.',
-        alt: 'Like checking that the stove is really off before you clean it. Trust, but verify!' },
+        alt: 'Like checking that the stove is really off before you clean it. Trust, but verify.' },
       { q: 'Why can electricity flow through your body?', o: ['Your body is mostly salty water, which conducts', 'Skin is a good conductor, but the inside of the body isn\'t', 'Only if you\'re standing in water', 'It can\'t, people are insulators'], a: 0,
         ex: 'The salty water in your body conducts electricity. Wet skin makes it even easier.',
         alt: 'Salt water is a conductor, and you\'re a walking bag of salt water. That\'s why water and electricity don\'t mix.' },
     ],
     mission: { title: 'GFCI check', text: 'Find a GFCI outlet (TEST and RESET buttons) in your kitchen or bathroom. Press TEST: it should click and cut power. Then press RESET to turn it back on.', tip: 'Manufacturers recommend testing GFCIs once a month. If it doesn\'t click off, tell your landlord or an electrician.' },
-    cliff: { next: 'Where power comes from', e: '🏭', text: 'Your house is wired and safe. But where does the power actually COME from? Giant spinning magnets, rushing rivers, sunlight and splitting atoms. Plus: your very own power plant unlocks in My Power!', unlocks: ['🏭 Your own power plant (My Power → My plant)', '🧲 Spin a generator with your finger', '⚡ Build America\'s power mix', '🏠 House Lab sandbox'] },
+    cliff: { next: 'Where power comes from', e: '🏭', text: 'Your house is wired and safe. But where does the power actually COME from? Giant spinning magnets, rushing rivers, sunlight and splitting atoms. Plus: your very own power plant unlocks in My Power.', unlocks: ['🏭 Your own power plant (My Power → My plant)', '🧲 Spin a generator with your finger', '⚡ Build America\'s power mix', '🏠 House Lab sandbox'] },
   },
 ];

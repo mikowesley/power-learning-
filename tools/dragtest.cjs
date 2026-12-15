@@ -27,7 +27,7 @@ const OUT = process.env.OUT || '.';
   const status = () => p.locator('.statusline').first().textContent();
   async function toChallenge(id) {
     await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(900);
-    await p.locator('button', { hasText: "Let's go" }).click();
+    await p.locator('button', { hasText: /^Start$/ }).click();
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(400); }
   }
   // ---- Level 1 ----

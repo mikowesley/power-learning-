@@ -27,7 +27,7 @@ export const GLOSSARY = {
   'switch': { t: 'Switch', fr: 'interrupteur', d: 'A part that opens or closes a gap in a circuit, turning things off or on.' },
   'series circuit': { t: 'Series circuit', fr: 'circuit en série', d: 'Parts connected in one single loop. If one part breaks, everything stops.' },
   'parallel circuit': { t: 'Parallel circuit', fr: 'circuit en parallèle', d: 'Parts connected on separate side-by-side paths. If one breaks, the others keep working. Houses are wired this way.' },
-  'short circuit': { t: 'Short circuit', fr: 'court-circuit', d: 'An accidental shortcut that lets electricity skip the device and rush back with almost nothing to slow it. Huge current, lots of heat. Dangerous!' },
+  'short circuit': { t: 'Short circuit', fr: 'court-circuit', d: 'An accidental shortcut that lets electricity skip the device and rush back with almost nothing to slow it. Huge current, lots of heat. Dangerous.' },
   'conductor': { t: 'Conductor', fr: 'conducteur', d: 'A material electricity flows through easily, like copper, aluminum, other metals, and water with stuff dissolved in it.' },
   'insulator': { t: 'Insulator', fr: 'isolant', d: 'A material electricity can\'t flow through easily, like rubber, plastic, glass and dry wood. Used to cover wires.' },
   'resistance': { t: 'Resistance', fr: 'résistance', d: 'How much something slows down the flow of electricity. Measured in ohms (Ω).', e: 'Like a narrow spot in a pipe that slows the water.' },

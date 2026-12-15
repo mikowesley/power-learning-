@@ -2,7 +2,7 @@
 export const STAGE5 = [
   {
     id: 17, stage: 5, title: 'How power companies work', e: '🏢', zoom: 'business',
-    intro: 'Final zoom! 🔍 Behind every outlet is a business. Let\'s follow the money. 💵',
+    intro: 'Final zoom. 🔍 Behind every outlet is a business. Let\'s follow the money. 💵',
     cards: [
       { title: 'Three jobs', visual: 'threejobs', text: 'The power business has three parts: [[generation]] (making power), [[transmission]] (moving it long distances) and [[distribution]] (delivering it to your door). Some companies do all three. Others do just one.' },
       { title: 'Who owns your utility?', visual: 'owners', text: '[[Investor-owned utilities|investor-owned utility]], owned by shareholders, serve most Americans. Others are [[co-ops]], owned by their members, or [[city-owned utilities|municipal utility]].' },
@@ -40,7 +40,7 @@ export const STAGE5 = [
         ex: 'FERC handles the big, cross-state stuff. States handle your local rates.',
         alt: 'FERC is the referee for the highway system of power. States referee the local streets.' },
     ],
-    mission: { title: 'Know your utility', text: 'Find your utility\'s name on your bill. Is it investor-owned, a co-op or city-owned? Then search the news for its latest "rate case." Did it ask to raise prices?', tip: 'Your state commission\'s website lists open rate cases. Anyone can send public comments!' },
+    mission: { title: 'Know your utility', text: 'Find your utility\'s name on your bill. Is it investor-owned, a co-op or city-owned? Then search the news for its latest "rate case." Did it ask to raise prices?', tip: 'Your state commission\'s website lists open rate cases. Anyone can send public comments.' },
   },
   {
     id: 18, stage: 5, title: 'Small power businesses', e: '🌞', zoom: 'business',
@@ -50,7 +50,7 @@ export const STAGE5 = [
       { title: 'Selling the power', visual: 'selling', text: 'Options: [[net metering]] (credits at about the retail price, where states allow it), [[net billing]] (lower credits for exports, like California since 2023), a [[PPA]] (a fixed price for 10 to 25 years), or [[PURPA]] contracts with the utility for qualifying small producers.' },
       { title: 'The steps', visual: 'steps', text: 'Find a site → check the grid connection → get [[permits]] and apply to interconnect → sign customers or a PPA → get financing → build → utility inspection and [[Permission to Operate|PTO]]. Rooftop jobs take weeks to months. Solar farms can wait years in the [[interconnection queue]].' },
       { title: 'The money math', visual: 'payback', text: '[[Upfront cost|capex]]: home rooftop quotes ran about $2.50 to $3 per watt in 2026; big solar farms cost roughly $1 to $1.50 per watt. Then [[operating costs|opex]]. [[Revenue]] = kWh sold × price. [[Payback|payback period]] = upfront cost ÷ yearly profit.' },
-      { title: 'Incentives changed in 2025', visual: 'incentives', text: 'The 30% federal homeowner solar [[tax credit]] ended after 2025. Business solar and wind projects that didn\'t start construction by July 4, 2026 must be running by the end of 2027 to get the [[business credit|ITC]]. Battery storage credits last longer. Rules keep changing, so always check with a tax pro!' },
+      { title: 'Incentives changed in 2025', visual: 'incentives', text: 'The 30% federal homeowner solar [[tax credit]] ended after 2025. Business solar and wind projects that didn\'t start construction by July 4, 2026 must be running by the end of 2027 to get the [[business credit|ITC]]. Battery storage credits last longer. Rules keep changing, so always check with a tax pro.' },
     ],
     facts: ["Since the homeowner credit ended, more companies own the panels themselves and lease them or sell the power to homeowners, because businesses can still use some credits.", "Minnesota and New York are national leaders in community solar.", "DSIRE, a free database run by North Carolina State University, tracks clean energy incentives in every state.", "Many farmers lease land to solar developers, earning steady rent per acre for 20 years or more.", "The Bureau of Labor Statistics lists solar installer as one of the fastest-growing US jobs.", "PURPA, passed in 1978 after the energy crisis, opened the door for small independent power producers.", "Some US cities can approve rooftop solar permits instantly using SolarAPP+, a free tool built by a US national lab."],
     takeaway: 'Small power businesses sell power or savings through net metering, PPAs or community solar. Success = good sun + good deal + controlled costs. Payback = upfront cost ÷ yearly profit. Check incentive rules, they change.',
@@ -65,7 +65,7 @@ export const STAGE5 = [
           { e: '🤝', t: 'Sign customers or a PPA', why: 'Banks want to see who will buy the power.' },
           { e: '🏦', t: 'Get financing', why: 'Loans and investors pay the upfront cost.' },
           { e: '🏗️', t: 'Build it', why: 'Panels, racks, inverters, wiring.' },
-          { e: '✅', t: 'Pass inspection and get Permission to Operate', why: 'Now you can switch on and start earning!' },
+          { e: '✅', t: 'Pass inspection and get Permission to Operate', why: 'Now you can switch on and start earning.' },
         ] },
       ],
     },
@@ -91,7 +91,7 @@ export const STAGE5 = [
     cards: [
       { title: 'Your mission', visual: 'mission', text: 'You start a small solar company with $1.5 million from investors. You can build rooftop systems, a [[community solar]] farm, grid batteries and a hospital [[microgrid]].' },
       { title: 'Every year', visual: 'year', text: 'Each year brings a surprise: hailstorms, heat waves, rule changes, blackouts... and an [[AI]] [[data center]] moving to town that needs clean power day AND night. Then you decide what to build.' },
-      { title: 'How to win', visual: 'win', text: 'Grow your company\'s value to $5 million in 8 years without running out of cash. Tips: build early so projects earn longer, pair [[batteries|battery storage]] with solar, and keep the lights on!' },
+      { title: 'How to win', visual: 'win', text: 'Grow your company\'s value to $5 million in 8 years without running out of cash. Tips: build early so projects earn longer, pair [[batteries|battery storage]] with solar, and keep the lights on.' },
     ],
     facts: ["Independent power producers build and sell electricity without owning the local wires. Thousands operate across the US.", "Tech companies are some of the biggest US buyers of clean energy, often through long PPAs.", "Many solar farms are owned by investors who never touch a panel. Developers often sell finished projects to them.", "Microgrids keep some hospitals, military bases and college campuses running during outages.", "US grid connection queues have held more than 2,000 gigawatts of proposed projects, mostly solar, batteries and wind.", "Banks like long contracts. A 20-year PPA with a strong buyer makes a solar project much easier to finance."],
     takeaway: 'A power business wins by building the right projects early, pairing solar with storage, signing good long-term deals, managing debt, and being ready when the grid needs help.',

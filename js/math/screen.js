@@ -22,7 +22,7 @@ export function mathScreen(view, id) {
   const all = LEVELS.filter(l => MATH[l.id] && !l.soon);
   const n = all.filter(l => mathDone(l.id)).length;
   view.append(h('h1', '🧮 Math cards'),
-    say(`Optional! Each level has a Math card: the real formula, a worked example and 2 number questions. Solve one for <b>+${MATH_COINS} coins</b>. Do them all for the <b>Math Whiz</b> badge.`, 'happy', 52),
+    say(`Optional. Each level has a Math card: the real formula, a worked example and 2 number questions. Solve one for <b>+${MATH_COINS} coins</b>. Do them all for the <b>Math Whiz</b> badge.`, 'happy', 52),
     h('div.card', h('div.row', { style: { justifyContent: 'space-between' } }, h('b', 'Cards solved'), h('span.small.muted', `${n} of ${all.length}`)), h('div.bar', h('i', { style: { width: Math.round(100 * n / all.length) + '%' } }))),
     h('div.list', { style: { marginTop: '10px' } }, all.map(l => {
       const open = levelDone(l.id);
@@ -51,7 +51,7 @@ function card(view, id, inSheet) {
       closed = true; answered++; if (ok) right++;
       inp.disabled = true; btn.remove();
       fb.className = 'statusline ' + (ok ? 'ok' : 'info');
-      fb.innerHTML = (ok ? '✅ Yes! ' : '💡 Answer: ') + rich(q.how);
+      fb.innerHTML = (ok ? '✅ Yes. ' : '💡 Answer: ') + rich(q.how);
       if (answered === M.qs.length) finish();
     };
     btn.onclick = () => {

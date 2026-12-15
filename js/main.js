@@ -1,7 +1,6 @@
-import { h, toast, sheet, closeSheet, modal } from './core/ui.js';
+import { h, toast, sheet, closeSheet, modal, icon } from './core/ui.js';
 import { S, save, on, rankInfo, streakNow, dueReviews, mistakeList, today, addCoins } from './core/store.js';
-import { sfx, confetti, buzz } from './core/fx.js';
-import { say, sparky } from './core/mascot.js';
+import { sfx, buzz } from './core/fx.js';
 import { QBANK } from './data/levels.js';
 
 window.APP_VERSION = '1.0.0';
@@ -12,33 +11,32 @@ const tabbar = document.getElementById('tabbar');
 export function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 
 const TABS = [
-  ['#/map', '🗺️', 'Journey'], ['#/workshop', '🛠️', 'Workshop'], ['#/feed', '📰', 'Feed'], ['#/review', '🧠', 'Review'], ['#/power', '🏗️', 'Power'], ['#/more', '☰', 'More'],
+  ['#/map', 'map', 'Journey'], ['#/workshop', 'meter', 'Workshop'], ['#/feed', 'news', 'Feed'], ['#/review', 'review', 'Review'], ['#/power', 'factory', 'Power'], ['#/more', 'menu', 'More'],
 ];
 
 function drawTop() {
   const st = streakNow();
   const r = rankInfo();
-  const fs = 1 + Math.min(st.count, 30) / 30 * 0.6;
   topbar.innerHTML = '';
   topbar.append(
-    h('button.chip', { 'aria-label': 'Streak', onclick: streakSheet }, h('span.flame' + (st.alive ? '' : '.out'), { style: { '--fs': fs, fontSize: (1.1 * fs) + 'rem' } }, '🔥'), String(st.count)),
-    h('button.rankbox', { 'aria-label': 'Rank', onclick: () => go('#/ranks') }, h('div.rankname', `${r.rank.e} ${r.rank.name}`), h('div.bar', h('i', { style: { width: (r.pct * 100) + '%' } }))),
-    h('button.chip#coinchip', { 'aria-label': 'Coins', onclick: () => go('#/power') }, '🪙', String(S.coins)));
+    h('button.chip', { 'aria-label': 'Streak', onclick: streakSheet }, h('span.flame' + (st.alive ? '' : '.out'), icon('flame')), String(st.count)),
+    h('button.rankbox', { 'aria-label': 'Rank', onclick: () => go('#/ranks') }, h('div.rankname', r.rank.name), h('div.bar', h('i', { style: { width: (r.pct * 100) + '%' } }))),
+    h('button.chip#coinchip', { 'aria-label': 'Coins', onclick: () => go('#/power') }, icon('coin'), String(S.coins)));
 }
 function drawTabs(active) {
   const n = dueReviews(QBANK).length + mistakeList(QBANK).length;
   tabbar.innerHTML = '';
   TABS.forEach(([href, e, label]) => tabbar.appendChild(h('button.tab' + (active === href ? '.on' : ''), { onclick: () => { sfx('tap'); go(href); } },
-    h('span.ti', e), label, href === '#/review' && n ? h('span.badge', String(n)) : null)));
+    h('span.ti', icon(e)), label, href === '#/review' && n ? h('span.badge', String(n)) : null)));
 }
 
 function streakSheet() {
   const st = streakNow();
   sfx('tap');
   sheet(h('div.stack.center',
-    h('div', { style: { fontSize: (3 + Math.min(st.count, 30) / 10) + 'rem' } }, st.alive ? '🔥' : '🕯️'),
-    h('h2', st.count ? `${st.count}-day streak!` : 'Light your flame!'),
-    h('p.muted', st.playedToday ? 'You\'ve learned something today. Your flame grows every day you play.' : 'Do any lesson, review, daily challenge or a few Feed cards today to grow your flame.'),
+    h('div', { style: { color: st.alive ? 'var(--orange)' : 'var(--dim)' } }, icon('flame', 'big')),
+    h('h2', st.count ? `${st.count}-day streak!` : 'Start a streak'),
+    h('p.muted', st.playedToday ? 'You studied today. The streak counts every day you study.' : 'Do any lesson, review, daily challenge or a few Feed cards today to keep your streak.'),
     h('div.card', h('b', `🛡️ Streak shields: ${S.streak.shields}`), h('p.small.muted', { style: { margin: '4px 0 0' } }, 'Miss one day? A shield saves your streak automatically. Earn a new shield every 7 days in a row (you can hold 2).')),
     h('p.small.muted', `Best streak: ${S.streak.best} days`),
     h('button.btn', { onclick: () => { closeSheet(); go('#/daily'); } }, 'Open the 14-day calendar')));
@@ -99,18 +97,10 @@ window.addEventListener('hashchange', route);
 // global celebrations
 on('stats', () => { if (!document.body.classList.contains('fullscreen')) drawTop(); else drawTop(); });
 on('review', () => drawTabs(TAB_OF[(location.hash.split('/')[1]) || 'map']));
-// Inside the Workshop (body.shop) there are no mascots or emoji: badges show as a plain note and a
-// rank-up waits until the player leaves the bench.
-const inShop = () => document.body.classList.contains('shop');
-on('badge', b => { setTimeout(() => { toast(inShop() ? `<div><div class="small muted">New badge</div>${b.n}</div>` : `<span style="font-size:1.8rem">${b.e}</span><div><div class="small muted">New badge!</div>${b.n}</div>`, 3500); sfx('coin'); buzz([15, 30, 15]); }, 600); });
-let pendingRank = null;
-function showRank(r) {
-  sfx('levelup'); confetti(180); buzz([40, 60, 40, 60, 100]);
-  const close = modal(h('div.stack', h('div.rarity', { style: { color: 'var(--yellow)' } }, 'Rank up!'), h('div', { style: { fontSize: '4.5rem' } }, r.e), h('h1', r.name), say('You\'re getting seriously electric. ⚡', 'party', 50), h('button.btn', { onclick: () => close() }, 'Let\'s keep going!')));
-}
-on('rankup', r => { setTimeout(() => { if (inShop()) pendingRank = r; else showRank(r); }, 1200); });
-window.addEventListener('hashchange', () => setTimeout(() => { if (pendingRank && !inShop()) { const r = pendingRank; pendingRank = null; showRank(r); } }, 600));
-on('played', d => { if (d.msg === 'shield') setTimeout(() => toast('🛡️ A streak shield saved your flame! Welcome back.', 3500), 900); });
+// Badges and new ranks show as a small plain note at the top, never a pop-up over the work.
+on('badge', b => { setTimeout(() => { toast(`<div><div class="small muted">New badge</div>${b.n}</div>`, 3500); sfx('coin'); buzz(15); }, 600); });
+on('rankup', r => { setTimeout(() => { sfx('levelup'); buzz(20); toast(`<div><div class="small muted">New rank</div>${r.name}</div>`, 4000); }, 1200); });
+on('played', d => { if (d.msg === 'shield') setTimeout(() => toast('A streak shield kept your streak going. Welcome back.', 3500), 900); });
 
 // welcome back: gentle bonus, never guilt
 function welcomeBack() {
@@ -121,8 +111,8 @@ function welcomeBack() {
   addCoins(20);
   setTimeout(() => {
     sfx('coin');
-    const close = modal(h('div.stack', sparky('party', 100), h('h2', `Welcome back${S.name ? ', ' + S.name : ''}! 👋`), h('p', 'I missed you! Here\'s a little welcome-back gift.'), h('div.bigstat', '+20 🪙'),
-      h('p.small.muted', 'Pick up right where you left off. Even one 2-minute lesson counts.'), h('button.btn', { onclick: () => close() }, 'Let\'s go!')));
+    const close = modal(h('div.stack', h('h2', `Welcome back${S.name ? ', ' + S.name : ''}`), h('p', '+20 coins for coming back.'),
+      h('p.small.muted', 'Pick up right where you left off. Even one 2-minute lesson counts.'), h('button.btn', { onclick: () => close() }, 'Continue')));
   }, 700);
 }
 

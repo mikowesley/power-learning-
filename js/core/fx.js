@@ -36,17 +36,17 @@ const SOUNDS = {
   tap: () => tone(660, 0.05, 'triangle', 0.08),
   place: () => { tone(320, 0.06, 'square', 0.06); tone(520, 0.05, 'triangle', 0.07, 0.04); },
   click: () => tone(900, 0.03, 'square', 0.05),
-  right: () => { tone(660, 0.12, 'triangle', 0.16); tone(990, 0.22, 'triangle', 0.16, 0.09); },
-  wrong: () => { tone(300, 0.14, 'sine', 0.12, 0, -80); tone(240, 0.2, 'sine', 0.1, 0.12, -60); },
-  coin: () => { tone(1320, 0.07, 'square', 0.06); tone(1760, 0.18, 'square', 0.06, 0.06); },
+  right: () => tone(1000, 0.09, 'sine', 0.09),
+  wrong: () => tone(220, 0.16, 'sine', 0.09),
+  coin: () => tone(1400, 0.04, 'sine', 0.05),
   zap: () => { noise(0.25, 0.12, 0, 2000); tone(120, 0.25, 'sawtooth', 0.08, 0, 600); },
   buzz: () => { for (let i = 0; i < 4; i++) tone(110, 0.08, 'sawtooth', 0.08, i * 0.1); },
-  light: () => { tone(523, 0.1, 'sine', 0.14); tone(784, 0.1, 'sine', 0.14, 0.08); tone(1046, 0.3, 'sine', 0.14, 0.16); },
-  win: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.08)); },
-  levelup: () => { [392, 523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.2, 'square', 0.07, i * 0.09)); },
+  light: () => tone(1000, 0.06, 'sine', 0.06),
+  win: () => { tone(880, 0.08, 'sine', 0.08); tone(1320, 0.12, 'sine', 0.08, 0.1); },
+  levelup: () => { tone(880, 0.08, 'sine', 0.08); tone(1320, 0.12, 'sine', 0.08, 0.1); },
   whoosh: () => noise(0.3, 0.08, 0, 400),
   pop: () => { tone(200, 0.08, 'sine', 0.2, 0, 600); noise(0.08, 0.1); },
-  open: () => { noise(0.4, 0.1, 0, 1200); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.15, 'triangle', 0.1, 0.25 + i * 0.07)); },
+  open: () => tone(1000, 0.06, 'sine', 0.07),
 };
 export function sfx(name) {
   if (!S.settings.sound) return;
@@ -57,57 +57,10 @@ export function buzz(pattern = 12) {
   try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate && navigator.vibrate(pattern); } catch (e) { }
 }
 
-// ---- confetti ----
-const cv = () => document.getElementById('confetti');
-let parts = [], raf = null;
-export function confetti(n = 120, origin) {
-  const c = cv(); if (!c) return;
-  const W = c.width = innerWidth * devicePixelRatio, H = c.height = innerHeight * devicePixelRatio;
-  const colors = ['#FFD23F', '#FF5DA2', '#3DE0FF', '#4BE38A', '#FF8C42', '#9B7BFF'];
-  const ox = (origin?.x ?? innerWidth / 2) * devicePixelRatio, oy = (origin?.y ?? innerHeight / 3) * devicePixelRatio;
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, sp = (4 + Math.random() * 9) * devicePixelRatio;
-    parts.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6 * devicePixelRatio, r: (4 + Math.random() * 5) * devicePixelRatio,
-      c: colors[i % colors.length], rot: Math.random() * 6, vr: Math.random() * .3 - .15, life: 120 + Math.random() * 60, shape: Math.random() < .3 ? 'bolt' : 'rect' });
-  }
-  if (!raf) loop();
-  function loop() {
-    const g = c.getContext('2d'); g.clearRect(0, 0, W, H);
-    parts = parts.filter(p => p.life > 0 && p.y < H + 40);
-    for (const p of parts) {
-      p.vy += 0.25 * devicePixelRatio; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c; g.globalAlpha = Math.min(1, p.life / 40);
-      if (p.shape === 'bolt') { g.font = `${p.r * 3}px sans-serif`; g.fillText('⚡', -p.r, p.r); }
-      else g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
-      g.restore();
-    }
-    if (parts.length) raf = requestAnimationFrame(loop); else { raf = null; g.clearRect(0, 0, W, H); }
-  }
-}
-
-export function bulbBurst() {
-  const el = document.createElement('div');
-  el.className = 'burst';
-  el.innerHTML = '<div class="rays"></div><div class="b">💡</div>';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 950);
-}
-
-export function coinFly(fromEl, count = 6, emoji = '🪙') {
-  const target = document.querySelector('#coinchip');
-  if (!fromEl || !target) return;
-  const a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
-  if ((!b.width && !b.height) || (!a.width && !a.height)) return;
-  for (let i = 0; i < count; i++) {
-    const c = document.createElement('div');
-    c.className = 'coinfly'; c.textContent = emoji;
-    c.style.left = (a.left + a.width / 2 + (Math.random() * 60 - 30)) + 'px';
-    c.style.top = (a.top + a.height / 2 + (Math.random() * 30 - 15)) + 'px';
-    document.body.appendChild(c);
-    setTimeout(() => { c.style.left = (b.left + 10) + 'px'; c.style.top = (b.top + 4) + 'px'; c.style.opacity = '.3'; c.style.transform = 'scale(.6)'; }, 30 + i * 60);
-    setTimeout(() => c.remove(), 900 + i * 60);
-  }
-}
+// Celebrations are retired (no confetti, bursts or flying coins). The names stay so older code still runs.
+export function confetti() {}
+export function bulbBurst() {}
+export function coinFly() {}
 
 // Workshop bench sounds: realistic clicks, pops and tones (no cartoon jingles).
 // audio() gives the shared AudioContext, or null when sound is off.

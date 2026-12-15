@@ -26,7 +26,7 @@ function numOpts(rnd, right, fmt, spread = [0.5, 2, 1.5, 0.25, 3, 10], candidate
 }
 
 const APPLIANCES = [['microwave', '🍿', 1200], ['hair dryer', '💇', 1800], ['space heater', '🔥', 1500], ['toaster', '🍞', 900], ['coffee maker', '☕', 1000], ['TV', '📺', 120], ['gaming console', '🎮', 180], ['window AC', '❄️', 1000], ['LED bulb', '💡', 9], ['laptop', '💻', 60], ['vacuum', '🧹', 1200], ['electric kettle', '🫖', 1500]];
-const CONDUCT = [['🥄', 'Metal spoon', 'l', 'Metals let electrons move easily.'], ['🪙', 'Coin', 'l', 'Coins are metal, so they conduct.'], ['🧽', 'Dry sponge', 'r', 'Dry sponge is an insulator.'], ['🧱', 'Brick', 'r', 'Brick doesn\'t conduct well.'], ['🔩', 'Steel bolt', 'l', 'Steel is a metal conductor.'], ['🎈', 'Rubber balloon', 'r', 'Rubber is a classic insulator.'], ['📎', 'Paper clip', 'l', 'It\'s steel wire, so it conducts.'], ['🥤', 'Plastic cup', 'r', 'Plastic insulates. That\'s why wires are covered in it.'], ['🌊', 'Salty water', 'l', 'Water with salts and minerals dissolved in it conducts. That\'s why water + electricity is dangerous!'], ['🪵', 'Dry wood', 'r', 'Dry wood is a poor conductor (wet wood is riskier).'], ['🥫', 'Aluminum can', 'l', 'Aluminum is a good conductor. Most big power lines are made of it!'], ['🧤', 'Rubber glove', 'r', 'Rubber gloves insulate. Electricians wear special rated ones.'], ['🍋', 'Lemon', 'l', 'Lemon juice is acidic and conducts a little. You can make a lemon battery!'], ['👓', 'Glass', 'r', 'Glass is an insulator. Many power lines still use glass insulators.']];
+const CONDUCT = [['🥄', 'Metal spoon', 'l', 'Metals let electrons move easily.'], ['🪙', 'Coin', 'l', 'Coins are metal, so they conduct.'], ['🧽', 'Dry sponge', 'r', 'Dry sponge is an insulator.'], ['🧱', 'Brick', 'r', 'Brick doesn\'t conduct well.'], ['🔩', 'Steel bolt', 'l', 'Steel is a metal conductor.'], ['🎈', 'Rubber balloon', 'r', 'Rubber is a classic insulator.'], ['📎', 'Paper clip', 'l', 'It\'s steel wire, so it conducts.'], ['🥤', 'Plastic cup', 'r', 'Plastic insulates. That\'s why wires are covered in it.'], ['🌊', 'Salty water', 'l', 'Water with salts and minerals dissolved in it conducts. That\'s why water + electricity is dangerous.'], ['🪵', 'Dry wood', 'r', 'Dry wood is a poor conductor (wet wood is riskier).'], ['🥫', 'Aluminum can', 'l', 'Aluminum is a good conductor. Most big power lines are made of it.'], ['🧤', 'Rubber glove', 'r', 'Rubber gloves insulate. Electricians wear special rated ones.'], ['🍋', 'Lemon', 'l', 'Lemon juice is acidic and conducts a little. You can make a lemon battery.'], ['👓', 'Glass', 'r', 'Glass is an insulator. Many power lines still use glass insulators.']];
 const RENEW = [['☀️', 'Solar', 'l', 'Sunlight is always being refilled.'], ['🌬️', 'Wind', 'l', 'Wind keeps blowing, powered by the sun heating the Earth.'], ['🌊', 'Hydropower', 'l', 'Rain refills rivers and reservoirs.'], ['🪨', 'Coal', 'r', 'Coal took millions of years to form. Once burned, it\'s gone.'], ['🔥', 'Natural gas', 'r', 'A fossil fuel from underground.'], ['🛢️', 'Oil', 'r', 'A fossil fuel.'], ['🌋', 'Geothermal', 'l', 'Heat from deep inside the Earth keeps coming.'], ['⚛️', 'Nuclear (uranium)', 'r', 'Uranium is mined and limited, so it\'s not renewable, though it\'s carbon-free.']];
 
 export function dailyPuzzle(key = dayKey()) {
@@ -81,7 +81,7 @@ export function dailyPuzzle(key = dayKey()) {
     sort = { left: 'Conductor', right: 'Insulator', text: 'Does electricity flow through it easily? Swipe **left for conductor**, **right for insulator**.', items: pool.map(([em, t, side, why]) => ({ e: em, t, side, why })) };
   } else {
     title = 'Refills or Runs Out?'; e = '♻️'; kind = 'sort';
-    sort = { left: 'Renewable', right: 'Not renewable', text: 'Does the energy source naturally refill? Swipe!', items: RENEW.slice().sort(() => rnd() - 0.5).map(([em, t, side, why]) => ({ e: em, t, side, why })) };
+    sort = { left: 'Renewable', right: 'Not renewable', text: 'Does the energy source naturally refill? Swipe.', items: RENEW.slice().sort(() => rnd() - 0.5).map(([em, t, side, why]) => ({ e: em, t, side, why })) };
   }
   return { key, type, title, e, kind, qs, sort, fermi };
 }
@@ -94,8 +94,8 @@ export function dailyScreen(view) {
   if (rec?.done) {
     const t = new Date(); const mid = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
     const mins = Math.round((mid - t) / 60000);
-    view.append(h('div.card.center.stack', sparky('party', 96), h('h2', `✅ ${P.e} ${P.title}: done!`), h('p', `You scored ${rec.score}/${rec.total}.`),
-      h('div.bigstat', `${Math.floor(mins / 60)}h ${mins % 60}m`), h('p.muted', 'until tomorrow\'s brand-new puzzle. Each one only lives for a day!'),
+    view.append(h('div.card.center.stack', sparky('party', 96), h('h2', `✅ ${P.e} ${P.title}: done.`), h('p', `You scored ${rec.score}/${rec.total}.`),
+      h('div.bigstat', `${Math.floor(mins / 60)}h ${mins % 60}m`), h('p.muted', 'until tomorrow\'s brand-new puzzle. Each one only lives for a day.'),
       h('button.btn', { onclick: () => go('#/map') }, 'Back to the journey')));
     streakStrip(view);
     return;
@@ -118,7 +118,7 @@ export function dailyScreen(view) {
       if (Object.values(S.daily).filter(x => x.done).length >= 7) award('daily7');
       confetti(100); sfx('win');
       body.innerHTML = '';
-      body.append(h('div.stack.fadein.center', { style: { marginTop: '6vh' } }, sparky('party', 100), h('h1', `${score}/${total}!`), h('p', 'Daily challenge complete.'),
+      body.append(h('div.stack.fadein.center', { style: { marginTop: '6vh' } }, sparky('party', 100), h('h1', `${score}/${total}!`), h('p', 'Daily challenge complete'),
         h('div.row', { style: { justifyContent: 'center' } }, h('span.pill.y', '+30 🪙'), h('span.pill.y', '+30 XP')), h('p.muted', 'Come back tomorrow for a brand-new one.'),
         h('button.btn.green', { onclick: () => go('#/map') }, 'Done →')));
     };

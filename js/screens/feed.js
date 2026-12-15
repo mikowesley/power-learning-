@@ -14,7 +14,7 @@ export function feedScreen(view) {
   const feed = h('div.feed');
   view.appendChild(feed);
   let n = 0;
-  const intro = h('div.fcard', h('div.fin', { style: { background: 'linear-gradient(160deg,#3A2CB0,#140F45)' } },
+  const intro = h('div.fcard', h('div.fin', { style: { background: 'linear-gradient(160deg,#637279,#262B2E)' } },
     h('div.fe', '📰⚡'), h('div.fh.center', 'Spark Feed'), h('div.ft.center', 'Bite-size electricity facts and mini quizzes. Every swipe teaches you something.'),
     h('div.swipehint', '👆 Swipe up')));
   feed.appendChild(intro);

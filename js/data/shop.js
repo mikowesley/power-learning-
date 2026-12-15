@@ -15,7 +15,7 @@ export const HAT_COSTS = { party: 60, hardhat: 80, cowboy: 100, shades: 120, gra
 
 export const PLANT_ITEMS = [
   { id: 'land', e: '🌾', n: 'Lease 40 acres of land', cost: 150, mw: 0, fact: 'A solar farm needs roughly 5 to 7 acres of land for every megawatt. Farmers often lease land to solar projects for steady income.' },
-  { id: 'sub', e: '⚡', n: 'Grid hookup & substation', cost: 250, mw: 0, req: 'land', fact: 'Before a power plant can sell anything, it needs an interconnection agreement and equipment to connect to the grid. This step can take years!' },
+  { id: 'sub', e: '⚡', n: 'Grid hookup & substation', cost: 250, mw: 0, req: 'land', fact: 'Before a power plant can sell anything, it needs an interconnection agreement and equipment to connect to the grid. This step can take years.' },
   { id: 'pv1', e: '☀️', n: 'First solar rows (1 MW)', cost: 200, mw: 1, req: 'sub', fact: '1 MW of solar in a sunny US spot makes about 1,500 to 2,000 MWh a year, enough for roughly 150 to 200 average homes.' },
   { id: 'pv2', e: '🌞', n: 'Solar expansion (+4 MW)', cost: 450, mw: 4, req: 'pv1', fact: 'Bigger is cheaper per watt: utility-scale solar costs roughly $1 to $1.50 per watt to build, far less than rooftop solar.' },
   { id: 'bess', e: '🔋', n: 'Battery container (2 MW / 8 MWh)', cost: 400, mw: 2, req: 'sub', fact: 'Grid batteries soak up cheap midday solar and sell it during the evening peak, when prices are highest. Most US grid batteries hold about 4 hours of power.' },

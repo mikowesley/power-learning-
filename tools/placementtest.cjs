@@ -1,5 +1,6 @@
 // Placement test: all right → skips Stages 1-3 only; one miss in Stage 2 → skips Stage 1 only. Checks the map message.
 const { chromium } = require('playwright');
+const de = s => String(s).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/\s+/g, ' ').replace(/ ([,.!?:;)])/g, '$1').trim();
 (async () => {
   const { PLACEMENT } = await import('../js/data/placement.js');
   const b = await chromium.launch();
@@ -14,15 +15,15 @@ const { chromium } = require('playwright');
     await p.locator('button', { hasText: 'Start' }).click();
     for (let i = 0; i < PLACEMENT.length; i++) {
       const qt = (await p.textContent('.qtext')).trim();
-      const q = PLACEMENT.find(x => x.q === qt);
+      const q = PLACEMENT.find(x => de(x.q) === de(qt));
       const want = PLACEMENT.indexOf(q) === missIndex ? q.o[1] : q.o[q.a];
       const opts = p.locator('.opt');
-      for (let k = 0; k < await opts.count(); k++) if ((await opts.nth(k).textContent()).slice(1).trim() === want) { await opts.nth(k).click(); break; }
+      for (let k = 0; k < await opts.count(); k++) if (de((await opts.nth(k).textContent()).slice(1)) === de(want)) { await opts.nth(k).click(); break; }
       await p.waitForTimeout(250); await p.locator('.feedback .btn').click(); await p.waitForTimeout(200);
     }
     await p.waitForTimeout(400);
     const headline = await p.textContent('h1');
-    await p.locator('button', { hasText: 'See my journey' }).click(); await p.waitForTimeout(900);
+    await p.locator('button', { hasText: 'Open the journey' }).click(); await p.waitForTimeout(900);
     while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(300); }
     p.headline = headline;
     return p;

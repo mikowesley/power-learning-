@@ -35,7 +35,7 @@ export function breakerGame(el, cfg, done) {
       won = true; help.finish(); go.remove();
       if (!skipped) { sfx('win'); confetti(60); buzz([20, 30, 20]); }
       msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.textContent = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
-      nextButton(box, r + 1 < cfg.rounds.length ? 'Next room →' : 'Next: the quiz! →', () => { r++; if (r < cfg.rounds.length) start(); else done({ ok: true }); });
+      nextButton(box, r + 1 < cfg.rounds.length ? 'Next room →' : 'Next: the quiz. →', () => { r++; if (r < cfg.rounds.length) start(); else done({ ok: true }); });
     }
     const help = helper(box, {
       showMe: () => {
@@ -43,7 +43,7 @@ export function breakerGame(el, cfg, done) {
         circuits.forEach(c => { c.items = []; c.tripped = false; c.ok = false; }); tray = []; sel = null; tested = false;
         sol.forEach(([it, c]) => circuits[c].items.push(it));
         draw(); go.classList.add('glowhint');
-        msg.className = 'statusline info'; msg.textContent = '💡 Here\'s a layout that works: the big loads are split up so no circuit goes over its limit. Now flip the breakers ON!';
+        msg.className = 'statusline info'; msg.textContent = '💡 Here\'s a layout that works: the big loads are split up so no circuit goes over its limit. Now flip the breakers ON.';
       },
       skip: () => finish(true),
     });
@@ -68,13 +68,13 @@ export function breakerGame(el, cfg, done) {
         circEl.appendChild(card);
       });
       trayEl.innerHTML = '';
-      if (!tray.length) trayEl.appendChild(h('span.small.muted', 'All plugged in! Now flip the breakers.'));
+      if (!tray.length) trayEl.appendChild(h('span.small.muted', 'All plugged in. Now flip the breakers.'));
       tray.forEach(it => trayEl.appendChild(h('button.choice' + (sel === it ? '.on' : ''), { onclick: () => { if (won) return; sel = sel === it ? null : it; sfx('tap'); draw(); } }, `${it.e} ${it.n}`, h('div.small', { style: { fontWeight: 700, opacity: .8 } }, `${it.w} W = ${f1(amps(it.w))} A`))));
     }
     function reset() { if (tested) { circuits.forEach(c => { c.tripped = false; c.ok = false; }); tested = false; } }
     go.onclick = () => {
       if (won) return;
-      if (tray.length) { msg.className = 'statusline warn'; msg.textContent = `Plug in everything first! ${tray.length} appliance${tray.length > 1 ? 's' : ''} left. Tap one, then tap a circuit.`; sfx('wrong'); help.miss(); return; }
+      if (tray.length) { msg.className = 'statusline warn'; msg.textContent = `Plug in everything first. ${tray.length} appliance${tray.length > 1 ? 's' : ''} left. Tap one, then tap a circuit.`; sfx('wrong'); help.miss(); return; }
       tested = true;
       let bad = 0;
       circuits.forEach(c => { const a = c.items.reduce((s, it) => s + amps(it.w), 0); c.tripped = a > c.max; c.ok = !c.tripped; if (c.tripped) bad++; });
@@ -82,7 +82,7 @@ export function breakerGame(el, cfg, done) {
       if (bad) {
         sfx('zap'); buzz([80, 40, 80]);
         msg.className = 'statusline warn';
-        msg.textContent = `CLICK! ${bad} breaker${bad > 1 ? 's' : ''} tripped. Too many amps on one circuit heats the wires. Tap an appliance chip to unplug it and move it.`;
+        msg.textContent = `CLICK. ${bad} breaker${bad > 1 ? 's' : ''} tripped. Too many amps on one circuit heats the wires. Tap an appliance chip to unplug it and move it.`;
         help.miss();
       } else finish(false);
     };
@@ -113,13 +113,13 @@ export function houseLab(view) {
       const a = w / 120;
       list.appendChild(h('div.card', { style: { borderColor: c.tripped ? 'var(--red)' : 'var(--line)' } },
         h('div.row', { style: { justifyContent: 'space-between' } }, h('b', `${c.e} ${c.n}`),
-          h('button.pill' + (c.tripped ? '.p' : '.g'), { style: { minHeight: '36px', padding: '4px 12px' }, onclick: () => { if (c.tripped) { c.tripped = false; c.on = {}; sfx('click'); toast('🔁 Breaker reset. Unplug something first next time!'); draw(); } } }, c.tripped ? '💥 Tripped – tap to reset' : `${c.max} A · ${f1(a)} A used`)),
+          h('button.pill' + (c.tripped ? '.p' : '.g'), { style: { minHeight: '36px', padding: '4px 12px' }, onclick: () => { if (c.tripped) { c.tripped = false; c.on = {}; sfx('click'); toast('🔁 Breaker reset. Unplug something first next time.'); draw(); } } }, c.tripped ? '💥 Tripped – tap to reset' : `${c.max} A · ${f1(a)} A used`)),
         h('div.bar', { style: { height: '12px', margin: '8px 0' } }, h('i', { style: { width: Math.min(100, a / c.max * 100) + '%', background: a / c.max > .8 ? 'linear-gradient(90deg,#FFD23F,#FF5A6A)' : '' } })),
         h('div.choices', c.items.map(id => h('button.choice' + (c.on[id] && !c.tripped ? '.on' : ''), { style: { fontSize: '.85rem' }, onclick: () => {
           if (c.tripped) { toast('This breaker is tripped. Tap it to reset.'); sfx('wrong'); return; }
           c.on[id] = !c.on[id];
           const now = c.items.reduce((s, x) => s + (c.on[x] ? APPS[x].w : 0), 0) / 120;
-          if (now > c.max) { c.tripped = true; sfx('zap'); buzz([80, 40, 80]); toast(`💥 CLICK! ${f1(now)} A is over the ${c.max} A limit. Breaker tripped.`); }
+          if (now > c.max) { c.tripped = true; sfx('zap'); buzz([80, 40, 80]); toast(`💥 CLICK. ${f1(now)} A is over the ${c.max} A limit. Breaker tripped.`); }
           else sfx('click');
           draw();
         } }, `${APPS[id].e} ${APPS[id].n}`)))));

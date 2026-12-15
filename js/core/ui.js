@@ -1,6 +1,8 @@
 import { GLOSSARY, glossKey } from '../data/glossary.js';
 import { S, save } from './store.js';
 import { sfx } from './fx.js';
+import { icon, noEmoji, emojiOnly, cleanHTML, hasEmoji } from './icons.js';
+export { icon };
 
 // h('div.card#id', {onclick}, children...)
 export function h(sel, attrs, ...kids) {
@@ -12,7 +14,7 @@ export function h(sel, attrs, ...kids) {
     const v = attrs[k];
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'html') el.innerHTML = cleanHTML(v);
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -23,7 +25,12 @@ function add(el, kids) {
   for (const k of kids) {
     if (k == null || k === false) continue;
     if (Array.isArray(k)) add(el, k);
-    else el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    else if (k instanceof Node) el.appendChild(k);
+    else {
+      const t = String(k), only = emojiOnly(t);
+      if (only !== null) { const i = only && icon(only); if (i) el.appendChild(i); }
+      else el.appendChild(document.createTextNode(noEmoji(t)));
+    }
   }
 }
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,7 +44,7 @@ export function rich(text) {
     const key = glossKey(b || a);
     return `<button class="gloss" data-term="${esc(key)}">${a}</button>`;
   });
-  return s;
+  return cleanHTML(s);
 }
 export function richEl(tag, text) { const el = h(tag); el.innerHTML = rich(text); return el; }
 export const plain = text => String(text).replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1').replace(/\*\*/g, '');
@@ -106,6 +113,7 @@ let toastBox = null;
 export function toast(content, ms = 2600) {
   if (!toastBox) { toastBox = h('div.toasts'); document.body.appendChild(toastBox); }
   const t = h('div.toast', typeof content === 'string' ? { html: content } : null, typeof content === 'string' ? null : content);
+  if (!t.textContent.trim() && !t.querySelector('svg')) return;
   toastBox.appendChild(t);
   setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, ms);
 }
@@ -117,4 +125,19 @@ export function countUp(el, to, ms = 800, prefix = '') {
   const from = 0, t0 = performance.now();
   const step = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = prefix + Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
+}
+
+// Safety net: emoji that reach the page any other way (textContent, innerHTML in older code) are removed.
+// Pictures that want an emoji-free drawing use SVG shapes, not emoji text.
+function fixText(t) { const v = t.nodeValue; if (!hasEmoji(v)) return; const c = noEmoji(v); if (c !== v) t.nodeValue = c; }
+function scrub(node) {
+  if (node.nodeType === 3) { fixText(node); return; }
+  if (node.nodeType !== 1 || node.closest?.('[data-emoji]')) return;
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let t = w.nextNode(); t; t = w.nextNode()) fixText(t);
+}
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  new MutationObserver(list => { for (const m of list) { if (m.type === 'characterData') scrub(m.target); else m.addedNodes.forEach(scrub); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  scrub(document.body);
 }

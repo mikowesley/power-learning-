@@ -12,13 +12,13 @@ export function reviewScreen(view, mode) {
   const answered = Object.keys(S.srs).filter(id => QBANK[id]);
   view.append(
     h('h1', '🧠 Review'),
-    say(due.length ? `I saved <b>${due.length}</b> question${due.length > 1 ? 's' : ''} for you right before you\'d forget ${due.length > 1 ? 'them' : 'it'}. Quick refresh?` : answered.length ? 'Your memory is fresh right now! I\'ll bring questions back right before you\'d forget them.' : 'Finish a lesson and I\'ll bring its questions back at just the right time.', 'happy', 58),
+    say(due.length ? `I saved <b>${due.length}</b> question${due.length > 1 ? 's' : ''} for you right before you\'d forget ${due.length > 1 ? 'them' : 'it'}. Quick refresh?` : answered.length ? 'Your memory is fresh right now. I\'ll bring questions back right before you\'d forget them.' : 'Finish a lesson and I\'ll bring its questions back at just the right time.', 'happy', 58),
     h('div', { style: { height: '14px' } }),
     h('div.stack',
       h('button.li', { onclick: () => due.length && go('#/review/smart'), style: due.length ? { borderColor: 'var(--yellow)' } : { opacity: .7 } },
-        h('span.le', '⏰'), h('div.lx', h('b', 'Smart review'), h('span', due.length ? `${Math.min(5, due.length)} questions · ~1 minute` : 'Nothing due. Nice!')), h('span.pill.y', String(due.length))),
+        h('span.le', '⏰'), h('div.lx', h('b', 'Smart review'), h('span', due.length ? `${Math.min(5, due.length)} questions · ~1 minute` : 'Nothing due. Nice.')), h('span.pill.y', String(due.length))),
       h('button.li', { onclick: () => mis.length && go('#/review/mistakes'), style: mis.length ? { borderColor: 'var(--pink)' } : { opacity: .7 } },
-        h('span.le', '🔁'), h('div.lx', h('b', 'Mistake replay'), h('span', mis.length ? 'Questions you missed, explained a new way' : misAll.length ? `${misAll.length} coming back soon (I give your brain a little break first)` : 'No mistakes waiting!')), h('span.pill.p', String(mis.length))),
+        h('span.le', '🔁'), h('div.lx', h('b', 'Mistake replay'), h('span', mis.length ? 'Questions you missed, explained a new way' : misAll.length ? `${misAll.length} coming back soon (I give your brain a little break first)` : 'No mistakes waiting.')), h('span.pill.p', String(mis.length))),
       h('button.li', { onclick: () => answered.length && go('#/review/practice'), style: answered.length ? {} : { opacity: .6 } },
         h('span.le', '🎲'), h('div.lx', h('b', 'Bonus practice'), h('span', answered.length ? '5 random questions from levels you\'ve played' : 'Unlocks after your first lesson')))),
     h('div.sectiontitle', h('h3', '📈 Your memory')),

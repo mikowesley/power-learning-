@@ -21,14 +21,14 @@ export function lessonScreen(view, id) {
   const top = h('div.lessontop',
     h('button.iconbtn', { 'aria-label': 'Close lesson', onclick: () => { sfx('tap'); go('#/map'); } }, '✕'),
     h('div.progress', bar),
-    h('button.iconbtn', { 'aria-label': 'Hint from Sparky', onclick: hint }, '💬'));
+    h('button.iconbtn', { 'aria-label': 'Hint', onclick: hint }, '💬'));
   const body = h('div');
   view.append(top, body);
   let quizScore = 0;
 
   function hint() {
     sfx('tap');
-    const tips = { intro: pick(JOKES), learn: 'Tap any <b style="color:#0aa">blue dotted word</b> to see what it means. Swipe the cards sideways!', challenge: L.challenge?.hint || 'Stuck? Every circuit needs a full loop: out of the battery, through the part, and back to the battery.', quiz: 'Think back to the comparison on the cards. ' + rich(L.takeaway) };
+    const tips = { intro: pick(JOKES), learn: 'Tap any <b style="color:#0aa">blue dotted word</b> to see what it means. Swipe the cards sideways.', challenge: L.challenge?.hint || 'Stuck? Every circuit needs a full loop: out of the battery, through the part, and back to the battery.', quiz: 'Think back to the comparison on the cards. ' + rich(L.takeaway) };
     toast(say(tips[steps[step]] || pick(JOKES), 'happy', 40).outerHTML, 4500);
   }
   function next() { step++; render(); }
@@ -49,7 +49,7 @@ export function lessonScreen(view, id) {
       h('h1.center', L.title),
       h('p.center.muted', `${st.e} ${st.title} · about 2–3 minutes`),
       say(L.intro, 'happy', 70),
-      h('button.btn', { onclick: () => { sfx('whoosh'); next(); } }, 'Let\'s go! ⚡')));
+      h('button.btn', { onclick: () => { sfx('whoosh'); next(); } }, 'Start')));
   }
 
   // One different fun fact per card. Unseen facts first, so replays show new ones.
@@ -103,7 +103,7 @@ export function lessonScreen(view, id) {
     const setIdx = i => {
       idx = i; [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
       showFact(i);
-      btn.textContent = i === cards.length - 1 ? 'I\'m ready for the challenge! 🎮' : 'Next card →';
+      btn.textContent = i === cards.length - 1 ? 'Start the challenge' : 'Next card →';
     };
     sw.addEventListener('scroll', () => {
       if (Date.now() < lock || !sw.clientWidth) return;
@@ -153,7 +153,7 @@ export function lessonScreen(view, id) {
         body.innerHTML = '';
         body.append(h('div.stack.fadein.center', { style: { marginTop: '6vh' } },
           h('div', { style: { fontSize: '4rem' } }, '🔋'),
-          h('h2', `${score} of 3. So close!`),
+          h('h2', `${score} of 3. Almost.`),
           say('You need 2 of 3 to unlock the next level. No stress, no penalty. Want a quick look back at the cards, or try again right away?', 'think', 60),
           h('button.btn', { onclick: () => { step = steps.indexOf('learn'); render(); } }, '📖 Re-read the cards'),
           h('button.btn.ghost', { onclick: () => { render(); } }, '🔁 Try the quiz again')));
@@ -190,12 +190,12 @@ export function lessonScreen(view, id) {
     const xpEl = h('div.bigstat', '0'), coinEl = h('div.bigstat', '0');
     const panel = h('div.stack.fadein.center',
       h('div', { style: { marginTop: '3vh' } }, sparky('party', 96)),
-      h('h1', first ? 'Level complete!' : 'Level replayed!'),
+      h('h1', first ? 'Level complete' : 'Level replayed'),
       h('div.starrow', [0, 1, 2].map(i => h('span' + (i < stars ? '' : '.off'), { style: { animationDelay: (0.2 + i * 0.25) + 's' } }, '⭐'))),
       h('div.row', { style: { justifyContent: 'center', gap: '24px' } },
         h('div', h('div.small.muted', 'XP'), h('div.row', { style: { gap: '4px' } }, h('span', '⚡'), xpEl)),
         h('div', h('div.small.muted', 'Coins'), h('div.row', { style: { gap: '4px' } }, h('span', '🪙'), coinEl))),
-      surprise ? h('div.card.glow', h('b', '⚡ Surprise power surge! '), `+${surprise} bonus coins`) : null,
+      surprise ? h('div.card.glow', h('b', 'Bonus: '), `+${surprise} bonus coins`) : null,
       h('div.card', { style: { textAlign: 'left' } }, h('b', '🧠 Remember this: '), h('span', { html: rich(L.takeaway) })));
     body.appendChild(panel);
     setTimeout(() => { countUp(xpEl, xp, 900, '+'); countUp(coinEl, coins + surprise, 900, '+'); sfx('win'); confetti(first ? 110 : 50); coinFly(coinEl, 6); }, 300);
@@ -224,8 +224,8 @@ export function lessonScreen(view, id) {
       h('h2.center', m.title),
       h('div.card', richEl('p', m.text), m.tip ? h('div.compare', { html: '<b>💡 Tip:</b> ' + rich(m.tip) }) : null),
       say('Do it now or later. It\'ll wait in <b>More → Missions</b>. Finish it for <b>+15 coins</b>!', 'happy', 52),
-      st.done ? h('div.center.owned', '✅ Mission already completed!') :
-        h('button.btn.cyan', { onclick: e => { completeMission(L.id); sfx('coin'); coinFly(e.currentTarget, 5); toast('🔎 Mission complete! +15 🪙'); next(); } }, '✅ I did it!'),
+      st.done ? h('div.center.owned', '✅ Mission already completed.') :
+        h('button.btn.cyan', { onclick: e => { completeMission(L.id); sfx('coin'); coinFly(e.currentTarget, 5); toast('🔎 Mission complete. +15 🪙'); next(); } }, 'I did it'),
       st.done ? null : h('button.btn', { onclick: () => { S.missions[L.id] = { ...st, accepted: Date.now() }; save(); sfx('tap'); toast('📌 Saved to your missions'); next(); } }, '📌 I\'ll do it later'),
       h('button.btn.ghost', { onclick: () => next() }, st.done ? 'Continue →' : 'Skip')));
   }
@@ -241,10 +241,10 @@ export function lessonScreen(view, id) {
     const c = L.cliff;
     confetti(160); sfx('levelup'); buzz([30, 50, 30, 50, 80]);
     body.append(h('div.stack.fadein.cliff',
-      h('span.pill.y', c.pill || (c.final ? '🏆 Journey complete!' : `🏁 Stage ${L.stage} complete!`)),
+      h('span.pill.y', c.pill || (c.final ? 'Journey complete' : `Stage ${L.stage} complete`)),
       h('h1', `${STAGES[L.stage - 1].e} You beat "${STAGES[L.stage - 1].title}"!`),
       c.final ? h('div', { style: { fontSize: '5rem' } }, c.e) : h('div.silhouette', c.e),
-      h('h2', c.final ? 'You did it!' : `Coming up: ${c.next}`),
+      h('h2', c.final ? 'Journey complete' : `Coming up: ${c.next}`),
       h('p', { html: rich(c.text) }),
       h('div.card', { style: { textAlign: 'left' } }, h('b', '🔓 Unlocked:'), h('ul', c.unlocks.map(u => h('li', u)))),
       h('button.btn', { onclick: () => { sfx('whoosh'); go('#/map'); } }, c.final ? 'Back to my journey 👑' : `Open Stage ${L.stage + 1} →`)));
@@ -260,18 +260,18 @@ export function snapCard(L, sn, done, after) {
   const box = h('div.card',
     h('div.row', { style: { justifyContent: 'space-between', marginBottom: '6px' } }, h('span.pill', '🧩 Build it for real'), h('span.pill.y', '+30 🪙')),
     h('h2', sn.title),
-    h('p.small.muted', 'Optional! Using a beginner kit like Snap Circuits Jr. SC-100. Part labels are printed on each piece.'),
+    h('p.small.muted', 'Optional. Using a beginner kit like Snap Circuits Jr. SC-100. Part labels are printed on each piece.'),
     h('b', 'You need:'),
     h('div', { style: { margin: '6px 0 10px' } }, sn.parts.map(([id, name]) => h('span.partchip', id ? h('i', id) : null, name))),
     h('b', 'Steps:'),
     sn.steps.map((s, i) => h('div.snapstep', h('span.sn', String(i + 1)), h('div', { html: s }))),
     h('div.compare', { style: { marginTop: '10px' }, html: '<b>👀 What you should see:</b> ' + sn.see }),
     h('div.compare', { style: { marginTop: '8px', borderColor: 'rgba(255,90,106,.6)', background: 'rgba(255,90,106,.1)' }, html: '<b style="color:#FF8C95">⚠️ Safety:</b> ' + sn.safety + ' Follow the manual that came with your kit, too.' }));
-  const chk = h('button.li', { style: { marginTop: '12px', background: 'var(--card2)' } }, h('span.check' + (done ? '.on' : ''), done ? '✓' : ''), h('div.lx', h('b', done ? 'Built it! Nice work.' : 'I built it!'), h('span', done ? 'Bonus collected' : 'Tap to check it off for +30 coins')));
+  const chk = h('button.li', { style: { marginTop: '12px', background: 'var(--card2)' } }, h('span.check' + (done ? '.on' : ''), done ? '✓' : ''), h('div.lx', h('b', done ? 'Built it. Nice work.' : 'I built it'), h('span', done ? 'Bonus collected' : 'Tap to check it off for +30 coins')));
   chk.onclick = e => {
     if (!completeSnap(L.id)) return;
     chk.querySelector('.check').classList.add('on'); chk.querySelector('.check').textContent = '✓';
-    sfx('coin'); confetti(60); coinFly(chk, 6); toast('🧩 Real circuit built! +30 🪙');
+    sfx('coin'); confetti(60); coinFly(chk, 6); toast('🧩 Real circuit built. +30 🪙');
     setTimeout(() => after && after(), 900);
   };
   box.appendChild(chk);

@@ -25,7 +25,7 @@ export function rateCaseGame(el, cfg, done) {
   box.append(list, res, msg, go);
   let rcDone = false;
   const help = helper(box, {
-    showMe: () => { pick.clear(); ['poles', 'storm', 'meters', 'sub'].forEach(k => pick.add(k)); draw(); go.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Propose only useful, "prudent" investments: poles, storm hardening, smart meters and the data center substation. Now submit!'; },
+    showMe: () => { pick.clear(); ['poles', 'storm', 'meters', 'sub'].forEach(k => pick.add(k)); draw(); go.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 Propose only useful, "prudent" investments: poles, storm hardening, smart meters and the data center substation. Now submit.'; },
     skip: () => { rcDone = true; go.remove(); msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Regulators approve useful investments (poles, storm hardening, meters) and reject luxuries like a fancy headquarters. The utility earns about 10% a year on what\'s approved.'; stepNext(box, false, () => done({ ok: true })); },
   });
   const calc = (onlyOk) => { let base = 0, bill = 0, rel = 0; RC.forEach(o => { if (!pick.has(o.k) || (onlyOk && !o.ok)) return; base += o.cost; if (!o.dc) bill += o.cost * 0.06; rel += o.rel; }); return { base, profit: base * 0.1, bill, rel }; };
@@ -45,7 +45,7 @@ export function rateCaseGame(el, cfg, done) {
     const win = c.profit >= 12 && c.bill <= 8;
     sfx(win ? 'win' : 'wrong'); if (win) confetti(70);
     msg.className = 'statusline ' + (win ? 'ok' : 'warn');
-    msg.innerHTML = `<div style="text-align:left">${notes.map(n => `<div style="margin:4px 0">${n}</div>`).join('')}<div style="margin-top:8px"><b>Approved: $${c.base}M → $${c.profit.toFixed(1)}M/yr profit, +$${c.bill.toFixed(1)}/mo per home.</b> ${win ? 'Deal! You earn money by investing in useful things, and the regulator protects customers.' : c.profit < 12 ? 'Not enough approved investment to hit $12M.' : 'Bills would rise too much. Drop something.'}</div></div>`;
+    msg.innerHTML = `<div style="text-align:left">${notes.map(n => `<div style="margin:4px 0">${n}</div>`).join('')}<div style="margin-top:8px"><b>Approved: $${c.base}M → $${c.profit.toFixed(1)}M/yr profit, +$${c.bill.toFixed(1)}/mo per home.</b> ${win ? 'Deal. You earn money by investing in useful things, and the regulator protects customers.' : c.profit < 12 ? 'Not enough approved investment to hit $12M.' : 'Bills would rise too much. Drop something.'}</div></div>`;
     if (win) { rcDone = true; help.finish(); go.remove(); stepNext(box, false, () => done({ ok: true })); }
     else help.miss();
   };
@@ -78,7 +78,7 @@ export function projectGame(el, cfg, done) {
     res.innerHTML = '';
     res.append(h('div.gridstat', h('div', h('b', Math.round(kwh / 1000) + 'k kWh'), h('span', 'made per year')), h('div', h('b', '$' + Math.round(profit).toLocaleString()), h('span', 'profit per year')), h('div', h('b', { style: { color: pb <= 8 ? 'var(--green)' : 'var(--red)' } }, pb.toFixed(1) + ' yrs'), h('span', 'payback'))),
       h('p.small.muted', { style: { margin: '8px 0 0' } }, `Payback = upfront cost $${Math.round(cost).toLocaleString()} ÷ profit $${Math.round(profit).toLocaleString()}/yr. Panels usually last 25+ years, so everything after payback is profit.`));
-    if (pb <= 8 && !won) { won = true; help.finish(); sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years! More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; stepNext(box, false, () => done({ ok: true })); }
+    if (pb <= 8 && !won) { won = true; help.finish(); sfx('win'); confetti(60); msg.className = 'statusline ok'; msg.textContent = '✨ Under 8 years. More sun, better prices and incentives all shrink payback. Real developers run these numbers for every site.'; stepNext(box, false, () => done({ ok: true })); }
     else if (!won) { msg.className = 'statusline warn'; msg.textContent = `${pb.toFixed(1)} years is too long. Try more sun, a better deal, or the tax credit.`; if (changedPick) help.miss(); }
     changedPick = false;
   }
@@ -94,14 +94,14 @@ const PROJ = {
 };
 const EVENTS = [
   null,
-  { e: '📰', t: 'A local bakery wants solar on its roof. Good first customer!', ch: [{ t: 'Great, noted!', fx: s => s }] },
-  { e: '🌩️', t: 'A hailstorm hits! Panels can crack.', ch: [{ t: 'We have insurance ($20k/yr from now on)', fx: s => { s.ins = true; return s; } }, { t: 'Risk it: repair costs if damaged', fx: s => { const n = s.assets.filter(a => a.k === 'roof' || a.k === 'comm').length; s.cash -= n * 60; s.log = n ? `Hail damage: −${money(n * 60)}` : 'Lucky! Nothing was damaged.'; return s; } }] },
-  { e: '🤖', t: 'An AI data center is moving to town! It wants a 15-year PPA for clean power, but only if you can deliver at night too.', ch: [{ t: 'Sign it (needs a battery + a solar farm)', fx: s => { const ok = s.assets.some(a => a.k === 'batt') && s.assets.some(a => a.k === 'comm'); if (ok) { s.dc = true; s.log = '🤝 PPA signed! +$300k/yr from the data center.'; } else { s.rep -= 1; s.log = '😬 You couldn\'t deliver night power. Deal lost and reputation dinged.'; } return s; } }, { t: 'Not yet, we\'re too small', fx: s => { s.log = 'They\'ll sign with someone else for now.'; return s; } }] },
-  { e: '🔥', t: 'Heat wave! Prices spike in the evening peak.', ch: [{ t: 'Sell everything we can!', fx: s => { const b = s.assets.filter(a => a.k === 'batt').length; s.cash += b * 150; s.log = b ? `Batteries cashed in: +${money(b * 150)}` : 'No batteries to sell from. Missed out!'; return s; } }] },
+  { e: '📰', t: 'A local bakery wants solar on its roof. Good first customer.', ch: [{ t: 'Great, noted.', fx: s => s }] },
+  { e: '🌩️', t: 'A hailstorm hits. Panels can crack.', ch: [{ t: 'We have insurance ($20k/yr from now on)', fx: s => { s.ins = true; return s; } }, { t: 'Risk it: repair costs if damaged', fx: s => { const n = s.assets.filter(a => a.k === 'roof' || a.k === 'comm').length; s.cash -= n * 60; s.log = n ? `Hail damage: −${money(n * 60)}` : 'Lucky. Nothing was damaged.'; return s; } }] },
+  { e: '🤖', t: 'An AI data center is moving to town. It wants a 15-year PPA for clean power, but only if you can deliver at night too.', ch: [{ t: 'Sign it (needs a battery + a solar farm)', fx: s => { const ok = s.assets.some(a => a.k === 'batt') && s.assets.some(a => a.k === 'comm'); if (ok) { s.dc = true; s.log = '🤝 PPA signed. +$300k/yr from the data center.'; } else { s.rep -= 1; s.log = '😬 You couldn\'t deliver night power. Deal lost and reputation dinged.'; } return s; } }, { t: 'Not yet, we\'re too small', fx: s => { s.log = 'They\'ll sign with someone else for now.'; return s; } }] },
+  { e: '🔥', t: 'Heat wave. Prices spike in the evening peak.', ch: [{ t: 'Sell everything we can.', fx: s => { const b = s.assets.filter(a => a.k === 'batt').length; s.cash += b * 150; s.log = b ? `Batteries cashed in: +${money(b * 150)}` : 'No batteries to sell from. Missed out.'; return s; } }] },
   { e: '📉', t: 'The state cuts net metering credits for new rooftop projects. Rooftop earnings drop 25%.', ch: [{ t: 'Switch new rooftops to PPAs', fx: s => { s.log = 'Smart move: PPA prices are locked in.'; return s; } }] },
-  { e: '🌑', t: 'A big storm knocks out the grid for a day!', ch: [{ t: 'Activate microgrids', fx: s => { const m = s.assets.some(a => a.k === 'micro'); if (m) { s.rep += 2; s.cash += 100; s.log = '🏥 The hospital stayed lit! Bonus contract: +$100k and great reputation.'; } else { s.log = 'No microgrid this time. The town remembers who kept the lights on.'; } return s; } }] },
+  { e: '🌑', t: 'A big storm knocks out the grid for a day.', ch: [{ t: 'Activate microgrids', fx: s => { const m = s.assets.some(a => a.k === 'micro'); if (m) { s.rep += 2; s.cash += 100; s.log = '🏥 The hospital stayed lit. Bonus contract: +$100k and great reputation.'; } else { s.log = 'No microgrid this time. The town remembers who kept the lights on.'; } return s; } }] },
   { e: '🏦', t: 'Interest rates rise. Your loans get pricier.', ch: [{ t: 'Pay down part of the loan ($300k)', fx: s => { if (s.loan > 0 && s.cash >= 300) { s.cash -= 300; s.loan = Math.max(0, s.loan - 300); s.log = 'Loan reduced and rate locked at 7%.'; } else { s.rate = 0.09; s.log = 'Nothing to pay down. Interest is now 9%.'; } return s; } }, { t: 'Keep the cash', fx: s => { s.rate = 0.09; s.log = 'Interest is now 9%.'; return s; } }] },
-  { e: '🏁', t: 'Last year! Investors are watching your company\'s value.', ch: [{ t: 'Let\'s finish strong', fx: s => s }] },
+  { e: '🏁', t: 'Last year. Investors are watching your company\'s value.', ch: [{ t: 'Let\'s finish strong', fx: s => s }] },
 ];
 export function tycoonGame(el, cfg, done) {
   const GOAL = 5000, YEARS = 8;
@@ -140,7 +140,7 @@ export function tycoonGame(el, cfg, done) {
     sfx(p >= 0 ? 'coin' : 'wrong');
     if (s.cash < 0) {
       if (s.loan < 2000) { const need = Math.min(2000 - s.loan, Math.ceil(-s.cash / 100) * 100); s.loan += need; s.cash += need; toast(`🏦 Cash ran short. The bank lent you ${money(need)}.`); }
-      if (s.cash < 0) return finish(false, 'Out of cash! Too many projects before they earned money.');
+      if (s.cash < 0) return finish(false, 'Out of cash. Too many projects before they earned money.');
     }
     s.year++;
     if (s.year > YEARS) return finish(value() >= GOAL);
@@ -152,7 +152,7 @@ export function tycoonGame(el, cfg, done) {
     const v = value();
     if (win) { sfx('levelup'); confetti(200); }
     else sfx('wrong');
-    box.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem' } }, win ? '👑' : '🌱'), h('h2', win ? 'You built a power company!' : 'Not quite a tycoon yet'),
+    box.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem' } }, win ? '👑' : '🌱'), h('h2', win ? 'You built a power company.' : 'Not quite a tycoon yet'),
       h('div.bigstat', money(v)), h('p.muted', why || (win ? `Company value after ${YEARS} years, from a $1.5M start. ${s.assets.length} projects, ${s.dc ? 'an AI data center contract, ' : ''}and the lights stayed on.` : `Goal: ${money(GOAL)}. Tip: build early so projects earn for more years, use loans wisely, and pair batteries with solar for the big data center deal.`))));
     if (win) stepNext(box, true, () => done({ ok: true }));
     else {

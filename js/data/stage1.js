@@ -2,20 +2,20 @@
 export const STAGE1 = [
   {
     id: 1, stage: 1, title: 'The light bulb', e: '💡', zoom: 'bulb',
-    intro: 'Hi! I\'m <b>Sparky</b> ⚡, a tiny bit of electricity. Let\'s start with something you use every day: a light bulb.',
+    intro: 'Start with something you use every day: a <b>light bulb</b>. What actually happens between the switch and the glow?',
     cards: [
       { title: 'Tiny, tiny bits', visual: 'atom', text: 'Everything is made of tiny [[atoms]]. Atoms have even tinier bits called [[electrons]]. In metals like copper, some electrons can hop from atom to atom.', compare: 'Picture a tube packed with marbles. Push one in at one end, and one pops out the other end right away.' },
       { title: 'Electricity = electrons on the move', visual: 'flow', text: '[[Electricity]] is electrons moving along a path. That flow is called [[current]].', ce: '🚰', compare: 'Like water flowing through a hose. More water each second = more current.' },
       { title: 'It needs a loop', visual: 'loop', text: 'A bulb only lights when there\'s a full loop: out of the battery, through the bulb, and back. That loop is a [[circuit]].', ce: '🏁', compare: 'Like a race track. If there\'s a gap in the track, every car stops.' },
       { title: 'Why it glows', visual: 'bulb', text: 'Old bulbs have a super thin wire called a [[filament]]. Electrons squeeze through it, it heats up to over 4,000°F, and glows. [[LED]] bulbs make light a smarter way and use at least 75% less energy.', compare: 'Like toaster coils glowing orange, only way hotter, so it shines bright white.' },
     ],
-    facts: ["Each electron in a wire drifts slower than a snail! But the push travels down the wire almost as fast as light. That's why the light comes on instantly.", "Thomas Edison's lab in Menlo Park, New Jersey, tested thousands of materials for bulb filaments, including bamboo, before finding ones that lasted.", "A fire station in Livermore, California, has a bulb that has glowed almost nonstop since 1901. It's called the Centennial Light.", "Old incandescent bulbs turned less than 10% of their energy into light. The rest became heat, which is why they got so hot.", "Since 2023, US efficiency rules have pushed most old-style incandescent bulbs off store shelves. LEDs took their place.", "An LED bulb can last 15,000 to 25,000 hours. Used 3 hours a day, that's well over 10 years.", "Most US home wiring is copper. Silver carries electricity even better, but it's far too expensive for walls full of wire."],
+    facts: ["Each electron in a wire drifts slower than a snail. But the push travels down the wire almost as fast as light. That's why the light comes on instantly.", "Thomas Edison's lab in Menlo Park, New Jersey, tested thousands of materials for bulb filaments, including bamboo, before finding ones that lasted.", "A fire station in Livermore, California, has a bulb that has glowed almost nonstop since 1901. It's called the Centennial Light.", "Old incandescent bulbs turned less than 10% of their energy into light. The rest became heat, which is why they got so hot.", "Since 2023, US efficiency rules have pushed most old-style incandescent bulbs off store shelves. LEDs took their place.", "An LED bulb can last 15,000 to 25,000 hours. Used 3 hours a day, that's well over 10 years.", "Most US home wiring is copper. Silver carries electricity even better, but it's far too expensive for walls full of wire."],
     takeaway: 'Electricity is electrons moving around a closed loop called a circuit. A bulb glows when current flows through it.',
     challenge: {
-      type: 'circuit', title: 'Light it up!',
+      type: 'circuit', title: 'Light it up.',
       tasks: [
-        { text: 'Tap a part, then tap a dashed spot (or drag it there). Use the <b>battery</b>, <b>bulb</b> and <b>wires</b> to make one full loop. Light it up!', cols: 3, rows: 2, tray: { battery: 1, bulb: 1, wire: 5 }, solution: [{ type: 'battery', at: 'v:0:0' }, { type: 'bulb', at: 'v:0:2' }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], goal: 'lit', win: '💡 You closed the loop! Electrons flow out of the battery, through the bulb, and back.' },
-        { text: 'Now <b>break the loop</b>. Tap any wire and remove it. Watch what happens.', cols: 3, rows: 2, tray: {}, solution: [{ remove: 'h:0:1' }], goal: 'dark', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], win: '🌑 The loop is broken, so electrons stop flowing! One gap stops the whole loop. That\'s an open circuit.' },
+        { text: 'Tap a part, then tap a dashed spot (or drag it there). Use the <b>battery</b>, <b>bulb</b> and <b>wires</b> to make one full loop. Light it up.', cols: 3, rows: 2, tray: { battery: 1, bulb: 1, wire: 5 }, solution: [{ type: 'battery', at: 'v:0:0' }, { type: 'bulb', at: 'v:0:2' }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], goal: 'lit', win: '💡 You closed the loop. Electrons flow out of the battery, through the bulb, and back.' },
+        { text: 'Now <b>break the loop</b>. Tap any wire and remove it. Watch what happens.', cols: 3, rows: 2, tray: {}, solution: [{ remove: 'h:0:1' }], goal: 'dark', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], win: '🌑 The loop is broken, so electrons stop flowing. One gap stops the whole loop. That\'s an open circuit.' },
       ],
     },
     quiz: [
@@ -35,7 +35,7 @@ export const STAGE1 = [
     mission: { title: 'Bulb detective', text: 'Find a light bulb at home (turned off and cool!). Look at the bulb or its box. Is it LED or the old kind? How many watts does it say?', tip: 'An LED that says "60W equivalent" really uses only about 8 to 10 watts.' },
     snap: {
       title: 'Your first real circuit', parts: [['B1', 'Battery holder (2 AA batteries)'], ['L1', '2.5V lamp'], ['2', '2-snap wires'], ['3', '3-snap wires']],
-      steps: ['Put 2 AA batteries in the battery holder <b>B1</b>. Match the + and − marks.', 'Snap <b>B1</b> onto the base grid on the left side.', 'Snap the lamp <b>L1</b> onto the grid a few rows to the right.', 'Use snap wires (the number printed on each wire is how many snaps long it is) to connect the top of B1 to one end of L1.', 'Connect the bottom of B1 to the other end of L1. That closes the loop!', 'Pop off one wire and watch the lamp go dark. Snap it back on.'],
+      steps: ['Put 2 AA batteries in the battery holder <b>B1</b>. Match the + and − marks.', 'Snap <b>B1</b> onto the base grid on the left side.', 'Snap the lamp <b>L1</b> onto the grid a few rows to the right.', 'Use snap wires (the number printed on each wire is how many snaps long it is) to connect the top of B1 to one end of L1.', 'Connect the bottom of B1 to the other end of L1. That closes the loop.', 'Pop off one wire and watch the lamp go dark. Snap it back on.'],
       see: 'The lamp lights up when the loop is complete, and goes dark the moment you open it, just like in the game.',
       safety: 'Never snap a wire straight from one end of B1 to the other with nothing in between. That\'s a short circuit, and it heats up the batteries.',
     },
@@ -54,9 +54,9 @@ export const STAGE1 = [
     challenge: {
       type: 'battery', title: 'Battery Stack',
       rounds: [
-        { device: '🔦', name: 'Flashlight', need: 3, slots: 2, tray: [{ v: 1.5 }, { v: 1.5 }, { v: 1.5 }], text: 'This flashlight needs <b>3 volts</b>. Each AA battery gives 1.5 V. Fill the holder!', win: 'Shining! 1.5 + 1.5 = 3 volts. In series, the pushes add up.' },
-        { device: '🚗', name: 'Toy car', need: 4.5, slots: 3, preset: [{ v: 1.5, flip: true }], tray: [{ v: 1.5 }, { v: 1.5 }], text: 'The toy car needs <b>4.5 volts</b>. Someone already put one battery in... but look closely!', win: 'Vroom! 3 batteries facing the same way = 4.5 V. A backwards battery would push against the others.' },
-        { device: '🏮', name: 'Camping lantern', need: 6, slots: 4, tray: [{ v: 1.5 }, { v: 0.2 }, { v: 1.5 }, { v: 1.5 }, { v: 1.5 }], text: 'The lantern needs <b>6 volts</b>. One of these batteries is dead. Can you spot it?', win: 'Glowing! 4 good batteries × 1.5 V = 6 V. A dead battery has almost no push left.' },
+        { device: '🔦', name: 'Flashlight', need: 3, slots: 2, tray: [{ v: 1.5 }, { v: 1.5 }, { v: 1.5 }], text: 'This flashlight needs <b>3 volts</b>. Each AA battery gives 1.5 V. Fill the holder.', win: 'Shining. 1.5 + 1.5 = 3 volts. In series, the pushes add up.' },
+        { device: '🚗', name: 'Toy car', need: 4.5, slots: 3, preset: [{ v: 1.5, flip: true }], tray: [{ v: 1.5 }, { v: 1.5 }], text: 'The toy car needs <b>4.5 volts</b>. Someone already put one battery in... but look closely.', win: 'Vroom. 3 batteries facing the same way = 4.5 V. A backwards battery would push against the others.' },
+        { device: '🏮', name: 'Camping lantern', need: 6, slots: 4, tray: [{ v: 1.5 }, { v: 0.2 }, { v: 1.5 }, { v: 1.5 }, { v: 1.5 }], text: 'The lantern needs <b>6 volts</b>. One of these batteries is dead. Can you spot it?', win: 'Glowing. 4 good batteries × 1.5 V = 6 V. A dead battery has almost no push left.' },
       ],
     },
     quiz: [
@@ -76,8 +76,8 @@ export const STAGE1 = [
     mission: { title: 'Battery hunt', text: 'Find 3 things at home that use batteries. Check the batteries or the label: how many volts does each say? Look for 1.5V, 3V, 9V...', tip: 'TV remotes usually take 2 AAA batteries (3 volts total). Many smoke alarms use a 9-volt.' },
     snap: {
       title: 'Spin the fan, then flip it', parts: [['B1', 'Battery holder'], ['M1', 'Motor'], ['', 'Fan blade'], ['S1', 'Slide switch'], ['3', '3-snap wires']],
-      steps: ['Put the fan blade on the motor <b>M1</b>\'s shaft.', 'Snap <b>B1</b>, the slide switch <b>S1</b> and the motor <b>M1</b> into one loop using snap wires.', 'Slide <b>S1</b> on. The fan spins!', 'Turn S1 off. Now unsnap <b>B1</b>, turn it around so + and − swap sides, and snap it back.', 'Turn S1 on again. Which way does the fan spin now?'],
-      see: 'Flipping the battery makes the motor spin the other way. The electrons are being pushed in the opposite direction!',
+      steps: ['Put the fan blade on the motor <b>M1</b>\'s shaft.', 'Snap <b>B1</b>, the slide switch <b>S1</b> and the motor <b>M1</b> into one loop using snap wires.', 'Slide <b>S1</b> on. The fan spins.', 'Turn S1 off. Now unsnap <b>B1</b>, turn it around so + and − swap sides, and snap it back.', 'Turn S1 on again. Which way does the fan spin now?'],
+      see: 'Flipping the battery makes the motor spin the other way. The electrons are being pushed in the opposite direction.',
       safety: 'Don\'t lean over the motor while it spins. In Snap Circuits the fan blade can lift off and fly up.',
     },
   },
@@ -95,11 +95,11 @@ export const STAGE1 = [
     challenge: {
       type: 'watts', title: 'The Watt Machine', volts: [5, 9, 15, 20], amps: [1, 2, 3],
       rounds: [
-        { target: 10, text: 'Build a <b>10-watt</b> charger, like an older phone charger. Pick volts and amps!', win: '5 V × 2 A = 10 W. Steady and slow.' },
-        { target: 18, text: 'Now a <b>18-watt fast charger</b>. Phones use this to charge fast.', win: '9 V × 2 A = 18 W. Fast charging unlocked! Higher voltage lets the charger send more power.' },
-        { target: 60, device: '💻', text: 'Laptop time! It needs <b>60 watts</b>.', win: '20 V × 3 A = 60 W. That\'s why laptop chargers are bigger bricks.' },
-        { race: true, phoneMax: 20, text: 'Charging race! Your phone can take <b>up to 20 W</b>. Three phones, three chargers. Who wins?', chargers: [{ e: '🧊', n: 'Old cube', short: 'Old 5 W', w: 5 }, { e: '⚡', n: 'Phone fast charger', short: '20 W', w: 20 }, { e: '💻', n: 'Laptop charger', short: '60 W', w: 60 }],
-          win: 'The 20 W and 60 W chargers tie! The phone only takes up to its 20 W limit. A bigger charger can\'t force more in.' },
+        { target: 10, text: 'Build a <b>10-watt</b> charger, like an older phone charger. Pick volts and amps.', win: '5 V × 2 A = 10 W. Steady and slow.' },
+        { target: 18, text: 'Now a <b>18-watt fast charger</b>. Phones use this to charge fast.', win: '9 V × 2 A = 18 W. Fast charging unlocked. Higher voltage lets the charger send more power.' },
+        { target: 60, device: '💻', text: 'Laptop time. It needs <b>60 watts</b>.', win: '20 V × 3 A = 60 W. That\'s why laptop chargers are bigger bricks.' },
+        { race: true, phoneMax: 20, text: 'Charging race. Your phone can take <b>up to 20 W</b>. Three phones, three chargers. Who wins?', chargers: [{ e: '🧊', n: 'Old cube', short: 'Old 5 W', w: 5 }, { e: '⚡', n: 'Phone fast charger', short: '20 W', w: 20 }, { e: '💻', n: 'Laptop charger', short: '60 W', w: 60 }],
+          win: 'The 20 W and 60 W chargers tie. The phone only takes up to its 20 W limit. A bigger charger can\'t force more in.' },
       ],
     },
     quiz: [
@@ -119,29 +119,29 @@ export const STAGE1 = [
     mission: { title: 'Charger code-breaker', text: 'Look at your phone charger. Find the tiny print that says "Output", like "5V ⎓ 3A" or "9V ⎓ 2.22A". Multiply volts × amps. How many watts is your charger?', tip: 'Also look for "Input: 100-240V". That means it works on US 120-volt outlets AND in countries that use 230 volts.' },
     snap: {
       title: 'Build a "charging" light', parts: [['B1', 'Battery holder'], ['S1', 'Slide switch'], ['R1', '100Ω resistor'], ['D1', 'Red LED'], ['2', '2-snap wires'], ['3', '3-snap wires']],
-      steps: ['Make one loop with <b>B1</b>, the slide switch <b>S1</b>, the resistor <b>R1</b> and the red LED <b>D1</b>.', 'Look at D1: one side is marked <b>+</b>. Point that side toward the + side of B1.', 'Slide S1 on. The LED glows, just like the little light on a charger!', 'If it doesn\'t light, flip D1 around. LEDs only let current flow one way.'],
+      steps: ['Make one loop with <b>B1</b>, the slide switch <b>S1</b>, the resistor <b>R1</b> and the red LED <b>D1</b>.', 'Look at D1: one side is marked <b>+</b>. Point that side toward the + side of B1.', 'Slide S1 on. The LED glows, just like the little light on a charger.', 'If it doesn\'t light, flip D1 around. LEDs only let current flow one way.'],
       see: 'The red LED glows. The resistor R1 limits the amps so the LED stays safe.',
       safety: 'Always keep the resistor (or the lamp) in the loop with the LED so it doesn\'t get too much current.',
     },
   },
   {
     id: 4, stage: 1, title: 'Circuits', e: '🔀', zoom: 'bulb',
-    intro: 'Time for electrician training! Switches, splitting paths, and the dreaded <b>short circuit</b>. 😱',
+    intro: 'Time for electrician training. Switches, splitting paths, and the dreaded <b>short circuit</b>. 😱',
     cards: [
       { title: 'Open vs. closed', visual: 'openclosed', text: 'A [[closed circuit]] is a complete loop: current flows. An [[open circuit]] has a gap somewhere: no flow.', compare: 'A drawbridge. Bridge down, cars cross. Bridge up, everything stops.' },
       { title: 'Switches are doors', visual: 'switch', text: 'A [[switch]] is a door in the loop. Flip it on: the gap closes. Flip it off: the gap opens. The light switch on your wall does exactly this.' },
       { title: 'Series vs. parallel', visual: 'serpar', text: '[[Series|series circuit]]: parts in one single loop. Take one bulb out and they ALL go dark. [[Parallel|parallel circuit]]: each part gets its own path. Your house is wired in parallel, so turning off the TV doesn\'t turn off the fridge.', compare: 'Series = a one-lane road. Parallel = a highway with many lanes side by side.' },
       { title: 'The dreaded short circuit', visual: 'short', text: 'A [[short circuit]] is a sneaky shortcut. Current skips the bulb and races straight back to the battery with almost nothing to slow it down. Huge current = huge heat. That\'s how wires melt and fires start.', ce: '🌊', compare: 'Like a river breaking through a dam. All the water rushes through at once.' },
     ],
-    facts: ["Old-style holiday light strings were often wired in series. One bad bulb and the whole string went dark! Newer strings have tricks to keep the rest lit.", "A light you can switch from two places, like the top and bottom of stairs, uses special \"three-way\" switches.", "Home breakers and car fuses exist because of short circuits. They cut the current before wires get hot enough to start a fire.", "Your home's outlets and lights are wired in parallel, so each one gets the full 120 volts no matter what else is on.", "Many newer holiday light strings have a tiny bypass wire in each bulb, so the rest stay lit when one burns out.", "The chip inside a new phone holds billions of tiny electronic switches called transistors, all smaller than a postage stamp.", "In US homes, a breaker or fuse usually stops a short circuit in a fraction of a second."],
+    facts: ["Old-style holiday light strings were often wired in series. One bad bulb and the whole string went dark. Newer strings have tricks to keep the rest lit.", "A light you can switch from two places, like the top and bottom of stairs, uses special \"three-way\" switches.", "Home breakers and car fuses exist because of short circuits. They cut the current before wires get hot enough to start a fire.", "Your home's outlets and lights are wired in parallel, so each one gets the full 120 volts no matter what else is on.", "Many newer holiday light strings have a tiny bypass wire in each bulb, so the rest stay lit when one burns out.", "The chip inside a new phone holds billions of tiny electronic switches called transistors, all smaller than a postage stamp.", "In US homes, a breaker or fuse usually stops a short circuit in a fraction of a second."],
     takeaway: 'Closed = flows, open = stops. Switches open and close the loop. Series = one path, parallel = many paths. A short circuit is a dangerous shortcut.',
     challenge: {
       type: 'circuit', title: 'Electrician in training',
       tasks: [
-        { text: 'There\'s a gap in this loop. Drop in the <b>switch</b>, then tap it to flip it <b>ON</b>.', tray: { switch: 1 }, solution: [{ type: 'switch', at: 'h:0:1' }, { toggle: 'h:0:1' }], goal: 'switch', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0', locked: true }, { type: 'wire', at: 'h:1:0', locked: true }, { type: 'wire', at: 'h:1:1', locked: true }], win: '🎚️ You control the light! The switch opens and closes the gap.' },
-        { text: 'Wire <b>2 bulbs in SERIES</b>: both in one single loop with the battery.', tray: { bulb: 2, wire: 4 }, solution: [{ type: 'bulb', at: 'h:0:0' }, { type: 'bulb', at: 'h:0:1' }, { type: 'wire', at: 'v:0:2' }, { type: 'wire', at: 'h:1:1' }, { type: 'wire', at: 'h:1:0' }], goal: 'series2', preset: [{ type: 'battery', at: 'v:0:0', locked: true }], win: '🔅 Both on, but dim! In series, the bulbs share the battery\'s push. Remove one and both go dark.' },
-        { text: 'Now wire <b>2 bulbs in PARALLEL</b>: give each bulb its own path back to the battery.', tray: { bulb: 2, wire: 4 }, solution: [{ type: 'bulb', at: 'v:0:1' }, { type: 'bulb', at: 'v:0:2' }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], goal: 'parallel2', preset: [{ type: 'battery', at: 'v:0:0', locked: true }], win: '💡💡 Both bright! Each bulb gets the full push. This is how your house is wired.' },
-        { text: 'Uh-oh! Someone added a <b>shortcut wire</b> and the battery is overheating. Find it and remove it!', tray: {}, solution: [{ remove: 'v:0:1' }], goal: 'fixShort', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0', locked: true }, { type: 'wire', at: 'h:0:1', locked: true }, { type: 'wire', at: 'h:1:0', locked: true }, { type: 'wire', at: 'h:1:1', locked: true }, { type: 'wire', at: 'v:0:1' }], win: '🧯 Short fixed! The current goes through the bulb again, and the battery cools down.' },
+        { text: 'There\'s a gap in this loop. Drop in the <b>switch</b>, then tap it to flip it <b>ON</b>.', tray: { switch: 1 }, solution: [{ type: 'switch', at: 'h:0:1' }, { toggle: 'h:0:1' }], goal: 'switch', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0', locked: true }, { type: 'wire', at: 'h:1:0', locked: true }, { type: 'wire', at: 'h:1:1', locked: true }], win: '🎚️ You control the light. The switch opens and closes the gap.' },
+        { text: 'Wire <b>2 bulbs in SERIES</b>: both in one single loop with the battery.', tray: { bulb: 2, wire: 4 }, solution: [{ type: 'bulb', at: 'h:0:0' }, { type: 'bulb', at: 'h:0:1' }, { type: 'wire', at: 'v:0:2' }, { type: 'wire', at: 'h:1:1' }, { type: 'wire', at: 'h:1:0' }], goal: 'series2', preset: [{ type: 'battery', at: 'v:0:0', locked: true }], win: '🔅 Both on, but dim. In series, the bulbs share the battery\'s push. Remove one and both go dark.' },
+        { text: 'Now wire <b>2 bulbs in PARALLEL</b>: give each bulb its own path back to the battery.', tray: { bulb: 2, wire: 4 }, solution: [{ type: 'bulb', at: 'v:0:1' }, { type: 'bulb', at: 'v:0:2' }, { type: 'wire', at: 'h:0:0' }, { type: 'wire', at: 'h:0:1' }, { type: 'wire', at: 'h:1:0' }, { type: 'wire', at: 'h:1:1' }], goal: 'parallel2', preset: [{ type: 'battery', at: 'v:0:0', locked: true }], win: '💡💡 Both bright. Each bulb gets the full push. This is how your house is wired.' },
+        { text: 'Uh-oh. Someone added a <b>shortcut wire</b> and the battery is overheating. Find it and remove it.', tray: {}, solution: [{ remove: 'v:0:1' }], goal: 'fixShort', preset: [{ type: 'battery', at: 'v:0:0', locked: true }, { type: 'bulb', at: 'v:0:2', locked: true }, { type: 'wire', at: 'h:0:0', locked: true }, { type: 'wire', at: 'h:0:1', locked: true }, { type: 'wire', at: 'h:1:0', locked: true }, { type: 'wire', at: 'h:1:1', locked: true }, { type: 'wire', at: 'v:0:1' }], win: '🧯 Short fixed. The current goes through the bulb again, and the battery cools down.' },
       ],
     },
     quiz: [
@@ -158,11 +158,11 @@ export const STAGE1 = [
         ex: 'In parallel each device gets its own path and the full voltage. Turning one off doesn\'t affect the others.',
         alt: 'Parallel is like every room having its own water pipe from the main. Closing one faucet doesn\'t stop the shower.' },
     ],
-    mission: { title: 'Parallel spotter', text: 'Find a room or power strip with 2 or more lamps or devices. Turn one off. Do the others stay on? That\'s parallel wiring in action!', tip: 'Bonus: find a light that\'s controlled by 2 different switches, like at the top and bottom of stairs. Those are special "3-way" switches.' },
+    mission: { title: 'Parallel spotter', text: 'Find a room or power strip with 2 or more lamps or devices. Turn one off. Do the others stay on? That\'s parallel wiring in action.', tip: 'Bonus: find a light that\'s controlled by 2 different switches, like at the top and bottom of stairs. Those are special "3-way" switches.' },
     snap: {
       title: 'Two switches: series vs. parallel', parts: [['B1', 'Battery holder'], ['L1', '2.5V lamp'], ['S1', 'Slide switch'], ['S2', 'Press switch'], ['2', '2-snap wires'], ['3', '3-snap wires']],
       steps: ['<b>Series:</b> make one loop with <b>B1</b>, <b>L1</b>, the slide switch <b>S1</b> and the press switch <b>S2</b>, one after another.', 'Try it: the lamp only lights when S1 is on AND you press S2.', '<b>Parallel:</b> rebuild so S1 and S2 sit side by side, each one bridging the same gap in the loop.', 'Try it now: S1 on OR pressing S2 lights the lamp.'],
-      see: 'In series, both switches must be closed. In parallel, either switch works. Same parts, different paths!',
+      see: 'In series, both switches must be closed. In parallel, either switch works. Same parts, different paths.',
       safety: 'Make sure the lamp L1 is always in the loop. A path from B1 back to B1 through only switches and wires is a short circuit.',
     },
     cliff: { next: 'Your House', e: '🏠', text: 'You lit a bulb, fed a phone and stopped a short circuit. But what\'s really behind the outlet in your wall? Why does your house use a weird thing called AC? And which appliance is secretly eating your electric bill?', unlocks: ['Wire a house without tripping the breaker', 'Read a real US electric bill', 'Find the energy hog in your home'] },

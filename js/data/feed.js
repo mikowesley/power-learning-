@@ -1,10 +1,10 @@
 // Spark Feed: short facts (k:'f') and mini quizzes (k:'q'). s = stage it belongs to.
 export const FEED = [
   { id: 'f1', s: 1, k: 'f', e: '⚡', h: 'Lightning vs. your charger', t: 'A typical lightning bolt carries about 30,000 amps for a split second. Your phone charger? About 2 amps.' },
-  { id: 'f2', s: 1, k: 'f', e: '🐟', h: 'The 860-volt fish', t: 'One kind of electric eel can zap up to 860 volts. That\'s more than 7 times a US wall outlet!' },
+  { id: 'f2', s: 1, k: 'f', e: '🐟', h: 'The 860-volt fish', t: 'One kind of electric eel can zap up to 860 volts. That\'s more than 7 times a US wall outlet.' },
   { id: 'f3', s: 1, k: 'f', e: '🧠', h: 'You are electric', t: 'Your nerves send tiny electrical signals, and your heart has its own built-in electrical system that tells it when to beat.' },
   { id: 'q1', s: 1, k: 'q', e: '🧪', q: 'Which one lets electricity flow easily?', o: ['Copper', 'Rubber', 'Glass', 'Dry wood'], a: 0, ex: 'Copper is a great conductor. That\'s why it\'s inside almost every wire in your house.' },
-  { id: 'f4', s: 1, k: 'f', e: '🧦', h: 'Doorknob zaps', t: 'A static shock from a doorknob can be several thousand volts! It doesn\'t hurt you much because the current is tiny and lasts a blink.' },
+  { id: 'f4', s: 1, k: 'f', e: '🧦', h: 'Doorknob zaps', t: 'A static shock from a doorknob can be several thousand volts. It doesn\'t hurt you much because the current is tiny and lasts a blink.' },
   { id: 'f5', s: 1, k: 'f', e: '🏆', h: 'A Nobel-winning battery', t: 'The lithium-ion battery in your phone won the 2019 Nobel Prize in Chemistry for the three scientists who developed it.' },
   { id: 'q2', s: 1, k: 'q', e: '💡', q: 'What does LED stand for?', o: ['Light-Emitting Diode', 'Long Electric Device', 'Low Energy Dot', 'Lamp Every Day'], a: 0, ex: 'Light-Emitting Diode: a tiny part that gives off light when current flows through it the right way.' },
   { id: 'f6', s: 1, k: 'f', e: '🕰️', h: 'Edison didn\'t invent the bulb', t: 'Many inventors made glowing bulbs before him. In 1879 Thomas Edison\'s team made one that lasted long and cheaply enough to sell.' },
@@ -22,7 +22,7 @@ export const FEED = [
   { id: 'f15', s: 3, k: 'f', e: '🌊', h: 'America\'s biggest power plant', t: 'Grand Coulee Dam in Washington State can produce about 6,800 megawatts, more than any other US power plant.' },
   { id: 'q6', s: 3, k: 'q', e: '🏭', q: 'In a coal or nuclear plant, what actually spins the turbine?', o: ['Steam', 'Wind', 'Magnets', 'Electrons'], a: 0, ex: 'Both boil water into high-pressure steam. The steam spins a turbine connected to a generator.' },
   { id: 'f16', s: 3, k: 'f', e: '🔥', h: 'America\'s #1 power source', t: 'Natural gas makes about 40% of US electricity, more than any other source. Nuclear is next at about 18%.' },
-  { id: 'f17', s: 3, k: 'f', e: '☀️', h: '8-minute delivery', t: 'Sunlight hitting a solar panel left the sun about 8 minutes earlier. That\'s some fresh energy!' },
+  { id: 'f17', s: 3, k: 'f', e: '☀️', h: '8-minute delivery', t: 'Sunlight hitting a solar panel left the sun about 8 minutes earlier. That\'s some fresh energy.' },
   { id: 'f18', s: 3, k: 'f', e: '⚛️', h: 'Nuclear\'s quiet power', t: 'Nuclear plants make nearly half of America\'s carbon-free electricity, and they run about 90% of the time.' },
   { id: 'q7', s: 3, k: 'q', e: '🌬️', q: 'Which state makes the most wind power?', o: ['Texas', 'Rhode Island', 'Hawaii', 'Florida'], a: 0, ex: 'Texas leads the US in wind power by a wide margin. Big open plains = lots of wind.' },
   { id: 'f19', s: 3, k: 'f', e: '🏔️', h: 'Water batteries', t: 'Pumped storage hydro pumps water uphill when power is cheap and lets it rush down through turbines when it\'s needed. It\'s been storing grid power since the 1920s in the US.' },
@@ -43,7 +43,7 @@ export const FEED = [
   { id: 'f30', s: 5, k: 'f', e: '⏳', h: 'The waiting line', t: 'Thousands of solar, wind and battery projects are waiting in line to connect to the US grid. Some wait 4 or 5 years.' },
   { id: 'f31', s: 3, k: 'f', e: '🌙', h: 'Wind works the night shift', t: 'Across much of the Great Plains, wind often blows hardest at night, when solar panels are asleep. That makes wind and solar a good team.' },
   { id: 'f32', s: 3, k: 'f', e: '♻️', h: 'Using the heat twice', t: 'The most efficient gas plants use their hot exhaust twice: first in a gas turbine, then to make steam for a second turbine. They turn over half the fuel\'s energy into electricity.' },
-  { id: 'q12', s: 3, k: 'q', e: '🧲', q: 'Which change would NOT give a generator more voltage?', o: ['Painting the magnet a new color', 'Spinning it faster', 'Using a stronger magnet', 'Adding more loops of wire'], a: 0, ex: 'Speed, magnet strength and the number of wire loops all matter. Paint color doesn\'t!' },
+  { id: 'q12', s: 3, k: 'q', e: '🧲', q: 'Which change would NOT give a generator more voltage?', o: ['Painting the magnet a new color', 'Spinning it faster', 'Using a stronger magnet', 'Adding more loops of wire'], a: 0, ex: 'Speed, magnet strength and the number of wire loops all matter. Paint color doesn\'t.' },
   { id: 'f33', s: 3, k: 'f', e: '⛰️', h: 'A battery made of mountains', t: 'Pumped storage plants can often run for 8 hours or more at full power, about twice as long as most grid batteries.' },
   { id: 'q13', s: 3, k: 'q', e: '⚛️', q: 'About what share of the time do US nuclear plants run at full power?', o: ['About 90%', 'About 25%', 'About 50%', 'About 10%'], a: 0, ex: 'Nuclear plants run around 90% of the time, more than any other kind of power plant.' },
   { id: 'f34', s: 4, k: 'f', e: '🌡️', h: 'Hot wires sag', t: 'Metal expands when it heats up, so power lines sag on hot days. Operators limit how much power some lines carry during heat waves.' },
@@ -57,4 +57,4 @@ export const FEED = [
   { id: 'q17', s: 5, k: 'q', e: '🏘️', q: 'Who can usually join community solar?', o: ['Renters and homeowners, even without a sunny roof', 'Only people who own big houses', 'Only businesses', 'Only the utility\'s workers'], a: 0, ex: 'That\'s the point of community solar: anyone in the area, including renters, can subscribe and get bill credits.' },
   { id: 'f39', s: 5, k: 'f', e: '🗳️', h: 'Voting for your rates', t: 'In about 10 states, voters elect the commissioners who set electricity rates. In most states, the governor appoints them.' },
 ];
-export const FEED_COLORS = [['#6A3DF0', '#2C1A8A'], ['#FF5D8F', '#8A1F57'], ['#FF8C42', '#9A3A0E'], ['#1FB6D9', '#0E4F7A'], ['#2FBF71', '#0F5C38'], ['#B44DFF', '#4B1490']];
+export const FEED_COLORS = [['#8C9AA1', '#4A555A'], ['#A6B1B6', '#4C575D'], ['#FF8C42', '#9A3A0E'], ['#1FB6D9', '#0E4F7A'], ['#2FBF71', '#0F5C38'], ['#9DA9AF', '#4A555A']];

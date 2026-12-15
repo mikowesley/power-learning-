@@ -5,7 +5,7 @@ export const STAGE4 = [
     intro: 'Your power plant might be 200 miles away. So how does power get to your street in a blink? 🗼 Meet the voltage trick.',
     cards: [
       { title: 'The long trip', visual: 'towers', text: 'Power travels on [[transmission lines]]: the big wires on tall steel towers. They can carry power hundreds of miles.' },
-      { title: 'Wires get warm', visual: 'heatloss', text: 'Wires waste a little energy as heat. More current (amps) means more heat. Double the current and the heat loss goes up FOUR times!', compare: 'Like friction. Push twice as many people through a hallway and there\'s way more bumping.' },
+      { title: 'Wires get warm', visual: 'heatloss', text: 'Wires waste a little energy as heat. More current (amps) means more heat. Double the current and the heat loss goes up FOUR times.', compare: 'Like friction. Push twice as many people through a hallway and there\'s way more bumping.' },
       { title: 'The voltage trick', visual: 'trick', text: 'Watts = volts × amps. So you can send the same power with much less current by cranking up the voltage. That\'s why big lines run at 115,000 to 765,000 volts.', ce: '🚰', compare: 'Instead of a thousand slow trucks (amps), use one super-pressurized pipeline (volts).' },
       { title: 'The transformer', visual: 'transformer', text: 'A [[transformer]] changes voltage using two coils of wire and magnetism (thanks again, Faraday!). It only works with AC, a big reason the grid uses AC.' },
       { title: 'Plant to plug', visual: 'chain', text: 'Plant → [[step up]] at a [[substation]] → transmission lines → [[step down]] at substations → [[distribution lines]] on poles (often 4,000 to 35,000 volts) → the gray can on a pole or green box in a yard → 120/240 V into your home.' },
@@ -23,7 +23,7 @@ export const STAGE4 = [
           { e: '⬇️', t: 'Step-down substation near town', why: 'Voltage drops for local distribution.' },
           { e: '🪵', t: 'Distribution lines down your street', why: 'Usually 4,000 to 35,000 volts on wooden poles or underground.' },
           { e: '🛢️', t: 'Pole or pad-mount transformer', why: 'The last step down: 120/240 volts.' },
-          { e: '🏠', t: 'Your meter, breaker box and outlet', why: 'Home sweet home!' },
+          { e: '🏠', t: 'Your meter, breaker box and outlet', why: 'Home sweet home.' },
         ] },
       ],
     },
@@ -41,11 +41,11 @@ export const STAGE4 = [
         ex: 'Transformers need changing (alternating) current to create the changing magnetism that does the trick.',
         alt: 'Remember Faraday: the magnetism has to MOVE or change. AC changes direction 60 times a second, so it keeps the magnetism moving.' },
     ],
-    mission: { title: 'Transformer spotter', text: 'Find the transformer that feeds your home: a gray can on a pole, or a green metal box on the ground. How many houses do you think share it? Bonus: spot big transmission towers on a drive.', tip: 'Look, don\'t touch! Never climb poles or open those green boxes.' },
+    mission: { title: 'Transformer spotter', text: 'Find the transformer that feeds your home: a gray can on a pole, or a green metal box on the ground. How many houses do you think share it? Bonus: spot big transmission towers on a drive.', tip: 'Look, don\'t touch. Never climb poles or open those green boxes.' },
   },
   {
     id: 15, stage: 4, title: 'The grid', e: '🕸️', zoom: 'grid',
-    intro: 'Zoom way out! 🔍 Every plant, line and home is connected into one giant machine. Let\'s keep it alive.',
+    intro: 'Zoom way out. 🔍 Every plant, line and home is connected into one giant machine. Let\'s keep it alive.',
     cards: [
       { title: 'One giant machine', visual: 'usgrids', text: 'The [[grid]] connects power plants to everyone. The lower 48 states run on three main [[interconnections|interconnection]]: the Eastern, the Western, and Texas ([[ERCOT]]).' },
       { title: 'The balancing act', visual: 'balance', text: 'The grid can\'t store much power in its wires. So every second, power plants must make exactly as much as people use. [[supply]] must match [[demand]].' },
@@ -76,7 +76,7 @@ export const STAGE4 = [
     id: 16, stage: 4, title: 'AI & the new demand', e: '🤖', zoom: 'grid',
     intro: 'Something new is plugging in: AI. 🤖 And it is VERY hungry.',
     cards: [
-      { title: 'The cloud is a building', visual: 'dc', text: '[[Data centers]] are huge buildings full of computers (servers). Every search, video stream and app you use runs in one somewhere.' },
+      { title: 'The cloud is a building', visual: 'datacenter', text: '[[Data centers]] are huge buildings full of computers (servers). Every search, video stream and app you use runs in one somewhere.' },
       { title: 'Why AI is power-hungry', visual: 'gpu', text: '[[AI]] runs on thousands of powerful [[AI chips|gpu]]. A big AI data center can need 100 to 1,000 [[megawatts]]. Just 100 MW running all day uses as much energy as about 80,000 homes.' },
       { title: 'Demand is growing again', visual: 'growth', text: 'Data centers used about 4.4% of US electricity in 2023. A Berkeley Lab study says that could reach 6.7% to 12% by 2028. After years of flat demand, US electricity use is climbing.' },
       { title: 'Keeping chips cool', visual: 'cool', text: 'Chips make heat, so data centers need [[cooling]]: fans, chillers, even liquid flowing over the chips. Cooling can be a big part of the power bill, and some systems use a lot of water.' },

@@ -1,29 +1,30 @@
 import { h, rich, toast, sheet, closeSheet } from '../core/ui.js';
 import { S, save, spend, award, log, emit, levelDone } from '../core/store.js';
 import { sfx, confetti, buzz } from '../core/fx.js';
-import { say, sparky, HAT_LIST } from '../core/mascot.js';
-import { HOUSE_ITEMS, PLANT_ITEMS, HAT_COSTS } from '../data/shop.js';
+import { say } from '../core/mascot.js';
+import { HOUSE_ITEMS, PLANT_ITEMS } from '../data/shop.js';
 import { stageLevels } from '../data/levels.js';
 
 let tab = 'house', night = false;
 
 export function powerScreen(view, sub) {
-  if (sub === 'house' || sub === 'plant' || sub === 'sparky') tab = sub;
-  const segs = h('div.segs', ['house', 'plant', 'sparky'].map(t => h('button' + (tab === t ? '.on' : ''), { onclick: () => { tab = t; sfx('tap'); rerender(); } }, { house: '🏠 My house', plant: '🏭 My plant', sparky: '⚡ Sparky' }[t])));
+  if (sub === 'house' || sub === 'plant') tab = sub;
+  if (tab !== 'house' && tab !== 'plant') tab = 'house';
+  const segs = h('div.segs', ['house', 'plant'].map(t => h('button' + (tab === t ? '.on' : ''), { onclick: () => { tab = t; sfx('tap'); rerender(); } }, { house: 'My house', plant: 'My plant' }[t])));
   const body = h('div');
-  view.append(h('h1', '🏗️ My Power'), segs, body);
-  function rerender() { [...segs.children].forEach((b, i) => b.classList.toggle('on', ['house', 'plant', 'sparky'][i] === tab)); body.innerHTML = ''; ({ house, plant, sparkyTab })[tab === 'sparky' ? 'sparkyTab' : tab](body); }
+  view.append(h('h1', 'My Power'), segs, body);
+  function rerender() { [...segs.children].forEach((b, i) => b.classList.toggle('on', ['house', 'plant'][i] === tab)); body.innerHTML = ''; ({ house, plant })[tab](body); }
   rerender();
 }
 
 function buy(item, prefix, el, after) {
   if (S.owned[prefix + item.id]) return;
   if (item.req && !S.owned[prefix + item.req]) { toast(`🔒 Build "${(prefix === 'p_' ? PLANT_ITEMS : HOUSE_ITEMS).find(x => x.id === item.req).n}" first.`); sfx('wrong'); return; }
-  if (!spend(item.cost)) { toast(`🪙 You need ${item.cost - S.coins} more coins. Finish a lesson or review to earn more!`); sfx('wrong'); buzz(30); return; }
+  if (!spend(item.cost)) { toast(`You need ${item.cost - S.coins} more coins. Lessons and reviews earn more.`); sfx('wrong'); buzz(30); return; }
   S.owned[prefix + item.id] = Date.now(); save(); log('buy', { id: prefix + item.id });
   award(prefix === 'p_' ? 'plantowner' : 'homeowner');
-  sfx('levelup'); confetti(70); buzz([20, 30, 40]);
-  sheet(h('div.stack.center', h('div', { style: { fontSize: '4rem' } }, item.e), h('h2', `${item.n} installed!`), h('div.card', { style: { textAlign: 'left' } }, h('b', '📚 Real-world fact: '), h('span', { html: rich(item.fact) })), h('button.btn', { onclick: () => closeSheet() }, 'Awesome!')), { onClose: after });
+  sfx('levelup'); buzz(20);
+  sheet(h('div.stack.center', h('div', { style: { fontSize: '4rem' } }, item.e), h('h2', `${item.n} installed`), h('div.card', { style: { textAlign: 'left' } }, h('b', 'Real world: '), h('span', { html: rich(item.fact) })), h('button.btn', { onclick: () => closeSheet() }, 'Done')), { onClose: after });
   emit('stats');
 }
 
@@ -35,9 +36,9 @@ function house(body) {
   const glow = own('led') ? '#FFE97A' : '#FFB55A';
   const scene = h('div.scene' + (night ? '.night' : ''), { title: 'Tap to switch day/night' });
   scene.innerHTML = `<svg viewBox="0 0 360 210">
-    ${night ? '<circle cx="310" cy="35" r="16" fill="#FFF6C8"/><circle cx="303" cy="30" r="16" fill="#2B2470"/>' : '<circle cx="315" cy="38" r="20" fill="#FFE45C"><animate attributeName="r" values="19;22;19" dur="3s" repeatCount="indefinite"/></circle>'}
+    ${night ? '<circle cx="310" cy="35" r="16" fill="#FFF6C8"/><circle cx="303" cy="30" r="16" fill="#434C51"/>' : '<circle cx="315" cy="38" r="20" fill="#FFE45C"><animate attributeName="r" values="19;22;19" dur="3s" repeatCount="indefinite"/></circle>'}
     <rect x="92" y="98" width="176" height="94" fill="#F4E1C1" stroke="#8B6B4A" stroke-width="2"/>
-    ${own('insul') ? '<polygon points="84,100 180,38 276,100" fill="#FF9CC9"/>' : ''}
+    ${own('insul') ? '<polygon points="84,100 180,38 276,100" fill="#C9CFD2"/>' : ''}
     <polygon points="80,102 180,${own('insul') ? 44 : 40} 280,102" fill="#C0504D" stroke="#7A2E2C" stroke-width="2"/>
     ${own('solar') ? [0, 1, 2].map(i => `<polygon points="${120 + i * 34},88 ${146 + i * 34},88 ${158 + i * 34},68 ${132 + i * 34},68" fill="#1E3A8A" stroke="#93C5FD" stroke-width="1.5"/>`).join('') + '<text x="180" y="62" font-size="9" text-anchor="middle" fill="#fff" font-weight="800">☀️ 7 kW</text>' : ''}
     <rect x="112" y="118" width="42" height="34" rx="3" fill="${night || own('led') ? glow : '#BFE3FF'}" stroke="#8B6B4A" stroke-width="3"/>
@@ -66,8 +67,8 @@ function plant(body) {
   const stage2Done = stageLevels(2).every(l => levelDone(l.id));
   const unlocked = S.badges.stage2 || stage2Done || Object.keys(S.owned).some(k => k.startsWith('p_'));
   if (!unlocked) {
-    body.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem', filter: 'brightness(0) drop-shadow(0 0 14px #9B7BFF)' } }, '🏭'),
-      h('h2', 'Your own power plant'), h('p.muted', 'Finish Stage 2: Your house to unlock it. Then you\'ll lease land, connect to the grid, build solar rows, batteries and a wind turbine, and watch your megawatts grow.'), say('Save up your coins! The good stuff costs a few hundred. 😉', 'happy', 52)));
+    body.append(h('div.card.center.stack', h('div', { style: { fontSize: '4rem', filter: 'brightness(0) drop-shadow(0 0 14px #B6BFC4)' } }, '🏭'),
+      h('h2', 'Your own power plant'), h('p.muted', 'Finish Stage 2: Your house to unlock it. Then you\'ll lease land, connect to the grid, build solar rows, batteries and a wind turbine, and watch your megawatts grow.'), say('Save up your coins. The good stuff costs a few hundred. 😉', 'happy', 52)));
     return;
   }
   const own = id => !!S.owned['p_' + id];
@@ -102,16 +103,3 @@ function shopRow(it, prefix, after) {
   return row;
 }
 
-function sparkyTab(body) {
-  body.append(h('div.card.center', sparky('party', 120), h('h2', 'Dress up Sparky'), h('p.muted', 'Hats show up everywhere Sparky goes. Buy them here or find most of them in mystery boxes!')));
-  const list = h('div.list', { style: { marginTop: '12px' } });
-  list.appendChild(h('div.shopitem', h('div.si', '🚫'), h('div.sx', h('b', 'No hat')), h('button.btn.small' + (S.hat ? '.ghost' : ''), { onclick: () => { S.hat = null; save(); sfx('tap'); body.innerHTML = ''; sparkyTab(body); } }, S.hat ? 'Wear' : 'Wearing')));
-  HAT_LIST.forEach(x => {
-    const owned = !!S.owned['hat_' + x.id];
-    const cost = HAT_COSTS[x.id];
-    list.appendChild(h('div.shopitem', h('div.si', x.e), h('div.sx', h('b', x.n), h('span', owned ? (S.hat === x.id ? 'Wearing now' : 'Owned') : (x.id === 'crown' ? 'Shop exclusive' : 'Buy or find in a mystery box'))),
-      owned ? h('button.btn.small' + (S.hat === x.id ? '' : '.ghost'), { onclick: () => { S.hat = x.id; save(); sfx('pop'); body.innerHTML = ''; sparkyTab(body); emit('stats'); } }, S.hat === x.id ? 'Wearing' : 'Wear')
-        : h('button.btn.small' + (S.coins >= cost ? '' : '.ghost'), { onclick: () => { if (!spend(cost)) { toast(`🪙 Need ${cost - S.coins} more coins`); sfx('wrong'); return; } S.owned['hat_' + x.id] = true; S.hat = x.id; save(); sfx('levelup'); confetti(50); body.innerHTML = ''; sparkyTab(body); } }, `🪙 ${cost}`)));
-  });
-  body.appendChild(list);
-}

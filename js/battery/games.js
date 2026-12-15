@@ -23,7 +23,7 @@ export function cellGame(el, cfg, done) {
   };
   const finishStack = () => {
     help.finish();
-    msg.className = 'statusline ok'; msg.textContent = '✅ The sandwich is built! Now soak it in electrolyte.';
+    msg.className = 'statusline ok'; msg.textContent = '✅ The sandwich is built. Now soak it in electrolyte.';
     nextButton(el, '🧪 Pour in the electrolyte', () => { stack.classList.add('wet'); sfx('whoosh'); setTimeout(partTwo, 700); });
   };
   const help = helper(el, {
@@ -50,12 +50,12 @@ export function cellGame(el, cfg, done) {
   function partTwo() {
     el.querySelectorAll(':scope > .nextbtn, :scope > .goalbox, :scope > .list, :scope > .statusline').forEach(x => x.remove());
     const Q = [
-      { q: '🔌 You plug the battery in to **charge** it. Where do the lithium ions go?', o: ['Into the anode (graphite)', 'Into the cathode'], a: 0, ok: 'Right! Charging pushes lithium ions into the graphite, like pumping water uphill.' },
-      { q: '🔦 Now you **use** the battery. Where do the lithium ions go?', o: ['Back into the cathode', 'Deeper into the anode'], a: 0, ok: 'Yes! They flow back to the cathode, and the electrons run through your device on the way.' },
+      { q: '🔌 You plug the battery in to **charge** it. Where do the lithium ions go?', o: ['Into the anode (graphite)', 'Into the cathode'], a: 0, ok: 'Right. Charging pushes lithium ions into the graphite, like pumping water uphill.' },
+      { q: '🔦 Now you **use** the battery. Where do the lithium ions go?', o: ['Back into the cathode', 'Deeper into the anode'], a: 0, ok: 'Yes. They flow back to the cathode, and the electrons run through your device on the way.' },
     ];
     let qi = 0;
     const box = h('div');
-    el.append(h('div.goalbox', h('span.gn', '2/2'), h('div', 'Ions on the move!')), box);
+    el.append(h('div.goalbox', h('span.gn', '2/2'), h('div', 'Ions on the move.')), box);
     const ask = () => {
       const q = Q[qi];
       box.innerHTML = '';
@@ -90,7 +90,7 @@ export const CHEM_JOBS = [
 export function chemGame(el, cfg, done) {
   const jobs = CHEM_JOBS.slice();
   let i = 0, firstTry = 0, missedThis = false;
-  el.append(h('div.goalbox', h('span.gn', '⚗️'), h('div', { html: rich('Pick the **best chemistry** for each job. Look at the cards first!') })),
+  el.append(h('div.goalbox', h('span.gn', '⚗️'), h('div', { html: rich('Pick the **best chemistry** for each job. Look at the cards first.') })),
     h('div.chemcards', Object.entries(CHEMS).map(([k, c]) => h('div.chemcard', h('b', `${c.e} ${c.n}`), h('span', c.s)))));
   const box = h('div');
   el.appendChild(box);
@@ -206,7 +206,7 @@ export function costGame(el, cfg, done) {
       check.remove();
       sfx(err <= 40 ? 'right' : 'tap'); if (err <= 30) confetti(50);
       msg.className = 'statusline ' + (err <= 40 ? 'ok' : 'info');
-      msg.textContent = err <= 30 ? '🎯 Spot on! You think like a battery analyst.' : err <= 60 ? '👍 Close! Here\'s a rough real split.' : '🤔 Interesting guess! Here\'s a rough real split.';
+      msg.textContent = err <= 30 ? '🎯 Spot on. You think like a battery analyst.' : err <= 60 ? '👍 Close. Here\'s a rough real split.' : '🤔 Interesting guess. Here\'s a rough real split.';
       el.insertBefore(h('div.card.gapanswer', h('b', 'A rough real split of the gap'),
         ...GAP_SPLIT.map(g => h('div.row', { style: { justifyContent: 'space-between' } }, h('span', g.n), h('b', { style: { whiteSpace: 'nowrap', textAlign: 'right' } }, `${g.ref}%`, h('div.small.muted', `you: ${Math.round(100 * vals[g.k] / s)}%`)))),
         h('p.small.muted', 'Real numbers change by company, factory and year. Refining is the biggest slice, and the one most people miss.')), msg.nextSibling);

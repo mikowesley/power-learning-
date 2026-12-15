@@ -24,7 +24,7 @@ export function batteryGame(el, cfg, done) {
     const meter = h('div.meter', h('span', '🔋 Total push'), h('span.mv', '0 V'));
     const trayRow = h('div.slots', { style: { borderStyle: 'solid', minHeight: '100px' } });
     const msg = h('div.statusline.info', 'Tap a battery to put it in. Tap one in the holder to flip it around.');
-    const goBtn = h('button.btn', '⚡ Power on!');
+    const goBtn = h('button.btn', '⚡ Power on.');
     const reset = h('button.btn.ghost.small', { style: { width: '100%' } }, '↩ Empty the holder');
     box.append(head, dev, need, slotRow, meter, h('div.small.muted.center', 'Your batteries:'), trayRow, msg, goBtn, reset);
     const total = () => slots.reduce((s, c) => s + (c ? (c.flip ? -c.v : c.v) : 0), 0);
@@ -39,7 +39,7 @@ export function batteryGame(el, cfg, done) {
           slots[i] = { ...good }; tray = tray.filter(x => x !== good); t = total();
         }
         draw(); goBtn.classList.add('glowhint');
-        msg.className = 'statusline info'; msg.textContent = `💡 Like this: good batteries, all facing the same way, adding up to ${fmt(R.need)} V. Now tap Power on!`;
+        msg.className = 'statusline info'; msg.textContent = `💡 Like this: good batteries, all facing the same way, adding up to ${fmt(R.need)} V. Now tap Power on.`;
       },
       skip: () => finish(true),
     });
@@ -48,7 +48,7 @@ export function batteryGame(el, cfg, done) {
       if (!skipped) { dev.classList.add('on'); sfx('win'); buzz([20, 30, 20]); confetti(50); }
       msg.className = 'statusline ' + (skipped ? 'info' : 'ok'); msg.innerHTML = (skipped ? '⏭️ Skipped. ' : '✨ ') + R.win;
       goBtn.remove(); reset.remove();
-      nextButton(box, r + 1 < rounds.length ? 'Next device →' : 'Next: the quiz! →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
+      nextButton(box, r + 1 < rounds.length ? 'Next device →' : 'Next: the quiz. →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
     }
     function draw() {
       slotRow.innerHTML = '';
@@ -59,7 +59,7 @@ export function batteryGame(el, cfg, done) {
         slotRow.appendChild(cell);
       });
       trayRow.innerHTML = '';
-      if (!tray.length) trayRow.appendChild(h('span.small.muted', 'All used!'));
+      if (!tray.length) trayRow.appendChild(h('span.small.muted', 'All used.'));
       tray.forEach(c => {
         const cell = h('button.cell.full' + (c.v < 0.5 ? '.dead' : ''), { 'aria-label': 'Battery ' + c.v + ' volts' }, h('span.cs', '+'), h('span.cv', fmt(c.v) + 'V'), h('span.cs', '−'));
         cell.onclick = () => {
@@ -81,8 +81,8 @@ export function batteryGame(el, cfg, done) {
       } else {
         sfx('wrong'); buzz(30); help.miss();
         msg.className = 'statusline warn';
-        if (t > R.need + 0.05) msg.textContent = `Too much push! ${fmt(t)} V could burn it out. It needs ${fmt(R.need)} V.`;
-        else if (flipped) msg.textContent = `Only ${fmt(t)} V. One battery is backwards, pushing against the others! Tap it to flip it.`;
+        if (t > R.need + 0.05) msg.textContent = `Too much push. ${fmt(t)} V could burn it out. It needs ${fmt(R.need)} V.`;
+        else if (flipped) msg.textContent = `Only ${fmt(t)} V. One battery is backwards, pushing against the others. Tap it to flip it.`;
         else if (dead) msg.textContent = `Only ${fmt(t)} V. One of those batteries is dead (its chemicals are used up). Swap it out.`;
         else if (slots.some(c => !c)) msg.textContent = `Only ${fmt(t)} V. The holder has an empty spot, so there's a gap in the circuit.`;
         else msg.textContent = `${fmt(t)} V isn't quite right. It needs ${fmt(R.need)} V.`;
@@ -137,7 +137,7 @@ export function wattsGame(el, cfg, done) {
       } else {
         help.miss();
         msg.className = 'statusline ' + (W > R.target ? 'warn' : 'info');
-        msg.textContent = W > R.target ? `${fmt(W)} W is too much. Go lower!` : `${fmt(W)} W is not enough. Go higher!`;
+        msg.textContent = W > R.target ? `${fmt(W)} W is too much. Go lower.` : `${fmt(W)} W is not enough. Go higher.`;
       }
     };
     draw();
@@ -154,10 +154,10 @@ export function wattsGame(el, cfg, done) {
     });
     let picked = null;
     const pickRow = h('div.choices');
-    const msg = h('div.statusline.info', 'Which phone finishes first? Tap your guess, then race!');
+    const msg = h('div.statusline.info', 'Which phone finishes first? Tap your guess, then race.');
     R.chargers.forEach((c, i) => pickRow.appendChild(h('button.choice', { onclick: e => { picked = i; [...pickRow.children].forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); sfx('click'); go.disabled = false; } }, c.e + ' ' + c.short)));
     pickRow.appendChild(h('button.choice', { onclick: e => { picked = 'tie'; [...pickRow.children].forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); sfx('click'); go.disabled = false; } }, '🤝 Some tie'));
-    const go = h('button.btn', { disabled: true }, '🏁 Race!');
+    const go = h('button.btn', { disabled: true }, '🏁 Race.');
     box.append(pickRow, msg, go);
     go.onclick = () => {
       go.remove(); sfx('whoosh');
@@ -174,8 +174,8 @@ export function wattsGame(el, cfg, done) {
           const correct = picked === 'tie';
           sfx(correct ? 'win' : 'right');
           msg.className = 'statusline ok';
-          msg.innerHTML = (correct ? '🎯 You called it! ' : '👀 Surprise! ') + R.win;
-          nextButton(box, 'Next: the quiz! →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
+          msg.innerHTML = (correct ? '🎯 You called it. ' : '👀 Surprise. ') + R.win;
+          nextButton(box, 'Next: the quiz. →', () => { r++; if (r < rounds.length) start(); else done({ ok: true }); });
         }
       };
       requestAnimationFrame(tick);
@@ -190,7 +190,7 @@ export function sortGame(el, cfg, done) {
   let i = 0, score = 0;
   const box = h('div');
   el.appendChild(box);
-  const head = h('div.goalbox', h('span.gn', '👆'), h('div', { html: rich(cfg.text || 'Swipe each card left or right!') }));
+  const head = h('div.goalbox', h('span.gn', '👆'), h('div', { html: rich(cfg.text || 'Swipe each card left or right.') }));
   const area = h('div.sortarea');
   const labels = h('div.sortlabels',
     h('button.btn.cyan', { style: { flex: 1 }, onclick: () => decide('l') }, '⬅ ' + cfg.left),
@@ -236,7 +236,7 @@ export function sortGame(el, cfg, done) {
   function finish() {
     labels.remove();
     area.style.height = 'auto';
-    area.appendChild(h('div.card.center', h('div', { style: { fontSize: '3rem' } }, score === items.length ? '🏆' : '👏'), h('h2', `${score} / ${items.length} sorted right!`)));
+    area.appendChild(h('div.card.center', h('div', { style: { fontSize: '3rem' } }, score === items.length ? '🏆' : '👏'), h('h2', `${score} / ${items.length} sorted right.`)));
     if (score === items.length) confetti(60);
     nextButton(box, 'Next →', () => done({ ok: true, score, total: items.length }));
   }

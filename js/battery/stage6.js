@@ -1,32 +1,48 @@
 // Bonus Stage 6: Batteries from first principles (levels 20-22).
 // Challenges live in js/battery/games.js. Pictures are added to the shared VISUALS table below.
 import { VISUALS, svg } from '../data/visuals.js';
+import { ICON_PATHS } from '../core/icons.js';
 
-export const STAGE6_INFO = { n: 6, title: 'Batteries from first principles', e: '🔋', color: ['#C9A21F', '#6E5408'], blurb: 'Bonus: inside a cell, chemistries, cost', bonus: true };
+export const STAGE6_INFO = { n: 6, title: 'Batteries from first principles', e: '🔋', color: ['#C9A06A', '#7A5A2E'], blurb: 'Bonus: inside a cell, chemistries, cost', bonus: true };
 export const STAGE6_OUTLINE = [[20, 6, 'Inside a cell', '🔬'], [21, 6, 'Chemistries', '⚗️'], [22, 6, 'What should a battery cost?', '💰']];
 
-const layer = (y, hgt, fill, label, color = '#fff') => `<rect x="70" y="${y}" width="180" height="${hgt}" rx="3" fill="${fill}"/><text x="260" y="${y + hgt / 2 + 4}" fill="${color}" font-size="11" font-weight="800">${label}</text>`;
+// Pictures in the bench style (see js/data/visuals.js). Real layer order and rough real thicknesses.
+const C = { panel: '#1B2226', line: '#3A464D', text: '#DDE4E8', muted: '#9AA7AF', dim: '#6B7880', wire: '#C98A4A', blue: '#7FD3FF', amber: '#E8B341', green: '#6FD08C', red: '#FF7A5C', steel: '#8C979E' };
+const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+const T = (x, y, s, c = C.text, size = 10, a = 'middle', mono = false, w = 600) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${size}" font-weight="${w}"${mono ? ` font-family="${MONO}"` : ''}>${s}</text>`;
+const layer = (y, hgt, fill, label, um) => `<rect x="40" y="${y}" width="140" height="${hgt}" fill="${fill}"/>${T(188, y + hgt / 2 + 4, label, C.text, 10, 'start')}${T(312, y + hgt / 2 + 4, um, C.muted, 9, 'end', true)}`;
 Object.assign(VISUALS, {
-  cellsandwich: svg(`${layer(14, 12, '#C8C8D0', 'aluminum foil')}${layer(28, 34, '#3DA5FF', 'cathode')}${layer(64, 10, '#F2F2F2', 'separator')}${layer(76, 34, '#444A57', 'anode (graphite)')}${layer(112, 12, '#D9823B', 'copper foil')}
-    <text x="62" y="49" text-anchor="end" fill="#3DE0FF" font-size="13" font-weight="900">+</text><text x="62" y="122" text-anchor="end" fill="#FF8C42" font-size="13" font-weight="900">−</text>
-    <text x="160" y="150" text-anchor="middle" fill="#BDB6EE" font-size="12" font-weight="800">all soaked in electrolyte</text>`),
-  ionflow: svg(`<rect x="30" y="40" width="90" height="100" rx="8" fill="#3DA5FF"/><rect x="200" y="40" width="90" height="100" rx="8" fill="#444A57"/><rect x="152" y="30" width="16" height="120" fill="#F2F2F2" opacity=".8"/>
-    <text x="75" y="160" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">cathode</text><text x="245" y="160" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">anode</text>
-    <circle r="7" fill="#FFD23F"><animate attributeName="cx" values="80;250" dur="2s" repeatCount="indefinite"/><animate attributeName="cy" values="80;95" dur="2s" repeatCount="indefinite"/></circle>
-    <circle r="7" fill="#FFD23F"><animate attributeName="cx" values="70;240" dur="2s" begin="1s" repeatCount="indefinite"/><animate attributeName="cy" values="110;70" dur="2s" begin="1s" repeatCount="indefinite"/></circle>
-    <text x="160" y="20" text-anchor="middle" fill="#FFD23F" font-size="13" font-weight="900">charging: Li⁺ → anode</text>`),
-  chemcompare: `<div class="bigemoji" style="font-size:1.05rem;line-height:1.6;text-align:left;font-weight:800">🪶 <b>NMC</b>: most energy per pound<br>🛡️ <b>LFP</b>: cheaper, safer, long life<br>🧂 <b>Sodium-ion</b>: no lithium, great in the cold</div>`,
-  costgap: svg(`<rect x="30" y="120" width="60" height="40" fill="#4BE38A"/><text x="60" y="112" text-anchor="middle" fill="#4BE38A" font-size="12" font-weight="900">metals</text>
-    <rect x="130" y="40" width="60" height="120" fill="#FFD23F"/><text x="160" y="32" text-anchor="middle" fill="#FFD23F" font-size="12" font-weight="900">pack price</text>
-    <path d="M200 40 V120" stroke="#FF5DA2" stroke-width="3" stroke-dasharray="4 4"/><text x="210" y="84" fill="#FF5DA2" font-size="13" font-weight="900">the gap: where</text><text x="210" y="100" fill="#FF5DA2" font-size="13" font-weight="900">does it go?</text>`),
+  cellsandwich: svg(`${T(160, 14, 'One layer stack inside a lithium-ion cell', C.muted, 10.5, 'middle', false, 500)}
+    ${layer(24, 8, '#C9CFD3', 'aluminum foil', '≈15 µm')}${layer(32, 34, '#2B3135', 'cathode', '≈70 µm')}${layer(66, 8, '#E6E3DC', 'separator', '≈20 µm')}${layer(74, 34, '#1C2023', 'anode (graphite)', '≈80 µm')}${layer(108, 8, C.wire, 'copper foil', '≈8 µm')}
+    ${T(32, 53, '+', C.red, 13, 'end')}${T(32, 115, '−', C.blue, 13, 'end')}${T(160, 140, 'soaked in liquid electrolyte; stacked or rolled', C.muted, 9.5)}
+    ${T(160, 158, 'A human hair is ≈70 µm thick.', C.dim, 9.5)}`, '0 0 320 166'),
+  ionflow: svg(`<rect x="30" y="44" width="90" height="92" rx="4" fill="#2B3135" stroke="${C.line}"/><rect x="200" y="44" width="90" height="92" rx="4" fill="#1C2023" stroke="${C.line}"/><rect x="153" y="38" width="14" height="104" fill="#E6E3DC" opacity=".55"/>
+    ${T(75, 154, 'cathode', C.text, 10)}${T(245, 154, 'anode (graphite)', C.text, 10)}${T(160, 154, 'separator', C.muted, 9)}
+    ${[0, .7, 1.4].map((b, i) => `<circle r="5" fill="${C.amber}"><animate attributeName="cx" values="70;250" dur="2.1s" begin="-${b}s" repeatCount="indefinite"/><animate attributeName="cy" values="${70 + i * 22};${80 + i * 18}" dur="2.1s" begin="-${b}s" repeatCount="indefinite"/></circle>`).join('')}
+    <path d="M75 44 V22 H245 V44" fill="none" stroke="${C.wire}" stroke-width="2"/>${[0, 1, 2].map(i => `<circle r="3" fill="${C.blue}"><animateMotion dur="2.1s" begin="-${i * .7}s" repeatCount="indefinite" path="M75 44 V22 H245 V44"/></circle>`).join('')}
+    ${T(160, 16, 'charging: electrons take the outside wire', C.blue, 9.5)}${T(160, 172, 'lithium ions (Li⁺) cross inside, through the electrolyte', C.amber, 9.5)}`, '0 0 320 180'),
+  chemcompare: svg(`<rect x="8" y="8" width="304" height="104" rx="6" fill="${C.panel}" stroke="${C.line}"/>
+    ${[['', 14, 'start'], ['Wh/kg cell', 132], ['Cell volts', 190], ['Cycles', 244], ['Cold', 290]].map(([h, x, a]) => T(x, 23, h, C.dim, 9, a || 'middle', false, 700)).join('')}
+    ${[['NMC', '250-300', '3.6-3.7', '1-2k', 'OK', C.blue], ['LFP', '160-200', '3.2', '3-6k', 'weak', C.green], ['Sodium-ion', '100-160', '≈3.1', 'improving', 'strong', C.amber]].map(([n, e, v, cy, cold, c], i) => {
+      const y = 30 + i * 26; return `<line x1="8" x2="312" y1="${y}" y2="${y}" stroke="${C.line}"/>${T(14, y + 17, n, c, 10.5, 'start', false, 700)}${T(132, y + 17, e, C.text, 10, 'middle', true)}${T(190, y + 17, v, C.text, 10, 'middle', true)}${T(244, y + 17, cy, C.text, 10, 'middle', true)}${T(290, y + 17, cold, C.muted, 10)}`;
+    }).join('')}${T(160, 130, 'Typical ranges in 2025. Real cells vary by maker.', C.dim, 9.5)}`, '0 0 320 138'),
+  costgap: svg(`${T(160, 14, 'Battery pack price vs. raw materials, $ per kWh (2025)', C.muted, 10, 'middle', false, 500)}<line x1="20" x2="300" y1="150" y2="150" stroke="${C.line}"/>
+    ${[['raw materials', 28, C.green, '≈$20-35'], ['LFP pack', 81, C.blue, '$81'], ['average pack', 108, C.amber, '$108'], ['NMC pack', 128, C.red, '$128']].map(([l, v, c, s], i) => {
+      const x = 34 + i * 70, h = v * .82; return `<rect x="${x}" y="${150 - h}" width="46" height="${h}" fill="${c}" opacity=".85"/>${T(x + 23, 144 - h, s, c, 10, 'middle', true)}${T(x + 23, 164, l, C.text, 9.5)}`;
+    }).join('')}
+    ${T(160, 178, 'Pack prices: BloombergNEF survey. Materials: rough estimate.', C.dim, 9)}`, '0 0 320 184'),
+  pack: svg(`${[['battery', 'Cell', '≈3.6 V', '≈5-100 Ah'], ['layers', 'Module', 'dozens of cells', 'series + parallel'], ['car', 'Pack', '≈400 or 800 V', '60-100 kWh']].map(([ic, l, a, b], i) => {
+      const x = 8 + i * 106; return `<rect x="${x}" y="26" width="92" height="96" rx="6" fill="${C.panel}" stroke="${C.line}"/>${T(x + 46, 70, l, C.text, 11.5, 'middle', false, 700)}${T(x + 46, 92, a, C.blue, 9.5, 'middle', true)}${T(x + 46, 106, b, C.muted, 8.5, 'middle', true)}${i < 2 ? `<path d="M${x + 94} 74 H${x + 104}" stroke="${C.muted}" stroke-width="1.6"/><path d="M${x + 104} 74 l-5 -4 v8z" fill="${C.muted}"/>` : ''}`
+        + `<g transform="translate(${x + 35} 32) scale(.92)" fill="none" stroke="${C.amber}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[ic]}</g>`;
+    }).join('')}${T(160, 16, 'Cells → modules → pack', C.muted, 10.5, 'middle', false, 500)}${T(160, 142, 'The pack adds wiring, cooling and a BMS (battery', C.muted, 9.5)}${T(160, 155, 'management system) that watches every cell.', C.muted, 9.5)}`, '0 0 320 162'),
 });
 
 export const STAGE6 = [
   {
     id: 20, stage: 6, title: 'Inside a cell', e: '🔬', zoom: 'business',
-    intro: 'Bonus stage! 🔋 Let\'s think from [[first principles]]: crack open a battery [[cell]] and ask what it\'s really made of, and why.',
+    intro: 'Bonus stage. 🔋 Let\'s think from [[first principles]]: crack open a battery [[cell]] and ask what it\'s really made of, and why.',
     cards: [
-      { title: 'Cells and packs', visual: 'recharge', text: 'A [[battery pack]] in an electric car is hundreds or thousands of small [[cells]] wired together. Each cell is a complete little battery. The pack adds wiring, cooling and a [[BMS]] to watch over them.' },
+      { title: 'Cells and packs', visual: 'pack', text: 'A [[battery pack]] in an electric car is hundreds or thousands of small [[cells]] wired together. Each cell is a complete little battery. The pack adds wiring, cooling and a [[BMS]] to watch over them.' },
       { title: 'The sandwich', visual: 'cellsandwich', text: 'Every [[lithium-ion]] cell is a sandwich: an [[anode]] (graphite on thin copper foil), a [[separator]], and a [[cathode]] (a metal oxide on thin aluminum foil), all soaked in [[electrolyte]].' },
       { title: 'Charging and using it', visual: 'ionflow', text: 'Charging pushes [[lithium ions|ion]] out of the cathode, through the electrolyte, into the graphite anode. Electrons take the outside wire. When you use the battery, they flow back and power your device.', compare: 'Like pumping water uphill into a tank (charging), then letting it run back down through a water wheel (using it).' },
       { title: 'Why each layer?', visual: 'cellsandwich', text: 'The separator is a thin plastic film full of tiny holes: ions pass, electrons can\'t. If it fails, anode and cathode touch: an internal [[short circuit]] that can start [[thermal runaway]]. The [[current collectors|current collector]] (the foils) carry electrons to the ends.' },
@@ -129,6 +145,6 @@ export const STAGE6 = [
         alt: 'Same sandwich, cheaper filling.' },
     ],
     mission: { title: 'Check today\'s prices', text: 'Search today\'s price of lithium carbonate and nickel, then replay the cost challenge with them. Did the raw-material cost per kWh go up or down since the example prices?', tip: 'Prices are often quoted per tonne (metric ton). Divide by 1,000 to get the price per kg.' },
-    cliff: { final: true, pill: '🔋 Bonus stage complete!', next: 'Keep thinking from first principles', e: '🔋', text: 'You opened a cell, matched chemistries to jobs and priced a battery from raw metals. That\'s exactly how battery engineers and investors think. Next time you see a battery price in the news, you\'ll know what\'s inside it.', unlocks: ['🧮 Math cards for these levels (More → Math cards)', '📚 Book 5 and Tesla Battery Day in the Library', '🔁 Replay the cost challenge whenever metal prices change'] },
+    cliff: { final: true, pill: '🔋 Bonus stage complete.', next: 'Keep thinking from first principles', e: '🔋', text: 'You opened a cell, matched chemistries to jobs and priced a battery from raw metals. That\'s exactly how battery engineers and investors think. Next time you see a battery price in the news, you\'ll know what\'s inside it.', unlocks: ['🧮 Math cards for these levels (More → Math cards)', '📚 Book 5 and Tesla Battery Day in the Library', '🔁 Replay the cost challenge whenever metal prices change'] },
   },
 ];

@@ -112,7 +112,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       case 'motor': {
         const I0 = o.I || 0, sp = Math.abs(I0) > 0.05 ? Math.max(0.15, 0.6 / (Math.abs(I0) / 0.35)) : 0;
         body = lead(-55, -22) + lead(22, 55) +
-          `<circle r="22" fill="#5C6BC0" stroke="#fff" stroke-width="3"/>
+          `<circle r="22" fill="#839299" stroke="#fff" stroke-width="3"/>
            <g style="${sp ? `animation:spin ${sp}s linear infinite ${I0 < 0 ? 'reverse' : ''}` : ''};transform-origin:0 0">
            <path d="M0 0 L0 -18 Q8 -14 0 0 M0 0 L16 9 Q8 14 0 0 M0 0 L-16 9 Q-14 2 0 0" fill="#FFD23F" stroke="#B07A00" stroke-width="1.5"/></g>
            <circle r="4" fill="#fff"/>`;
@@ -150,7 +150,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       s += `<g transform="translate(${x} ${y}) rotate(${rot})">${partSVG(c, sim)}</g>`;
       if (c.type === 'switch') {
         const lx = rot ? x + 34 : x, ly = rot ? y : y + 30;
-        s += `<rect x="${lx - 21}" y="${ly - 10}" width="42" height="20" rx="7" fill="${c.closed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="13" font-weight="900" text-anchor="middle" fill="#0E0B2B">${c.closed ? 'ON' : 'OFF'}</text>`;
+        s += `<rect x="${lx - 21}" y="${ly - 10}" width="42" height="20" rx="7" fill="${c.closed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="13" font-weight="900" text-anchor="middle" fill="#181C1E">${c.closed ? 'ON' : 'OFF'}</text>`;
       }
     }
     if (mark) { const [x, y, rot] = edgeMid(mark); s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="markpulse" x="-52" y="-28" width="104" height="56" rx="20" fill="rgba(61,224,255,.18)" stroke="#3DE0FF" stroke-width="5"/></g>`; }
@@ -188,11 +188,11 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     render(sim);
     // status
     status.className = 'statusline';
-    if (sim.short) { status.classList.add('warn'); status.textContent = '⚠️ Short circuit! Current is skipping the bulb and rushing back to the battery. It\'s getting HOT!'; if (!last?.short && !quiet) { sfx('buzz'); buzz([60, 40, 60]); } }
-    else if (sim.justBurnt) { status.classList.add('warn'); status.textContent = comps.some(c => c.blown) ? '💨 The fuse melted! It cut the power before the wires overheated.' : '💥 Pop! Too much push burned out the bulb. Tap it for a new one.'; }
+    if (sim.short) { status.classList.add('warn'); status.textContent = '⚠️ Short circuit. Current is skipping the bulb and rushing back to the battery. It\'s getting HOT.'; if (!last?.short && !quiet) { sfx('buzz'); buzz([60, 40, 60]); } }
+    else if (sim.justBurnt) { status.classList.add('warn'); status.textContent = comps.some(c => c.blown) ? '💨 The fuse melted. It cut the power before the wires overheated.' : '💥 Pop. Too much push burned out the bulb. Tap it for a new one.'; }
     else if (sim.anyLight || Object.values(sim.motors).some(i => Math.abs(i) > 0.05)) {
       status.classList.add('ok');
-      status.textContent = sim.maxBulb > 0 && sim.maxBulb < 0.45 ? '🔅 It\'s on, but dim. The push is being shared.' : '✨ It works! Electrons are flowing around a full loop.';
+      status.textContent = sim.maxBulb > 0 && sim.maxBulb < 0.45 ? '🔅 It\'s on, but dim. The push is being shared.' : '✨ It works. Electrons are flowing around a full loop.';
       if (!last?.anyLight && sim.anyLight && !quiet) { sfx('light'); buzz(20); }
     } else if (comps.some(c => c.type === 'switch' && !c.closed)) { status.classList.add('info'); status.textContent = 'The switch is OFF, so the loop has a gap. Tap the switch to flip it.'; }
     else { status.classList.add('info'); status.textContent = comps.length ? 'No full loop yet. Electrons need a path out of the battery and back again.' : 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.'; }
@@ -438,7 +438,7 @@ export function circuitChallenge(el, cfg, done) {
       }
       const extra = b.comps.find(c => !c.locked && !sol.some(x => (x.at || x.toggle) === c.edge));
       if (extra) { b.highlight(extra.edge); b.setStatus('info', '💡 This part isn\'t needed. Tap it and choose Remove.'); return; }
-      b.setStatus('info', '💡 Almost there! Check that every part is in its glowing spot.');
+      b.setStatus('info', '💡 Almost there. Check that every part is in its glowing spot.');
     }
     function complete(skipped) {
       if (finished) return;
@@ -447,8 +447,8 @@ export function circuitChallenge(el, cfg, done) {
       b.highlight(null); b.closeMenu();
       if (skipped) b.lock();
       if (!skipped) { sfx('win'); buzz([20, 30, 20]); }
-      b.setStatus(skipped ? 'info' : 'ok', (skipped ? '⏭️ Skipped. ' : '') + (t.win || '🎉 Nailed it!'));
-      nextButton(area, i + 1 < tasks.length ? 'Next →' : 'Next: the quiz! →', () => { i++; if (i < tasks.length) start(); else done({ ok: true }); });
+      b.setStatus(skipped ? 'info' : 'ok', (skipped ? '⏭️ Skipped. ' : '') + (t.win || '🎉 Nailed it.'));
+      nextButton(area, i + 1 < tasks.length ? 'Next →' : 'Next: the quiz. →', () => { i++; if (i < tasks.length) start(); else done({ ok: true }); });
     }
     b = createBoard({
       cols: t.cols || 3, rows: t.rows || 2, tray: t.tray || {}, preset: t.preset || [],

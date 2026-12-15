@@ -12,12 +12,12 @@ export const LABS = {};
 export function registerLab(id, def) { LABS[id] = def; }
 registerLab('house', { run: houseLab });
 registerLab('city', { run: cityLab });
-registerLab('tycoon', { run: v => { v.append(h('h2', '🏆 Solar Tycoon')); tycoonGame(v, {}, () => { toast('👑 Tycoon run complete!'); go('#/sandbox'); }); } });
+registerLab('tycoon', { run: v => { v.append(h('h2', '🏆 Solar Tycoon')); tycoonGame(v, {}, () => { toast('👑 Tycoon run complete.'); go('#/sandbox'); }); } });
 
 export function sandboxScreen(view, which) {
   if (which === 'circuit') return circuitLab(view);
   if (which && LABS[which]) return LABS[which].run(view);
-  view.append(h('h1', '🧪 Sandbox'), say('No quizzes, no goals. Just play and experiment! Break things here so you never break them at home. 😄', 'happy', 56), h('div', { style: { height: '14px' } }));
+  view.append(h('h1', '🧪 Sandbox'), say('No quizzes, no goals. Just play and experiment. Break things here so you never break them at home. 😄', 'happy', 56), h('div', { style: { height: '14px' } }));
   const labs = [
     { id: 'circuit', e: '🔌', n: 'Circuit Lab', d: 'Batteries, bulbs, switches, LEDs, motors, fuses. Build anything.', open: true },
     { id: 'house', e: '🏠', n: 'House Lab', d: 'Plug in appliances, wire circuits, trip breakers.', need: 6 },
@@ -29,7 +29,7 @@ export function sandboxScreen(view, which) {
     const built = l.open || LABS[l.id];
     const unlocked = l.open || (S.levels[l.need]?.status);
     list.appendChild(h('button.li', { style: built && unlocked ? {} : { opacity: .6 }, onclick: () => {
-      if (!built) { toast('🚧 This lab is being built right now!'); return; }
+      if (!built) { toast('🚧 This lab is being built right now.'); return; }
       if (!unlocked) { toast(`🔒 Finish level ${l.need} to unlock the ${l.n}.`); return; }
       sfx('tap'); go('#/sandbox/' + l.id);
     } }, h('span.le', l.e), h('div.lx', h('b', l.n), h('span', l.d)), h('span', built ? (unlocked ? '▶️' : '🔒') : '🚧')));
@@ -59,9 +59,9 @@ function circuitLab(view) {
       h('b', '🧪 Try these experiments:'),
       h('ul', { style: { margin: '6px 0 0', paddingLeft: '20px' } },
         h('li', 'Put 2 batteries in series with one bulb. What happens? 💥'),
-        h('li', 'Make an LED glow. Then flip it. LEDs only work one way!'),
+        h('li', 'Make an LED glow. Then flip it. LEDs only work one way.'),
         h('li', 'Add a resistor in front of the LED. Dimmer, but safer.'),
         h('li', 'Flip a battery next to a motor to reverse the spin.'),
-        h('li', 'Make a short circuit with a fuse in the loop. The fuse melts to protect the battery!'))),
+        h('li', 'Make a short circuit with a fuse in the loop. The fuse melts to protect the battery.'))),
     h('p.small.muted', 'Each battery here is 3 V (like 2 AAs). Bulbs are made for 3 V. Tap a part on the board to flip, switch or remove it.'));
 }

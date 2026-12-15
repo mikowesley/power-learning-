@@ -6,11 +6,11 @@ import { STAGE5 } from './stage5.js';
 import { STAGE6, STAGE6_INFO, STAGE6_OUTLINE } from '../battery/stage6.js';
 
 export const STAGES = [
-  { n: 1, title: 'Small things', e: '💡', color: ['#5B3FD6', '#2E2190'], blurb: 'Bulbs, batteries, your phone' },
-  { n: 2, title: 'Your house', e: '🏠', color: ['#D6408A', '#7A1F5C'], blurb: 'Outlets, breakers, your bill' },
-  { n: 3, title: 'Where power comes from', e: '🏭', color: ['#E07A1F', '#8A3E0B'], blurb: 'Generators, dams, sun, wind' },
-  { n: 4, title: 'Getting power to you', e: '🗼', color: ['#1F9EC9', '#105A7A'], blurb: 'Lines, the grid, AI demand' },
-  { n: 5, title: 'The business', e: '💼', color: ['#1FA35C', '#0E5C33'], blurb: 'Utilities, solar deals, your company' },
+  { n: 1, title: 'Small things', e: '💡', color: ['#E8B341', '#9C7420'], blurb: 'Bulbs, batteries, your phone' },
+  { n: 2, title: 'Your house', e: '🏠', color: ['#7FD3FF', '#2B7BB0'], blurb: 'Outlets, breakers, your bill' },
+  { n: 3, title: 'Where power comes from', e: '🏭', color: ['#E08A3C', '#94561F'], blurb: 'Generators, dams, sun, wind' },
+  { n: 4, title: 'Getting power to you', e: '🗼', color: ['#5FB8D6', '#2B6F8A'], blurb: 'Lines, the grid, AI demand' },
+  { n: 5, title: 'The business', e: '💼', color: ['#6FD08C', '#2E7D4F'], blurb: 'Utilities, solar deals, your company' },
   STAGE6_INFO, // bonus stage (js/battery/)
 ];
 

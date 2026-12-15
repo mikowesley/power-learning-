@@ -12,7 +12,7 @@ export function pickFermi(rnd, n = 3) {
   return out;
 }
 
-const LABEL = ['Way off', 'Within 10×', 'Within 3×', 'Bullseye!'];
+const LABEL = ['Way off', 'Within 10×', 'Within 3×', 'Bullseye.'];
 export function fermiGame(el, items, done) {
   let i = 0, score = 0;
   el.append(h('div.goalbox', h('span.gn', '🎯'), h('div', { html: rich('**Estimate it!** No calculator needed. Slide to your best guess. Each mark on the scale is **10 times bigger** than the last. Closer = more points (up to 3 each).') })));

@@ -27,7 +27,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
   T.showMe = async () => { await p.locator('.helprow button', { hasText: 'Show me' }).click(); await p.waitForTimeout(300); };
   T.toChallenge = async id => {
     await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/map'); await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(800);
-    await p.locator('button', { hasText: "Let's go" }).click();
+    await p.locator('button', { hasText: /^Start$/ }).click();
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(350); }
   };
   T.atQuiz = async label => { await p.waitForTimeout(400); check(await p.locator('.qtext').count() === 1, label + ' last Next goes to the quiz'); };
@@ -142,7 +142,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
   if (run('stage3')) {
     await T.toChallenge(9);
     await p.waitForTimeout(15500); await T.helpShown('L9 crank (after 15 s without success):');
-    await T.showMe(); for (let k = 0; k < 70 && !(await p.locator('.nextbtn').count()); k++) { await btn('Crank!').click(); await p.waitForTimeout(40); }
+    await T.showMe(); for (let k = 0; k < 70 && !(await p.locator('.nextbtn').count()); k++) { await btn('Crank').click(); await p.waitForTimeout(40); }
     await T.nextOnScreen('L9 round 1 via Show me:'); await T.clickNext();
     await p.waitForTimeout(15500); await T.skip(); await T.nextOnScreen('L9 round 2 skipped:'); await T.clickNext(); await T.atQuiz('L9:');
     await T.toChallenge(10);

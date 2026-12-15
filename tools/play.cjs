@@ -1,5 +1,6 @@
 // Plays through levels automatically to test them.
 const { chromium, devices } = require('playwright');
+const de = s => String(s).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/\s+/g, ' ').replace(/ ([,.!?:;)])/g, '$1').trim();
 const OUT = process.env.OUT, LEVELS = (process.env.LV || '1,2,3,4').split(',').map(Number);
 const DEV = process.env.DEV || 'phone';
 (async () => {
@@ -35,14 +36,14 @@ const DEV = process.env.DEV || 'phone';
     for (let k = 0; k < 3; k++) {
       await p.waitForSelector('.qtext');
       const qt = (await p.textContent('.qtext')).trim();
-      const q = Object.values(QBANK).find(x => x.q.replace(/\*\*/g, '').replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1') === qt);
+      const q = Object.values(QBANK).find(x => de(x.q.replace(/\*\*/g, '').replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1')) === de(qt));
       if (!q) throw new Error('question not found: ' + qt);
       const correct = q.o[q.a];
       const opts = p.locator('.opt');
       const n = await opts.count();
       for (let i = 0; i < n; i++) {
         const t = (await opts.nth(i).textContent()).slice(1).trim();
-        if ((t === correct) !== (wrongFirst && k === 0)) { await opts.nth(i).click(); break; }
+        if ((de(t) === de(correct)) !== (wrongFirst && k === 0)) { await opts.nth(i).click(); break; }
       }
       await p.waitForTimeout(400);
       if (k === 0) await shot(prefix + '-quiz');
@@ -65,10 +66,10 @@ const DEV = process.env.DEV || 'phone';
     }
     await shot(id + '-reward');
     await clickText('Continue');
-    if (await p.locator('.mbox').count()) { await p.waitForTimeout(400); await dismiss(); await p.locator('.mbox').dispatchEvent('click'); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Sweet'); }
+    if (await p.locator('.mbox').count()) { await p.waitForTimeout(400); await dismiss(); await p.locator('.mbox').dispatchEvent('click'); await p.waitForTimeout(700); await shot(id + '-box'); await clickText('Collect'); }
     await shot(id + '-mission');
     await clickText('I\'ll do it later');
-    if (await p.locator('text=Build it for real').count()) { await shot(id + '-snap'); await clickText('I built it!'); await p.waitForTimeout(1200); }
+    if (await p.locator('text=Build it for real').count()) { await shot(id + '-snap'); await clickText('I built it'); await p.waitForTimeout(1200); }
     await p.waitForTimeout(500); await dismiss();
     if (await p.locator('.cliff').count()) { await shot(id + '-cliff'); await dismiss(); await p.locator('.cliff .btn').click(); }
     await p.waitForTimeout(600);
@@ -76,7 +77,7 @@ const DEV = process.env.DEV || 'phone';
   async function startLesson(id) {
     await p.goto((process.env.BASE || 'http://localhost:8123') + '/#/lesson/' + id); await p.waitForTimeout(1500);
     while (await p.locator('.modal.on .btn').count()) { await p.locator('.modal.on .btn').first().click(); await p.waitForTimeout(400); }
-    await clickText('Let\'s go');
+    await clickText(/^Start$/);
     for (let i = 0; i < 8 && !(await p.locator('.pill.p', { hasText: 'Hands-on' }).count()); i++) { await p.locator('.btn').last().click(); await p.waitForTimeout(450); }
   }
   const { LEVELS: ALL } = await import('../js/data/levels.js');
@@ -112,7 +113,7 @@ const DEV = process.env.DEV || 'phone';
     if (T === 'crank') {
       for (const R of cfg.rounds) {
         if (R.boosts) { for (const t of ['Stronger magnet', 'More coil loops']) await p.locator('button.choice', { hasText: t }).click(); }
-        for (let k = 0; k < 90; k++) { await p.locator('button', { hasText: 'Crank!' }).click(); await p.waitForTimeout(40); if (await p.locator('button.btn.green').count()) break; }
+        for (let k = 0; k < 90; k++) { await p.locator('button', { hasText: 'Crank' }).click(); await p.waitForTimeout(40); if (await p.locator('button.btn.green').count()) break; }
         await shot('crank-' + R.need);
         await clickNext(); await p.waitForTimeout(400);
       }

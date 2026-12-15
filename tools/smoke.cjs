@@ -11,13 +11,13 @@ const OUT = process.env.OUT;
   await p.waitForTimeout(1200);
   await p.screenshot({ path: OUT + '/01-welcome.png' });
   await p.fill('input.search', 'Mike');
-  await p.click('text=Nice to meet you');
+  await p.click('text=Continue');
   await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/02-step2.png' });
-  await p.click('text=I\'m brand new');
+  await p.click('text=I\'m new');
   await p.waitForTimeout(800);
   await p.screenshot({ path: OUT + '/03-intro.png' });
-  await p.click('text=Let\'s go!');
+  await p.click('text=Start');
   await p.waitForTimeout(600);
   await p.screenshot({ path: OUT + '/04-learn.png' });
   for (let i = 0; i < 4; i++) { await p.click('.btn >> nth=-1'); await p.waitForTimeout(500); }

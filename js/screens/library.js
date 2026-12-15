@@ -60,7 +60,7 @@ function levelChips(ids) {
   return h('div.libchips', ids.map(id => {
     const l = levelById(id);
     if (!l) return null; // check.mjs makes sure every linked level exists
-    return h('button.chip.libchip', { onclick: () => { if (l.soon) { toast('🔒 This level is coming soon!'); return; } sfx('tap'); go('#/lesson/' + id); } }, `${l.e} ${id > 19 ? 'Bonus' : 'L' + id}`);
+    return h('button.chip.libchip', { onclick: () => { if (l.soon) { toast('🔒 This level is coming soon.'); return; } sfx('tap'); go('#/lesson/' + id); } }, `${l.e} ${id > 19 ? 'Bonus' : 'L' + id}`);
   }));
 }
 
@@ -107,7 +107,7 @@ function bookCard(b, body) {
       ext(b.url, 'Open on Audible ↗', '.cyan')));
   function mark(e, s) {
     const paid = setBook(b.id, s);
-    sfx(paid ? 'coin' : 'tap'); if (paid) { buzz(20); toast(`📚 Book finished! +${paid} 🪙`); }
+    sfx(paid ? 'coin' : 'tap'); if (paid) { buzz(20); toast(`📚 Book finished. +${paid} 🪙`); }
     body.innerHTML = ''; books(body);
     body.querySelector(`[data-item="${b.id}"]`)?.scrollIntoView({ block: 'center' });
   }
@@ -133,7 +133,7 @@ function videoCard(v) {
   box.onchange = () => {
     const paid = setVideo(v.id, box.checked);
     card.classList.toggle('watched', box.checked);
-    sfx(paid ? 'coin' : 'tap'); if (paid) toast(`🎬 Watched! +${paid} 🪙`);
+    sfx(paid ? 'coin' : 'tap'); if (paid) toast(`🎬 Watched. +${paid} 🪙`);
   };
   const card = h('div.card.libitem.libvideo' + (on ? '.watched' : ''), { 'data-item': v.id },
     h('div.row', { style: { gap: '8px', alignItems: 'flex-start' } },
@@ -173,7 +173,7 @@ function weekCard(w, now, body) {
         : t.video ? ['🎬', () => go('#/library/videos/' + t.video)]
         : t.workshop ? ['🛠️', () => go('#/workshop')] : null;
       return h('div.libtask' + (done[key] ? '.done' : ''), h('label.libcheck', box, ' ' + t.t),
-        link ? h('button.chip.libgo', { onclick: () => { if (link[2]) { toast('🔒 This level is coming soon!'); return; } sfx('tap'); link[1](); } }, link[0]) : null);
+        link ? h('button.chip.libgo', { onclick: () => { if (link[2]) { toast('🔒 This level is coming soon.'); return; } sfx('tap'); link[1](); } }, link[0]) : null);
     }));
   return card;
 }
@@ -202,7 +202,7 @@ export function goDeeperCard(levelId, leave = go) {
 // "Now listening" on the map.
 export function nowListeningCard() {
   const b = currentBook(), pp = planProgress();
-  if (!b) return h('button.li.libnow', { onclick: () => go('#/library/books') }, h('span.le', '🏆'), h('div.lx', h('b', `All ${BOOKS.length} books finished!`), h('span', 'Replay a favorite, or try the videos'), h('div.bar', h('i', { style: { width: '100%' } }))), h('span', '▶️'));
+  if (!b) return h('button.li.libnow', { onclick: () => go('#/library/books') }, h('span.le', '🏆'), h('div.lx', h('b', `All ${BOOKS.length} books finished.`), h('span', 'Replay a favorite, or try the videos'), h('div.bar', h('i', { style: { width: '100%' } }))), h('span', '▶️'));
   const st = bookStatus(b.id);
   return h('button.li.libnow', { onclick: () => { sfx('tap'); go('#/library/books/' + b.id); } },
     h('span.le', '🎧'),

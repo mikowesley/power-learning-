@@ -19,7 +19,7 @@ export function linesGame(el, cfg, done) {
     won = true; help.finish();
     if (!skipped) { sfx('win'); confetti(50); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
-    msg.textContent = (skipped ? '⏭️ Skipped. At 345 kV only about 2% is lost. ' : `✨ Only ${loss.toFixed(1)}% lost! `) + 'High voltage means low current, and low current means little heat. Big US lines run at 345 kV to 765 kV.';
+    msg.textContent = (skipped ? '⏭️ Skipped. At 345 kV only about 2% is lost. ' : `✨ Only ${loss.toFixed(1)}% lost. `) + 'High voltage means low current, and low current means little heat. Big US lines run at 345 kV to 765 kV.';
     stepNext(box, false, () => done({ ok: true }));
   };
   const help = helper(box, {
@@ -44,9 +44,9 @@ export function linesGame(el, cfg, done) {
   opts.forEach(kv => row.appendChild(h('button.choice', { onclick: e => {
     [...row.children].forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); sfx('click');
     const { loss, melt } = draw(kv);
-    if (won) { msg.className = 'statusline ok'; msg.textContent = `${melt ? 'That one melts!' : loss.toFixed(1) + '% lost.'} Tap Next when you're ready.`; return; }
-    if (melt) { help.miss(); sfx('zap'); buzz([60, 40, 60]); msg.className = 'statusline warn'; msg.textContent = `At ${kv} kV you'd need over 7,000 amps. The wires would overheat and sag long before the city. Way more volts!`; }
-    else if (loss >= 5) { help.miss(); sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `${loss.toFixed(0)}% wasted as heat. Lots of current = lots of heat. Go higher!`; }
+    if (won) { msg.className = 'statusline ok'; msg.textContent = `${melt ? 'That one melts.' : loss.toFixed(1) + '% lost.'} Tap Next when you're ready.`; return; }
+    if (melt) { help.miss(); sfx('zap'); buzz([60, 40, 60]); msg.className = 'statusline warn'; msg.textContent = `At ${kv} kV you'd need over 7,000 amps. The wires would overheat and sag long before the city. Way more volts.`; }
+    else if (loss >= 5) { help.miss(); sfx('wrong'); msg.className = 'statusline warn'; msg.textContent = `${loss.toFixed(0)}% wasted as heat. Lots of current = lots of heat. Go higher.`; }
     else linesFinish(false, loss);
   } }, kv + ' kV')));
   draw(0);
@@ -55,7 +55,7 @@ export function linesGame(el, cfg, done) {
 // ---------- Keep the grid alive (arcade) ----------
 export function gridGame(el, cfg, done) {
   const box = h('div.stack'); el.appendChild(box);
-  box.append(h('div.goalbox', h('span.gn', '🕹️'), h('div', { html: 'You\'re the grid operator! Keep frequency near <b>60 Hz</b> for 40 seconds. Slide the <b>gas plants</b> to match demand. Use the <b>battery</b> and <b>demand response</b> for emergencies!' })));
+  box.append(h('div.goalbox', h('span.gn', '🕹️'), h('div', { html: 'You\'re the grid operator. Keep frequency near <b>60 Hz</b> for 40 seconds. Slide the <b>gas plants</b> to match demand. Use the <b>battery</b> and <b>demand response</b> for emergencies.' })));
   const dial = h('div.card.center', { style: { padding: '8px' } });
   const stats = h('div.gridstat');
   const gas = h('input.range', { type: 'range', min: 0, max: 100, value: 40, 'aria-label': 'Gas plant output' });
@@ -63,7 +63,7 @@ export function gridGame(el, cfg, done) {
   const battB = h('button.btn.cyan.small', '🔋 Battery (3)');
   const drB = h('button.btn.purple.small', '🙏 Demand response (2)');
   btns.append(battB, drB);
-  const msg = h('div.statusline.info', 'Press Start. Watch for surprises!');
+  const msg = h('div.statusline.info', 'Press Start. Watch for surprises.');
   const go = h('button.btn', '▶️ Start shift');
   box.append(dial, stats, h('b', '🔥 Gas plants output'), gas, btns, msg, go);
   const DUR = 40;
@@ -77,11 +77,11 @@ export function gridGame(el, cfg, done) {
     const ang = Math.max(-80, Math.min(80, (freq - 60) * 120));
     const ok = Math.abs(freq - 60) <= 0.25;
     dial.innerHTML = `<svg viewBox="0 0 260 150" style="width:100%;max-width:340px">
-      <path d="M30 130 A100 100 0 0 1 230 130" fill="none" stroke="#3D3497" stroke-width="18"/>
+      <path d="M30 130 A100 100 0 0 1 230 130" fill="none" stroke="#5B6970" stroke-width="18"/>
       <path d="M100 37 A100 100 0 0 1 160 37" fill="none" stroke="#4BE38A" stroke-width="18"/>
       <g transform="translate(130 130) rotate(${ang})"><line x1="0" y1="0" x2="0" y2="-92" stroke="${ok ? '#4BE38A' : '#FF5A6A'}" stroke-width="6" stroke-linecap="round"/></g><circle cx="130" cy="130" r="9" fill="#fff"/>
       <text x="130" y="110" text-anchor="middle" font-size="22" font-weight="900" fill="${ok ? '#4BE38A' : '#FF5A6A'}">${freq.toFixed(2)} Hz</text>
-      <text x="26" y="148" font-size="11" fill="#BDB6EE" font-weight="800">59.5</text><text x="210" y="148" font-size="11" fill="#BDB6EE" font-weight="800">60.5</text>
+      <text x="26" y="148" font-size="11" fill="#CED3D6" font-weight="800">59.5</text><text x="210" y="148" font-size="11" fill="#CED3D6" font-weight="800">60.5</text>
       <text x="130" y="22" text-anchor="middle" font-size="12" fill="#FFD23F" font-weight="900">${ev}</text></svg>`;
     stats.innerHTML = '';
     stats.append(h('div', h('b', Math.round(sup) + ' MW'), h('span', 'supply')), h('div', h('b', Math.round(dem) + ' MW'), h('span', 'demand')), h('div', h('b', `${Math.round(Math.max(0, DUR - t))}s`), h('span', 'left in shift')));
@@ -106,12 +106,12 @@ export function gridGame(el, cfg, done) {
       const sup = solarAt(t) + nuclear(t) + gasOut * 5 + (batt > 0 ? 150 : 0);
       const dem = demandAt(t) * (dr > 0 ? 0.88 : 1);
       freq += ((60 + (sup - dem) / 260) - freq) * Math.min(1, dt * 2.5);
-      ev = t > 14 && t < 22 ? '☁️ Clouds! Solar dropped' : t > 24 && t < 34 ? (t > 30 && t < 37 ? '🔥 Heat wave + ⚠️ nuclear plant tripped!' : '🔥 Heat wave! Everyone\'s AC is on') : t > 30 && t < 37 ? '⚠️ A nuclear plant tripped offline!' : '';
+      ev = t > 14 && t < 22 ? '☁️ Clouds. Solar dropped' : t > 24 && t < 34 ? (t > 30 && t < 37 ? '🔥 Heat wave + ⚠️ nuclear plant tripped.' : '🔥 Heat wave. Everyone\'s AC is on') : t > 30 && t < 37 ? '⚠️ A nuclear plant tripped offline.' : '';
       if (Math.abs(freq - 60) <= 0.25) inBand += dt;
       badFor = Math.abs(freq - 60) > 0.5 ? badFor + dt : 0;
       draw(sup, dem);
-      if (Math.abs(freq - 60) > 0.25) { msg.className = 'statusline warn'; msg.textContent = freq < 60 ? '⬇️ Frequency falling! Demand is beating supply. Add power!' : '⬆️ Frequency rising! Too much supply. Turn gas down!'; }
-      else { msg.className = 'statusline ok'; msg.textContent = '✅ Balanced. Nice work, operator!'; }
+      if (Math.abs(freq - 60) > 0.25) { msg.className = 'statusline warn'; msg.textContent = freq < 60 ? '⬇️ Frequency falling. Demand is beating supply. Add power.' : '⬆️ Frequency rising. Too much supply. Turn gas down.'; }
+      else { msg.className = 'statusline ok'; msg.textContent = '✅ Balanced. Nice work, operator.'; }
       if (badFor > 3) return end(false, 'blackout');
       if (t >= DUR) return end(inBand / DUR >= 0.6);
       requestAnimationFrame(loop);
@@ -120,10 +120,10 @@ export function gridGame(el, cfg, done) {
   };
   function end(win, why) {
     running = false;
-    if (win) { help.finish(); sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete! You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; stepNext(box, true, () => done({ ok: true })); }
+    if (win) { help.finish(); sfx('win'); confetti(90); msg.className = 'statusline ok'; msg.textContent = `✨ Shift complete. You kept the grid balanced ${Math.round(inBand / DUR * 100)}% of the time. Real operators do this every second of every day.`; stepNext(box, true, () => done({ ok: true })); }
     else {
       sfx('zap'); buzz([100, 50, 100]); document.body.animate([{ filter: 'brightness(.2)' }, { filter: 'none' }], { duration: 900 });
-      msg.className = 'statusline warn'; msg.textContent = why === 'blackout' ? '🌑 BLACKOUT! Frequency stayed too far from 60 Hz, so safety systems cut power. Try again: react faster to the events!' : `Balanced only ${Math.round(inBand / DUR * 100)}% of the time. Aim for 60%.`;
+      msg.className = 'statusline warn'; msg.textContent = why === 'blackout' ? '🌑 BLACKOUT. Frequency stayed too far from 60 Hz, so safety systems cut power. Try again: react faster to the events.' : `Balanced only ${Math.round(inBand / DUR * 100)}% of the time. Aim for 60%.`;
       cfg._fails = (cfg._fails || 0) + 1; auto = false;
       const again = h('button.btn.againbtn', '🔁 Try again'); again.onclick = () => { help.finish(); el.innerHTML = ''; gridGame(el, cfg, done); }; box.insertBefore(again, box.querySelector('.helprow'));
       help.miss(3);
@@ -154,7 +154,7 @@ export function dcGame(el, cfg, done) {
     won = true; help.finish();
     if (!skipped) { sfx('win'); confetti(80); }
     msg.className = 'statusline ' + (skipped ? 'info' : 'ok');
-    msg.textContent = (skipped ? '⏭️ Skipped. One plan that works: solar + batteries, a wind contract, and a data center that uses less at peak times. ' : '✨ Plan approved! ') + 'Real utilities mix fast clean power, batteries, flexible data centers and special rates so the new giant customer doesn\'t raise everyone else\'s bills.';
+    msg.textContent = (skipped ? '⏭️ Skipped. One plan that works: solar + batteries, a wind contract, and a data center that uses less at peak times. ' : '✨ Plan approved. ') + 'Real utilities mix fast clean power, batteries, flexible data centers and special rates so the new giant customer doesn\'t raise everyone else\'s bills.';
     stepNext(box, true, () => done({ ok: true }));
   };
   const help = helper(box, {
@@ -175,7 +175,7 @@ export function dcGame(el, cfg, done) {
     list.innerHTML = '';
     DC_OPTIONS.forEach(o => list.appendChild(h('button.li', { style: pick.has(o.k) ? { borderColor: 'var(--yellow)', background: 'var(--card2)' } : {}, onclick: () => {
       if (won) return;
-      if (pick.has(o.k)) pick.delete(o.k); else { if (pick.size >= 3) { msg.className = 'statusline warn'; msg.textContent = 'Only 3 moves! Tap one of your picks to remove it first.'; sfx('wrong'); help.miss(); return; } pick.add(o.k); }
+      if (pick.has(o.k)) pick.delete(o.k); else { if (pick.size >= 3) { msg.className = 'statusline warn'; msg.textContent = 'Only 3 moves. Tap one of your picks to remove it first.'; sfx('wrong'); help.miss(); return; } pick.add(o.k); }
       sfx('click'); draw();
       if (!won && pick.size === 3) help.miss();
     } }, h('span.le', o.e), h('div.lx', h('b', o.n), h('span', o.d)), h('span.check' + (pick.has(o.k) ? '.on' : ''), pick.has(o.k) ? '✓' : ''))));
@@ -210,7 +210,7 @@ export function cityLab(view) {
     board.innerHTML = '';
     grid.forEach((k, i) => {
       const t = k && TILES[k];
-      const b = h('button', { style: { aspectRatio: '1', borderRadius: '14px', background: t ? (t.load ? 'rgba(255,93,162,.18)' : 'rgba(75,227,138,.16)') : 'var(--card)', border: '1px dashed var(--line)', fontSize: '1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }, 'aria-label': t ? t.n : 'Empty lot' },
+      const b = h('button', { style: { aspectRatio: '1', borderRadius: '14px', background: t ? (t.load ? 'rgba(166,177,182,.18)' : 'rgba(75,227,138,.16)') : 'var(--card)', border: '1px dashed var(--line)', fontSize: '1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }, 'aria-label': t ? t.n : 'Empty lot' },
         t ? t.e : '➕', t ? h('span', { style: { fontSize: '.55rem', fontWeight: 800 } }, t.load ? `-${t.load} MW` : `+${t.cap} MW`) : null);
       b.onclick = () => {
         if (k) { grid[i] = null; sfx('whoosh'); drawBoard(); return; }
@@ -243,10 +243,10 @@ export function cityLab(view) {
     const short = need > 1;
     const sup = nuc + varr + flexUsed + Math.max(0, battFlow);
     const night = sun < 0.05;
-    sky.innerHTML = `<svg viewBox="0 0 320 70" style="width:100%"><rect width="320" height="70" fill="${night ? '#141047' : `rgb(${120 + sun * 70},${190 + sun * 40},255)`}"/>
+    sky.innerHTML = `<svg viewBox="0 0 320 70" style="width:100%"><rect width="320" height="70" fill="${night ? '#272D30' : `rgb(${120 + sun * 70},${190 + sun * 40},255)`}"/>
       <circle cx="${20 + (hour / 24) * 280}" cy="${60 - Math.max(0, sun) * 45}" r="10" fill="${night ? '#FFF6C8' : '#FFE45C'}"/>
-      ${Array.from({ length: 10 }, (_, i) => `<rect x="${10 + i * 31}" y="${40 - (i % 3) * 8}" width="22" height="${30 + (i % 3) * 8}" fill="#2A245E"/><rect x="${15 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/><rect x="${23 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/>`).join('')}
-      <text x="8" y="14" font-size="11" font-weight="900" fill="#fff">⏰ ${String(Math.floor(hour)).padStart(2, '0')}:00 ${short ? '🌑 BLACKOUT!' : '✅ lights on'}</text></svg>`;
+      ${Array.from({ length: 10 }, (_, i) => `<rect x="${10 + i * 31}" y="${40 - (i % 3) * 8}" width="22" height="${30 + (i % 3) * 8}" fill="#3A4348"/><rect x="${15 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/><rect x="${23 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/>`).join('')}
+      <text x="8" y="14" font-size="11" font-weight="900" fill="#fff">⏰ ${String(Math.floor(hour)).padStart(2, '0')}:00 ${short ? '🌑 BLACKOUT.' : '✅ lights on'}</text></svg>`;
     if (short && !lastBlack) { sfx('zap'); buzz(60); }
     lastBlack = short;
     stats.innerHTML = '';

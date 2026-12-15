@@ -2,20 +2,20 @@
 export const STAGE3 = [
   {
     id: 9, stage: 3, title: 'Magnets & generators', e: '🧲', zoom: 'plant',
-    intro: 'Zoom out again! 🔍 Your wires lead out of the house, down the street... to a power plant. Inside is a secret: <b>spinning magnets</b>.',
+    intro: 'Zoom out again. 🔍 Your wires lead out of the house, down the street... to a power plant. Inside is a secret: <b>spinning magnets</b>.',
     cards: [
       { title: 'Magnets: invisible push and pull', visual: 'magnet', text: '[[Magnets]] have an invisible force area around them, a [[magnetic field]]. Opposite ends (North and South) pull together. Matching ends push apart.', compare: 'Like two fridge magnets that snap together one way and push away when you flip one.' },
-      { title: 'The big discovery', visual: 'faraday', text: 'In 1831, Michael Faraday found that moving a magnet near a [[coil]] of wire makes current flow. It\'s called [[induction]]. No battery needed!' },
-      { title: 'How a generator works', visual: 'generator', text: 'A [[generator]] spins magnets past coils of wire (or coils past magnets), over and over. Each spin pushes electrons one way, then the other. That\'s AC!', compare: 'Like an old bike light with a little wheel on the tire. Pedal faster, brighter light.' },
+      { title: 'The big discovery', visual: 'faraday', text: 'In 1831, Michael Faraday found that moving a magnet near a [[coil]] of wire makes current flow. It\'s called [[induction]]. No battery needed.' },
+      { title: 'How a generator works', visual: 'generator', text: 'A [[generator]] spins magnets past coils of wire (or coils past magnets), over and over. Each spin pushes electrons one way, then the other. That\'s AC.', compare: 'Like an old bike light with a little wheel on the tire. Pedal faster, brighter light.' },
       { title: 'More spin, more power', visual: 'morespin', text: 'Spin faster, use stronger magnets or add more loops of wire, and you get more voltage. Big power plant generators spin 1,800 or 3,600 times a minute to make steady 60 Hz power.' },
-      { title: 'Something has to spin it', visual: 'spinners', text: 'A [[turbine]] does the spinning. It\'s pushed by steam, falling water, wind or hot gas. Almost every power plant is just a different way to spin a generator. Solar panels are the big exception!' },
+      { title: 'Something has to spin it', visual: 'spinners', text: 'A [[turbine]] does the spinning. It\'s pushed by steam, falling water, wind or hot gas. Almost every power plant is just a different way to spin a generator. Solar panels are the big exception.' },
     ],
     facts: ["A motor and a generator are the same machine run in reverse. Electric cars use this trick to recharge their batteries while braking.", "A big US power plant generator can be as large as a school bus and weigh hundreds of tons.", "Wind turbine blades turn slowly, often 10 to 20 times a minute. Gearboxes and electronics turn that into steady 60-hertz power.", "Joseph Henry, an American scientist in Albany, New York, discovered induction around the same time as Michael Faraday.", "Hand-crank emergency radios have a tiny generator inside. Some can charge a phone enough for a short call.", "Bike dynamo lights are tiny generators. Your pedaling spins a magnet that powers the lamp.", "Almost all US power plants spin generators. Solar panels are the big exception: they have no moving parts."],
     takeaway: 'Moving a magnet past coils of wire makes electricity (induction). Generators spin magnets and coils. Turbines, pushed by steam, water, wind or gas, do the spinning.',
     challenge: {
       type: 'crank', title: 'Be the power plant',
       rounds: [
-        { need: 1, text: 'Spin the crank to turn the magnet inside the coils. Light the bulb and <b>keep it glowing for 2 seconds</b>!', win: 'You\'re a human power plant! Spinning the magnet past the coils pushed electrons through the bulb.' },
+        { need: 1, text: 'Spin the crank to turn the magnet inside the coils. Light the bulb and <b>keep it glowing for 2 seconds</b>!', win: 'You\'re a human power plant. Spinning the magnet past the coils pushed electrons through the bulb.' },
         { need: 3, boosts: true, text: 'Now power <b>3 bulbs</b>. Too hard? Try the upgrade buttons: a stronger magnet and more coil loops.', win: 'Stronger magnet + more loops = way more voltage for the same spin. Real generators use huge magnets and thousands of loops.' },
       ],
     },
@@ -33,11 +33,11 @@ export const STAGE3 = [
         ex: 'Michael Faraday discovered electromagnetic induction in 1831.',
         alt: 'Edison built a power business decades later, but it all rested on Faraday\'s 1831 magnet-and-coil experiment.' },
     ],
-    mission: { title: 'Motor hunt', text: 'Find 3 things at home with an electric motor inside: a fan, blender, vacuum, hair dryer... Each one has magnets and coils inside: a generator running in reverse!', tip: 'Bonus: if you have a hand-crank flashlight or radio, crank it. You\'re a power plant!' },
+    mission: { title: 'Motor hunt', text: 'Find 3 things at home with an electric motor inside: a fan, blender, vacuum, hair dryer... Each one has magnets and coils inside: a generator running in reverse.', tip: 'Bonus: if you have a hand-crank flashlight or radio, crank it. You\'re a power plant.' },
     snap: {
       title: 'Your motor is a generator in reverse', parts: [['B1', 'Battery holder'], ['S1', 'Slide switch'], ['M1', 'Motor + fan'], ['D1', 'Red LED'], ['3', '3-snap wires']],
       steps: ['First, run it as a motor: make a loop with <b>B1</b>, <b>S1</b> and <b>M1</b>. Slide S1 on and the fan spins. Electricity in, motion out.', 'Now take <b>B1</b> out of the loop completely.', 'Connect <b>M1</b> straight to the red LED <b>D1</b> with snap wires, making a small loop.', 'Spin the fan blade as fast as you can with your fingers. Then flip D1 around and try again.'],
-      see: 'This little motor only makes a tiny voltage when you spin it, so the LED may just flicker faintly or not light at all. That\'s honest physics! Real generators spin huge magnets very fast to make lots of power.',
+      see: 'This little motor only makes a tiny voltage when you spin it, so the LED may just flicker faintly or not light at all. That\'s honest physics. Real generators spin huge magnets very fast to make lots of power.',
       safety: 'Spin the blade gently with your fingers. Don\'t lean over the motor while it\'s powered by the battery.',
     },
   },
@@ -53,7 +53,7 @@ export const STAGE3 = [
     ],
     facts: ["Hydropower made about 6% of US electricity in 2024. Washington State gets most of its electricity from it.", "Hoover Dam, built in the 1930s on the Arizona-Nevada border, can produce about 2,000 megawatts.", "The Tennessee Valley Authority, created in 1933, built dams that brought electricity to millions of rural Southerners.", "Lake Mead, behind Hoover Dam, is the largest reservoir in the US when it's full.", "Bath County, Virginia, has one of the world's biggest pumped storage plants. It's often called the world's largest battery.", "The US has more than 90,000 dams, but only a few percent of them make electricity.", "Fish ladders, like staircases of pools, help salmon swim upstream past dams on rivers like the Columbia."],
     takeaway: 'Dams store water in a reservoir and let it fall through turbines that spin generators. Hydro is renewable and can be turned up or down quickly, but depends on rain and affects rivers.',
-    challenge: { type: 'dam', title: 'Run the dam', text: 'You run the dam for one whole day (24 seconds). Slide the gate to make as much power as the city needs: more in the morning and evening, less at night. Match demand <b>60% of the day</b> to win!' },
+    challenge: { type: 'dam', title: 'Run the dam', text: 'You run the dam for one whole day (24 seconds). Slide the gate to make as much power as the city needs: more in the morning and evening, less at night. Match demand <b>60% of the day</b> to win.' },
     quiz: [
       { q: 'What spins the turbine at a hydroelectric dam?', o: ['Falling water', 'Steam from boiling the water', 'Wind blowing over the reservoir', 'Pressure from the water heating up'], a: 0,
         ex: 'Water falls from the reservoir through the penstock and pushes the turbine blades.',
@@ -72,10 +72,10 @@ export const STAGE3 = [
   },
   {
     id: 11, stage: 3, title: 'Solar panels', e: '☀️', zoom: 'plant',
-    intro: 'Here comes the sun! ☀️ The only big power source with <b>no spinning parts at all</b>.',
+    intro: 'Here comes the sun. ☀️ The only big power source with <b>no spinning parts at all</b>.',
     cards: [
       { title: 'Light straight to electricity', visual: 'panel1', text: '[[Solar panels]] turn sunlight directly into electricity. They\'re made of [[photovoltaic]] cells, usually made of [[silicon]], the same stuff in computer chips.' },
-      { title: 'How a solar cell works', visual: 'photons', text: 'Sunlight is made of tiny energy packets called photons. When they hit the silicon, they knock electrons loose. The cell is built so those electrons all flow out one way: DC current!', compare: 'Like sunlight shaking apples off a tree, and a ramp that rolls them all in one direction.' },
+      { title: 'How a solar cell works', visual: 'photons', text: 'Sunlight is made of tiny energy packets called photons. When they hit the silicon, they knock electrons loose. The cell is built so those electrons all flow out one way: DC current.', compare: 'Like sunlight shaking apples off a tree, and a ramp that rolls them all in one direction.' },
       { title: 'The inverter', visual: 'inverter', text: 'Panels make [[DC]]. Homes and the grid use AC. So an [[inverter]] converts the panel\'s DC into AC.' },
       { title: 'The perfect spot', visual: 'southsun', text: 'In the US, panels make the most energy facing south, tilted toward the sun, with no shade. Even a little shade on part of a panel can cut its output a lot.' },
       { title: 'Sun-powered, sun-limited', visual: 'sunday', text: 'Solar only works when the sun is up, and less on cloudy days. A US solar farm makes about 25% of what it could if the sun blazed 24/7 (its [[capacity factor]]). Most panels turn about 20 to 23% of sunlight into electricity.' },
@@ -115,14 +115,14 @@ export const STAGE3 = [
       { title: 'Nuclear', visual: 'nuclear', text: '[[Nuclear]] plants split [[uranium]] atoms ([[fission]]). The heat boils water into steam to spin a turbine. That\'s about 18% of US power with no carbon [[emissions]], but plants are expensive and slow to build, and used fuel must be stored safely for a very long time.' },
       { title: 'Pros and cons', visual: 'procon', text: 'No source is perfect. Gas: flexible, but a [[fossil fuel]] with emissions. Coal: steady, but the most polluting. Nuclear: clean and steady, but costly to build. Wind and solar: cheap and clean, but only when the weather cooperates.' },
     ],
-    facts: ["Coal, nuclear and many gas plants all boil water into steam. A lot of America's electricity comes from giant tea kettles spinning magnets!", "The first US commercial nuclear power plant opened in 1957 in Shippingport, Pennsylvania.", "A single modern wind turbine blade can be over 160 feet long, longer than a football field is wide.", "Natural gas has no smell. Gas companies add a rotten-egg scent so people can notice leaks.", "Plant Vogtle in Georgia became the largest US nuclear plant after two new reactors started up in 2023 and 2024.", "Iowa gets more than half of its electricity from wind, the highest share of any state.", "Wyoming mines more coal than any other state, roughly 40% of all US coal."],
+    facts: ["Coal, nuclear and many gas plants all boil water into steam. A lot of America's electricity comes from giant tea kettles spinning magnets.", "The first US commercial nuclear power plant opened in 1957 in Shippingport, Pennsylvania.", "A single modern wind turbine blade can be over 160 feet long, longer than a football field is wide.", "Natural gas has no smell. Gas companies add a rotten-egg scent so people can notice leaks.", "Plant Vogtle in Georgia became the largest US nuclear plant after two new reactors started up in 2023 and 2024.", "Iowa gets more than half of its electricity from wind, the highest share of any state.", "Wyoming mines more coal than any other state, roughly 40% of all US coal."],
     takeaway: 'Gas (about 40%), nuclear (about 18%), coal (about 15%), wind (about 10%) and solar make most US power. Most spin turbines. Each trades off cost, pollution and reliability.',
     challenge: {
       type: 'combo', title: 'Power team manager',
       parts: [
         { type: 'sort', title: 'Burns fuel or not?', left: 'Burns fuel', right: 'No burning', text: 'Does this power source <b>burn</b> something? Swipe **left for yes**, **right for no**.', items: [
           { e: '🔥', t: 'Natural gas plant', side: 'l', why: 'It burns gas to spin a turbine.' },
-          { e: '⚛️', t: 'Nuclear plant', side: 'r', why: 'Trick question! Nuclear splits atoms. Nothing burns, but it still makes heat.' },
+          { e: '⚛️', t: 'Nuclear plant', side: 'r', why: 'Trick question. Nuclear splits atoms. Nothing burns, but it still makes heat.' },
           { e: '🌬️', t: 'Wind turbine', side: 'r', why: 'Moving air spins the blades. No fuel at all.' },
           { e: '🪨', t: 'Coal plant', side: 'l', why: 'Coal burns to boil water into steam.' },
           { e: '☀️', t: 'Solar farm', side: 'r', why: 'Light becomes electricity directly.' },
@@ -175,7 +175,7 @@ export const STAGE3 = [
         ex: 'Peakers (often gas) fire up only when demand spikes. They\'re costly per kWh, so batteries are replacing many.',
         alt: 'A peaker is the backup goalie who only plays in emergencies. Batteries are taking that job.' },
     ],
-    mission: { title: 'Peak hour detective', text: 'Check your utility\'s website for "time-of-use" or "peak hours." What hours are peak where you live? Try running your dishwasher or laundry outside those hours.', tip: 'Many US utilities set peak hours around 4 to 9 PM. That\'s the duck\'s neck!' },
+    mission: { title: 'Peak hour detective', text: 'Check your utility\'s website for "time-of-use" or "peak hours." What hours are peak where you live? Try running your dishwasher or laundry outside those hours.', tip: 'Many US utilities set peak hours around 4 to 9 PM. That\'s the duck\'s neck.' },
     cliff: { next: 'Getting power to you', e: '🗼', text: 'You can make power from magnets, rivers, sunlight, wind and atoms. But how does it travel hundreds of miles to your outlet in a blink? What happens when everyone needs it at once? And why is AI suddenly so hungry for power?', unlocks: ['🗼 Transformer and power line challenge', '🕹️ Keep-the-grid-alive arcade game', '🤖 Plan power for an AI data center', '🌆 City Grid Lab sandbox'] },
   },
 ];

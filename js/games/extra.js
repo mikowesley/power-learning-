@@ -39,7 +39,7 @@ export function outletGame(el, cfg, done) {
   el.append(head, pic, msg);
   const outletDone = () => nextButton(el, 'Next →', () => done({ ok: true }));
   const help = helper(el, {
-    showMe: () => { pic.querySelectorAll(`[data-k="${asks[i].k}"]`).forEach(x => { if (x.getAttribute('fill') !== 'transparent') { x.setAttribute('fill', '#3DE0FF'); x.classList.add('markpulse'); } }); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing one. Tap it!'; },
+    showMe: () => { pic.querySelectorAll(`[data-k="${asks[i].k}"]`).forEach(x => { if (x.getAttribute('fill') !== 'transparent') { x.setAttribute('fill', '#3DE0FF'); x.classList.add('markpulse'); } }); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing one. Tap it.'; },
     skip: () => { i = asks.length; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Short slot = hot, tall slot = neutral, round hole = ground.'; outletDone(); },
   });
   pic.addEventListener('click', e => {
@@ -48,12 +48,12 @@ export function outletGame(el, cfg, done) {
     if (k === asks[i].k) {
       sfx('right'); buzz(12); bulbBurst();
       msg.className = 'statusline ok';
-      msg.textContent = { ground: '✅ Ground! It connects to the green or bare copper wire.', hot: '✅ Hot! Connected to the black wire. Treat it as live.', neutral: '✅ Neutral! Connected to the white wire. The bigger slot makes polarized plugs fit only one way.' }[k];
+      msg.textContent = { ground: '✅ Ground. It connects to the green or bare copper wire.', hot: '✅ Hot. Connected to the black wire. Treat it as live.', neutral: '✅ Neutral. Connected to the white wire. The bigger slot makes polarized plugs fit only one way.' }[k];
       i++;
       pic.querySelectorAll('.markpulse').forEach(x => { x.classList.remove('markpulse'); x.setAttribute('fill', '#3A3530'); });
       if (i < asks.length) { head.querySelector('.gn').textContent = `${i + 1}/3`; head.lastChild.innerHTML = asks[i].t; }
       else { help.finish(); outletDone(); }
-    } else { sfx('wrong'); buzz(30); help.miss(); msg.className = 'statusline warn'; msg.textContent = `That's the ${k} ${k === 'ground' ? 'hole' : 'slot'}. Try again!`; }
+    } else { sfx('wrong'); buzz(30); help.miss(); msg.className = 'statusline warn'; msg.textContent = `That's the ${k} ${k === 'ground' ? 'hole' : 'slot'}. Try again.`; }
   });
 }
 
@@ -92,16 +92,16 @@ export function billGame(el, cfg, done) {
   const lines = cfg.lines; // [{k, label, value}]
   let i = 0;
   const head = h('div.goalbox', h('span.gn', `1/${cfg.asks.length}`), h('div', { html: rich(cfg.asks[0].t) }));
-  const bill = h('div.card', { style: { background: '#FFFFFF', color: '#1A1450', fontFamily: 'ui-monospace,Menlo,monospace', fontSize: '.85rem' } },
+  const bill = h('div.card', { style: { background: '#FFFFFF', color: '#2D3437', fontFamily: 'ui-monospace,Menlo,monospace', fontSize: '.85rem' } },
     h('div.row', { style: { justifyContent: 'space-between' } }, h('b', { style: { fontFamily: 'var(--font)', fontSize: '1.05rem' } }, '⚡ Hometown Electric Co.'), h('span', 'June')),
     h('div', { style: { color: '#666', margin: '2px 0 8px' } }, 'Residential service · 120/240 V'));
-  lines.forEach(l => bill.appendChild(h('button', { 'data-k': l.k, style: { display: 'flex', justifyContent: 'space-between', width: '100%', padding: '9px 6px', borderTop: '1px dashed #ccc', textAlign: 'left', fontWeight: l.k === 'total' ? 900 : 600, fontSize: l.k === 'total' ? '1.05rem' : '.85rem', color: '#1A1450', borderRadius: '6px' } }, h('span', l.label), h('span', l.value))));
+  lines.forEach(l => bill.appendChild(h('button', { 'data-k': l.k, style: { display: 'flex', justifyContent: 'space-between', width: '100%', padding: '9px 6px', borderTop: '1px dashed #ccc', textAlign: 'left', fontWeight: l.k === 'total' ? 900 : 600, fontSize: l.k === 'total' ? '1.05rem' : '.85rem', color: '#2D3437', borderRadius: '6px' } }, h('span', l.label), h('span', l.value))));
   const msg = h('div.statusline.info', 'This is a made-up bill, but real US bills look a lot like it.');
   el.append(head, bill, msg);
   const billDone = () => nextButton(el, 'Next →', () => done({ ok: true }));
   let help;
   const mkHelp = () => helper(el, {
-    showMe: () => { const L = bill.querySelector(`[data-k="${cfg.asks[i].k}"]`); L.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing line. Tap it!'; },
+    showMe: () => { const L = bill.querySelector(`[data-k="${cfg.asks[i].k}"]`); L.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing line. Tap it.'; },
     skip: () => { msg.className = 'statusline info'; msg.innerHTML = '⏭️ Skipped. ' + rich(cfg.asks[i].why); i++; if (i < cfg.asks.length) { head.querySelector('.gn').textContent = `${i + 1}/${cfg.asks.length}`; head.lastChild.innerHTML = rich(cfg.asks[i].t); help = mkHelp(); } else billDone(); },
   });
   help = mkHelp();
@@ -114,7 +114,7 @@ export function billGame(el, cfg, done) {
       i++; help.finish();
       if (i < cfg.asks.length) { head.querySelector('.gn').textContent = `${i + 1}/${cfg.asks.length}`; head.lastChild.innerHTML = rich(cfg.asks[i].t); help = mkHelp(); }
       else billDone();
-    } else { sfx('wrong'); buzz(30); help.miss(); b.style.background = '#FFD6DB'; setTimeout(() => b.style.background = '', 600); msg.className = 'statusline warn'; msg.textContent = 'Not that line. Look again!'; }
+    } else { sfx('wrong'); buzz(30); help.miss(); b.style.background = '#FFD6DB'; setTimeout(() => b.style.background = '', 600); msg.className = 'statusline warn'; msg.textContent = 'Not that line. Look again.'; }
   });
 }
 
@@ -129,7 +129,7 @@ export function orderGame(el, cfg, done) {
   el.append(head, placed, pool, msg);
   const orderDone = () => { help.finish(); nextButton(el, 'Next →', () => done({ ok: true })); };
   const help = helper(el, {
-    showMe: () => { pool.querySelectorAll('.glowhint').forEach(x => x.classList.remove('glowhint')); const b = [...pool.children].find(x => +x.dataset.k === next); b?.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 The glowing step comes next. Tap it!'; },
+    showMe: () => { pool.querySelectorAll('.glowhint').forEach(x => x.classList.remove('glowhint')); const b = [...pool.children].find(x => +x.dataset.k === next); b?.classList.add('glowhint'); msg.className = 'statusline info'; msg.textContent = '💡 The glowing step comes next. Tap it.'; },
     skip: () => { [...pool.children].sort((a, b) => a.dataset.k - b.dataset.k).forEach(b => { b.onclick = null; b.classList.remove('glowhint'); b.prepend(h('span.check.on', String(+b.dataset.k + 1))); placed.appendChild(b); }); next = steps.length; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Here\'s the right order.'; nextButton(el, 'Next →', () => done({ ok: true })); },
   });
   shuffle(steps.map((s, k) => ({ s, k }))).forEach(({ s, k }) => {
@@ -141,9 +141,9 @@ export function orderGame(el, cfg, done) {
         b.remove(); b.onclick = null; b.style.borderColor = 'var(--green)';
         b.prepend(h('span.check.on', String(next)));
         placed.appendChild(b);
-        msg.className = 'statusline ok'; msg.innerHTML = s.why ? '✅ ' + rich(s.why) : '✅ Right!';
+        msg.className = 'statusline ok'; msg.innerHTML = s.why ? '✅ ' + rich(s.why) : '✅ Right.';
         if (next === steps.length) { sfx('win'); confetti(50); orderDone(); }
-      } else { sfx('wrong'); buzz(30); help.miss(); b.classList.add('wrongshake'); setTimeout(() => b.classList.remove('wrongshake'), 400); msg.className = 'statusline warn'; msg.textContent = 'Not yet! What has to happen before that?'; }
+      } else { sfx('wrong'); buzz(30); help.miss(); b.classList.add('wrongshake'); setTimeout(() => b.classList.remove('wrongshake'), 400); msg.className = 'statusline warn'; msg.textContent = 'Not yet. What has to happen before that?'; }
     };
     pool.appendChild(b);
   });
