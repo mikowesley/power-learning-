@@ -6,9 +6,9 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
 ## How the code is organized
 **Rule: new features go in their own module folder** (like `js/bench/` or `js/library/`), with only small hooks in existing screens.
 - `index.html`: the app shell. Loads the styles and `js/main.js`.
-- `css/`: styles split by area: `base.css` (colors, layout, buttons, cards, sheets, mascot), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `bench.css` (Workshop bench, jobs and tools), `library.css` (Library).
+- `css/`: styles split by area: `base.css` (bench colors, layout, buttons, cards, sheets, notes), `lessons.css` (map, lessons, quizzes, rewards), `games.css` (challenge boards and game pieces), `screens.css` (feed, power, lists, More screens, Show me/Skip helpers), `bench.css` (Workshop bench, jobs and tools), `library.css` (Library).
 - `js/main.js`: router, top bar, tab bar, service worker.
-- `js/core/`: shared engine room: save data (`store.js`), UI helpers (`ui.js`), sounds and effects (`fx.js`), Sparky (`mascot.js`), rewards, and the shared circuit solver (`circuit-engine.js`).
+- `js/core/`: shared engine room: save data (`store.js`), UI helpers (`ui.js`), line icons and the emoji filter (`icons.js`), sounds (`fx.js`), plain notes and shop tips (`mascot.js`; Sparky is retired), rewards, and the shared circuit solver (`circuit-engine.js`).
 - `js/data/`: lesson content, glossary, feed cards, badges, shop items, appliance wattages.
 - `js/games/`: the hands-on challenges inside lessons (`circuit.js` breadboard, battery, sorts, house, power, grid, business games) plus `assist.js` (Next / Show me / Skip).
 - `js/screens/`: one file per screen (map, lesson, quiz, review, feed, power, daily, more, sandbox, onboard, workshop, library).
@@ -30,11 +30,11 @@ Branches: work happens on `claude/electricity-learning-game-5h3tx4` and is pushe
 ## Files
 - `index.html` and `css/*.css`: app shell and styles (phone first).
 - `js/main.js` — router, top bar (streak, rank, coins), tab bar, welcome-back bonus, install help, service worker.
-- `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `fx.js` (sounds made in code, confetti, bulb burst), `mascot.js` (Sparky + jokes), `rewards.js` (mystery boxes, missions, Snap builds).
-- `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures).
+- `js/core/` — `store.js` (save data, XP/ranks, streak with shields, spaced review), `ui.js` (helpers, glossary popups, sheets, toasts), `icons.js` (line icons, emoji → icon filter), `fx.js` (quiet sounds; confetti and bursts are switched off), `mascot.js` (plain notes + true shop tips), `rewards.js` (mystery boxes, missions, Snap builds).
+- `js/data/` — `stage1.js`…`stage5.js` (lesson content), `levels.js` (level list + question bank), `glossary.js`, `feed.js`, `placement.js`, `shop.js`, `badges.js`, `visuals.js` (lesson pictures: labeled technical diagrams with real values).
 - `js/games/` — `circuit.js` (real circuit simulator + drag-and-drop board), `basic.js` (battery stack, watt machine, swipe-sort), `house.js` (breaker game + House Lab), `extra.js` (combo, outlet, versus, bill, order), `index.js` (registry). `js/data/appliances.js` = appliance wattages.
 - `tools/check.mjs` checks glossary links and quiz data: `node tools/check.mjs`.
-- `js/screens/` — map, lesson, quiz, review, feed, power (house/plant/Sparky hats), daily, more (notes, glossary, badges, missions, snaps, settings, ranks), sandbox, onboard (welcome + placement test).
+- `js/screens/` — map, lesson, quiz, review, feed, power (house/plant), daily, more (notes, glossary, badges, missions, snaps, settings, ranks), sandbox, onboard (welcome + placement test).
 
 ## Done
 - [x] Stage 1 (levels 1–4): lessons, hands-on challenges, quizzes, missions, Snap Circuits Jr. builds, cliffhanger.
@@ -148,6 +148,16 @@ Save safety: `S.workshop.builds` (old build stars) stays in the save untouched a
 - [x] **French terms**: every glossary word has a `fr:` term, shown in small italic under the English word (list and pop-up). Search also finds French words. The rest of the game stays in English. `tools/check.mjs` fails if a word has no French term.
 - [x] Tests: `tools/fptest.cjs` (Math cards, Estimate it scoring, French terms, the bonus stage on the map). `tools/play.cjs` plays levels 20-22 and checks the Math card sheet. `check.mjs` checks every level has a Math card whose answers match their explanations.
 
+## Whole game realism (Dec 2026)
+The Workshop's realism now runs through the whole game.
+- **Look:** dark bench colors everywhere, flat buttons and cards, thin line icons. No emoji: a small filter (`js/core/icons.js`) turns any emoji in content into a matching line icon, or removes it. Bouncy animations, confetti and the cartoon colors are gone. Sounds are single quiet beeps.
+- **Sparky retired:** his tips are plain notes now. Jokes were replaced with true "Shop tip" lines. Hats are no longer handed out; any hats in a save are kept untouched.
+- **Journey map** is a course outline: one panel per stage, one row per level.
+- **Lesson pictures:** all 93 were redrawn as labeled diagrams, charts and instrument readouts with real numbers (for example: 120 V outlet → charger → about 4 V cell; current through the body with the 5 mA GFCI trip point; US grid battery growth by year from EIA). A small grey line under a picture says when a value is rounded or simplified.
+- **Lesson circuits:** the breadboard in lessons uses the Workshop's drawings (2×AA pack, 2.5 V 0.3 A flashlight bulb, 5 mm red LED, 100 Ω resistor with real color bands, 1 A fuse, slide switch, hobby motor) on brass terminal posts. A meter line under the board shows the pack's real volts, amps and watts from the circuit solver.
+- **Other games and screens:** crank generator, dam, solar tilt, power line, grid and price chart redrawn in the bench colors; My Power house and plant are line drawings (thermostat, power strip, EV with 240 V charger, control room, data center drawn instead of emoji).
+- **Science fixes:** AC at 60 Hz is 60 full back-and-forth cycles a second (120 direction changes), not "flips 60 times"; the level 5 "DC" card was showing the data-center picture by mistake; travelers need plug adapters and, for some gadgets, a voltage converter.
+
 ## Next (ideas, nothing required)
 - [ ] Battery stage: a 4th level on recycling (black mass, what gets recovered), and a sodium-ion option in the cost challenge once its prices are public.
 - [ ] More "Estimate it" questions (it has 19 now; a new set of 3 is picked every day).
@@ -156,6 +166,8 @@ Save safety: `S.workshop.builds` (old build stars) stays in the save untouched a
 - [ ] Optional: more Snap Circuits builds if a bigger kit (SC-300) is used.
 
 ## Questions for Mike
+- Sparky is retired (no mascot, jokes or hats) because you asked for a real, non-cartoon game. Your old hats are still in your save. Want him back as an optional switch in Settings?
+- The lesson breadboard keeps each bulb at its hot resistance (about 10 Ω) so the puzzles stay the same. A real filament is under 1 Ω cold, so real bulbs get a short surge when switched on. The Circuit Lab says this in a "Real world" note.
 - Battery cost challenge: metal prices change daily, so the game uses clearly marked example prices (lithium carbonate $14/kg, nickel $15/kg, cobalt $40/kg, copper $11/kg...). You can type today's price into each box. Want me to update the examples on a schedule?
 - The cost split of the "gap" (refining 35%, cell factory 25%, pack 25%, shipping & profit 15%) is a rough industry average, and the game says so. Real splits vary by company.
 - Should the Math cards stay optional forever, or would you like a reminder after each level? Right now they're only a button on the finish screen and a More tile.

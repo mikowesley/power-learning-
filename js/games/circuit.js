@@ -5,18 +5,47 @@ import { sfx, buzz } from '../core/fx.js';
 import { nextButton, helper } from './assist.js';
 
 import { solve, edgeEnds, allEdges } from '../core/circuit-engine.js';
+import { defs as artDefs, mat, partArt, wirePath, smoke } from '../bench/art.js';
 
 // The lesson breadboard's parts (one size each). The Workshop has its own catalog in js/workshop/parts.js.
+// Real parts: a 2×AA pack, a #14-style 2.5 V 0.3 A flashlight bulb, a red 5 mm LED, a 100 Ω resistor,
+// a small 3 V hobby motor and a 1 A fuse. (Simplification: the bulb's resistance is fixed at its hot value.)
 export const BOARD_PARTS = {
-  battery: { e: '🔋', n: 'Battery', note: '3 V' },
-  bulb: { e: '💡', n: 'Bulb' },
-  wire: { e: '〰️', n: 'Wire' },
-  switch: { e: '🎚️', n: 'Switch' },
-  led: { e: '🔴', n: 'LED' },
-  resistor: { e: '🧱', n: 'Resistor', note: '100 Ω' },
-  motor: { e: '🌀', n: 'Motor' },
-  fuse: { e: '🧨', n: 'Fuse', note: '1 A' },
+  battery: { n: 'Battery', note: '2×AA 3 V' },
+  bulb: { n: 'Bulb', note: '2.5 V 0.3 A' },
+  wire: { n: 'Wire', note: '22 AWG' },
+  switch: { n: 'Switch' },
+  led: { n: 'LED', note: 'red 5 mm' },
+  resistor: { n: 'Resistor', note: '100 Ω' },
+  motor: { n: 'Motor', note: '3 V' },
+  fuse: { n: 'Fuse', note: '1 A' },
 };
+const WIRE_COLORS = ['red', 'black', 'yellow', 'blue', 'green', 'orange'];
+const LAMP = { kind: 'lamp', short: '2.5 V 0.3 A' }, LED = { kind: 'led', color: 'red', glow: '#FF4D4D' }, RES = { kind: 'res', R: 100 }, FUSE = { kind: 'fuse', mark: 'F 1A' }, SLIDE = { kind: 'slide' };
+// A 2×AA holder drawn along the x axis, + end on the right when plusRight.
+function aaPack(plusRight) {
+  const sg = plusRight ? 1 : -1;
+  const cell = (yy, flip) => { const p = flip ? -sg : sg; return `<rect x="-30" y="${yy}" width="60" height="14" rx="3" fill="#3A4045" stroke="#111"/><rect x="${p > 0 ? 20 : -30}" y="${yy}" width="10" height="14" rx="2" fill="url(#g-steel)"/><rect x="${p > 0 ? 30 : -33}" y="${yy + 4}" width="3" height="6" fill="#C9CFD3"/>`; };
+  return `<line x1="${-55 * sg}" y1="0" x2="${-36 * sg}" y2="0" stroke="#26282A" stroke-width="6" stroke-linecap="round"/><line x1="${36 * sg}" y1="0" x2="${55 * sg}" y2="0" stroke="#D2281E" stroke-width="6" stroke-linecap="round"/>`
+    + `<rect x="-38" y="-20" width="76" height="40" rx="4" fill="url(#g-black)" stroke="#000"/>${cell(-17, false)}${cell(3, true)}`
+    + `<text x="${44 * sg}" y="-10" font-size="15" font-weight="700" text-anchor="middle" fill="#FF7A5C">+</text><text x="${-44 * sg}" y="-10" font-size="15" font-weight="700" text-anchor="middle" fill="#9FB0BC">−</text>`;
+}
+// Small drawing of each part for the tray and the drag ghost.
+function trayPic(t) {
+  const A = { x: 8, y: 30 }, B = { x: 112, y: 30 };
+  let g = '';
+  switch (t) {
+    case 'battery': g = `<g transform="translate(60 30) scale(.9)">${aaPack(true)}</g>`; break;
+    case 'wire': g = wirePath(A, B, 'red', { sag: 0, w: 8 }); break;
+    case 'bulb': g = partArt(LAMP, A, B, { glow: 0 }).replace(/<text[\s\S]*?<\/text>/g, ''); break;
+    case 'led': g = partArt(LED, A, B, {}); break;
+    case 'resistor': g = partArt(RES, A, B); break;
+    case 'fuse': g = `<g transform="translate(60 30) scale(.6) translate(-60 -30)">${partArt(FUSE, A, B).replace(/<text[\s\S]*?<\/text>/g, '')}</g>`; break;
+    case 'switch': g = partArt(SLIDE, A, B, { on: false }).replace(/<text[^>]*>(ON|OFF)<\/text>$/, ''); break;
+    case 'motor': g = `<g transform="translate(60 36) scale(.8)"><rect x="-22" y="-14" width="44" height="34" rx="6" fill="url(#g-steel)" stroke="#555"/><rect x="-22" y="14" width="44" height="10" rx="3" fill="#ECECE6"/><rect x="-2" y="-26" width="4" height="12" fill="#CCD1D5"/><rect x="-18" y="-31" width="36" height="6" rx="3" fill="#E8B341"/></g>`; break;
+  }
+  return `<svg viewBox="0 0 120 60" width="64" height="32" aria-hidden="true">${g}</svg>`;
+}
 const PARTS = BOARD_PARTS;
 // Electrical values for the shared engine. A bulb pops above 2.2 W (popAt × ratedP), shines fully at 0.8 W.
 const ELEC = {
@@ -59,102 +88,74 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
   board.appendChild(svg);
   const status = h('div.statusline.info', 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.');
   const trayEl = h('div.tray');
-  wrap.append(board, status, trayEl);
+  const readout = h('div.readout', { 'aria-live': 'off' });
+  wrap.append(board, readout, status, trayEl);
 
   const nodeXY = n => [PAD + (n % cols) * SP, PAD + Math.floor(n / cols) * SP];
   const edgeMid = e => { const [a, b] = edgeEnds(e, cols); const A = nodeXY(a), B = nodeXY(b); return [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, e[0] === 'v' ? 90 : 0]; };
   const edges = allEdges(cols, rows);
 
+  // Parts drawn like the Workshop bench (js/bench/art.js), between two brass terminal posts.
   function partSVG(c, sim) {
     const o = sim.el[c.id] || { I: 0 };
     const I = Math.abs(o.I);
+    const [na, nb] = edgeEnds(c.edge, cols), [ax, ay] = nodeXY(na), [bx, by] = nodeXY(nb);
+    const vert = c.edge[0] === 'v';
+    const A = { x: ax, y: ay }, B = { x: bx, y: by }, M = { x: (ax + bx) / 2, y: (ay + by) / 2 };
+    const [x, y, rot] = edgeMid(c.edge);
     let body = '';
-    const lead = (x1, x2) => `<line x1="${x1}" y1="0" x2="${x2}" y2="0" stroke="#E8833A" stroke-width="7" stroke-linecap="round"/>`;
     switch (c.type) {
-      case 'wire': body = `<line x1="-55" y1="0" x2="55" y2="0" stroke="#E8833A" stroke-width="8" stroke-linecap="round"/><line x1="-50" y1="-2" x2="50" y2="-2" stroke="#FFC08A" stroke-width="2" stroke-linecap="round" opacity=".7"/>`; break;
-      case 'battery': {
-        const plusRight = c.dir > 0;
-        body = lead(-55, -30) + lead(30, 55) +
-          `<rect x="-32" y="-17" width="64" height="34" rx="8" fill="#1FA35C" stroke="#0B5C30" stroke-width="3"/>
-           <rect x="${plusRight ? 18 : -32}" y="-17" width="14" height="34" rx="4" fill="#2B2B2B"/>
-           <rect x="${plusRight ? 32 : -38}" y="-7" width="6" height="14" rx="2" fill="#ccc"/>
-           <text x="${plusRight ? 25 : -25}" y="6" font-size="18" font-weight="900" text-anchor="middle" fill="#fff" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? 25 : -25} 0)"` : ''}>+</text>
-           <text x="${plusRight ? -20 : 20}" y="6" font-size="18" font-weight="900" text-anchor="middle" fill="#fff" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? -20 : 20} 0)"` : ''}>−</text>
-           <text x="${plusRight ? -2 : 2}" y="5" font-size="11" font-weight="900" text-anchor="middle" fill="#D9FFE8" ${c.edge[0] === 'v' ? `transform="rotate(-90 ${plusRight ? -2 : 2} 0)"` : ''}>3V</text>`;
-        if (sim.short && I > 2) body += `<g class="smoke"><circle cx="0" cy="-26" r="9" fill="#bbb" opacity=".7"/><circle cx="8" cy="-34" r="7" fill="#ddd" opacity=".6"/></g>`;
-        break;
-      }
-      case 'bulb': {
-        const br = c.burnt ? 0 : (sim.bulbs[c.id] || 0);
-        body = lead(-55, -18) + lead(18, 55) +
-          `<circle r="${30 + br * 22}" fill="url(#glow)" opacity="${br}"/>
-           <circle r="20" fill="${c.burnt ? '#555' : br > 0.05 ? '#FFF6B0' : '#DDE3F0'}" stroke="#fff" stroke-width="3" opacity=".95"/>
-           <path d="M-12 0 L-7 -7 L-2 7 L3 -7 L8 7 L12 0" stroke="${br > 0.05 ? '#FF8C00' : '#777'}" stroke-width="2.5" fill="none"/>
-           ${c.burnt ? '<text y="6" font-size="20" text-anchor="middle">💥</text>' : ''}`;
-        break;
-      }
-      case 'switch': {
-        body = lead(-55, -22) + lead(22, 55) +
-          `<circle cx="-22" cy="0" r="7" fill="#ddd" stroke="#333" stroke-width="2"/><circle cx="22" cy="0" r="7" fill="#ddd" stroke="#333" stroke-width="2"/>
-           <line x1="-22" y1="0" x2="24" y2="0" stroke="${c.closed ? '#4BE38A' : '#FF5A6A'}" stroke-width="7" stroke-linecap="round" transform="rotate(${c.closed ? 0 : -32} -22 0)" style="transition:transform .15s"/>
-`;
-        break;
-      }
-      case 'led': {
-        const br = sim.leds[c.id] || 0, d = c.dir > 0 ? 1 : -1;
-        body = lead(-55, -14) + lead(14, 55) +
-          `<circle r="26" fill="url(#redglow)" opacity="${br}"/>
-           <path d="M${-12 * d} -14 L${12 * d} 0 L${-12 * d} 14 Z" fill="${br > 0.1 ? '#FF4D4D' : '#8A2B2B'}" stroke="#fff" stroke-width="2"/>
-           <line x1="${12 * d}" y1="-14" x2="${12 * d}" y2="14" stroke="#fff" stroke-width="4"/>`;
-        break;
-      }
-      case 'resistor': body = lead(-55, -26) + lead(26, 55) + `<polyline points="-26,0 -20,-12 -10,12 0,-12 10,12 20,-12 26,0" fill="none" stroke="#F5D0A0" stroke-width="5" stroke-linejoin="round"/>`; break;
+      case 'wire': body = wirePath(A, B, WIRE_COLORS[(+c.id.slice(1)) % WIRE_COLORS.length], { sag: 0, w: 8 }); break;
+      case 'battery': body = `<g transform="translate(${x} ${y}) rotate(${rot})">${aaPack(c.dir > 0)}</g>`
+        + `<text x="${vert ? M.x + 30 : M.x}" y="${vert ? M.y + 4 : M.y + 36}" text-anchor="${vert ? 'start' : 'middle'}" font-size="10" fill="#C9D3DA" font-family="ui-monospace,monospace">2×AA 3 V</text>`
+        + (sim.short && I > 2 ? smoke({ x: M.x, y: M.y - 26 }) : ''); break;
+      case 'bulb': body = partArt(LAMP, A, B, { glow: c.burnt ? 0 : (sim.bulbs[c.id] || 0) * 1.1, burnt: c.burnt }); break;
+      case 'led': body = c.dir < 0 ? partArt(LED, B, A, { glow: sim.leds[c.id] || 0 }) : partArt(LED, A, B, { glow: sim.leds[c.id] || 0 }); break;
+      case 'resistor': body = partArt(RES, A, B); break;
+      case 'fuse': body = partArt(FUSE, A, B, { blown: c.blown }); break;
+      case 'switch': body = partArt(SLIDE, A, B, { on: c.closed }).replace(/<text[^>]*>(ON|OFF)<\/text>$/, ''); break;
       case 'motor': {
         const I0 = o.I || 0, sp = Math.abs(I0) > 0.05 ? Math.max(0.15, 0.6 / (Math.abs(I0) / 0.35)) : 0;
-        body = lead(-55, -22) + lead(22, 55) +
-          `<circle r="22" fill="#839299" stroke="#fff" stroke-width="3"/>
-           <g style="${sp ? `animation:spin ${sp}s linear infinite ${I0 < 0 ? 'reverse' : ''}` : ''};transform-origin:0 0">
-           <path d="M0 0 L0 -18 Q8 -14 0 0 M0 0 L16 9 Q8 14 0 0 M0 0 L-16 9 Q-14 2 0 0" fill="#FFD23F" stroke="#B07A00" stroke-width="1.5"/></g>
-           <circle r="4" fill="#fff"/>`;
+        body = `<g transform="translate(${x} ${y}) rotate(${rot})"><line x1="-55" y1="0" x2="-14" y2="0" stroke="url(#g-lead)" stroke-width="2.6"/><line x1="14" y1="0" x2="55" y2="0" stroke="url(#g-lead)" stroke-width="2.6"/>
+          <rect x="-22" y="-14" width="44" height="34" rx="6" fill="url(#g-steel)" stroke="#555"/><rect x="-22" y="14" width="44" height="10" rx="3" fill="#ECECE6" stroke="#888"/>
+          <rect x="-2" y="-26" width="4" height="12" fill="#CCD1D5"/><g transform="translate(0 -28)"><g style="${sp ? `animation:spin ${sp}s linear infinite ${I0 < 0 ? 'reverse' : ''}` : ''};transform-origin:0 0"><rect x="-18" y="-3" width="36" height="6" rx="3" fill="#E8B341" stroke="#7A5A10"/></g><circle r="3" fill="#555"/></g></g>`
+          + `<text x="${vert ? M.x + 30 : M.x}" y="${vert ? M.y + 4 : M.y + 38}" text-anchor="${vert ? 'start' : 'middle'}" font-size="10" fill="#C9D3DA" font-family="ui-monospace,monospace">motor 3 V</text>`;
         break;
       }
-      case 'fuse': body = lead(-55, -24) + lead(24, 55) +
-        `<rect x="-24" y="-11" width="48" height="22" rx="10" fill="rgba(220,240,255,.55)" stroke="#fff" stroke-width="2"/>
-         ${c.blown ? '<path d="M-20 0 L-6 0 M6 0 L20 0" stroke="#333" stroke-width="3"/><text y="6" font-size="16" text-anchor="middle">💨</text>' : '<line x1="-20" y1="0" x2="20" y2="0" stroke="#C0C0C0" stroke-width="3"/>'}`; break;
     }
     // electrons (blue dots) flow opposite the conventional current
     let flow = '';
     const conducts = !(c.type === 'switch' && !c.closed) && !c.burnt && !c.blown;
     if (conducts && I > 0.02) {
       const dur = Math.max(0.12, Math.min(3, 0.55 / (I / 0.3)));
-      flow = `<line x1="-55" y1="0" x2="55" y2="0" stroke="#8CF6FF" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15" class="eflow${o.I > 0 ? ' rev' : ''}" style="--dur:${dur}s" opacity=".95"/>`;
+      flow = `<g transform="translate(${x} ${y}) rotate(${rot})"><line x1="-55" y1="0" x2="55" y2="0" stroke="#8CF6FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 15" class="eflow${o.I > 0 ? ' rev' : ''}" style="--dur:${dur}s" opacity=".9"/></g>`;
     }
     return body + flow;
   }
 
   function render(sim) {
-    let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF7A8"/><stop offset=".5" stop-color="#FFD23F" stop-opacity=".6"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient>
-      <radialGradient id="redglow"><stop offset="0" stop-color="#FF8080"/><stop offset="1" stop-color="#FF3030" stop-opacity="0"/></radialGradient></defs>`;
+    let s = artDefs() + mat(W, H);
     const taken = new Set(comps.map(c => c.edge));
     const canPlace = !!tool || Object.values(counts).some(n => n > 0);
     for (const e of edges) {
       const [x, y, rot] = edgeMid(e);
       const free = !taken.has(e);
       s += `<g transform="translate(${x} ${y}) rotate(${rot})">`;
-      if (free && e === hover) s += `<rect x="-48" y="-22" width="96" height="44" rx="16" fill="rgba(255,210,63,.25)" stroke="#FFD23F" stroke-width="3"/><line x1="-40" y1="0" x2="40" y2="0" stroke="#FFD23F" stroke-width="7" stroke-linecap="round"/>`;
-      else if (free && canPlace) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#BFF5E4" stroke-width="4" stroke-dasharray="6 8" opacity="${tool ? .75 : .28}" stroke-linecap="round"/>`;
+      if (free && e === hover) s += `<rect x="-48" y="-22" width="96" height="44" rx="6" fill="rgba(127,211,255,.18)" stroke="#7FD3FF" stroke-width="2.5"/><line x1="-40" y1="0" x2="40" y2="0" stroke="#7FD3FF" stroke-width="5" stroke-linecap="round"/>`;
+      else if (free && canPlace) s += `<line x1="-40" y1="0" x2="40" y2="0" stroke="#9FB0BC" stroke-width="3" stroke-dasharray="6 8" opacity="${tool ? .8 : .35}" stroke-linecap="round"/>`;
       s += `</g>`;
     }
+    // terminal posts first, so parts and wires sit on top of them
+    for (let n = 0; n < cols * rows; n++) { const [x, y] = nodeXY(n); s += `<circle cx="${x + 2}" cy="${y + 3}" r="11" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="11" fill="#B89B5E" stroke="#5A4A2A" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="6" fill="#D9C38A" stroke="#7A6538"/><path d="M${x - 4} ${y - 4}l8 8" stroke="#6A5530" stroke-width="2"/>`; }
     for (const c of comps) {
       const [x, y, rot] = edgeMid(c.edge);
-      s += `<g transform="translate(${x} ${y}) rotate(${rot})">${partSVG(c, sim)}</g>`;
+      s += partSVG(c, sim);
       if (c.type === 'switch') {
-        const lx = rot ? x + 34 : x, ly = rot ? y : y + 30;
-        s += `<rect x="${lx - 21}" y="${ly - 10}" width="42" height="20" rx="7" fill="${c.closed ? '#4BE38A' : '#FF5A6A'}"/><text x="${lx}" y="${ly + 5}" font-size="13" font-weight="900" text-anchor="middle" fill="#181C1E">${c.closed ? 'ON' : 'OFF'}</text>`;
+        const lx = rot ? x + 36 : x, ly = rot ? y : y + 34;
+        s += `<rect x="${lx - 20}" y="${ly - 10}" width="40" height="20" rx="3" fill="#0E1A14" stroke="${c.closed ? '#6FD08C' : '#FF7A5C'}"/><text x="${lx}" y="${ly + 5}" font-size="12" font-weight="700" text-anchor="middle" fill="${c.closed ? '#6FD08C' : '#FF7A5C'}" font-family="ui-monospace,monospace">${c.closed ? 'ON' : 'OFF'}</text>`;
       }
     }
-    if (mark) { const [x, y, rot] = edgeMid(mark); s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="markpulse" x="-52" y="-28" width="104" height="56" rx="20" fill="rgba(61,224,255,.18)" stroke="#3DE0FF" stroke-width="5"/></g>`; }
-    for (let n = 0; n < cols * rows; n++) { const [x, y] = nodeXY(n); s += `<circle cx="${x}" cy="${y}" r="8" fill="#D8FFF1" stroke="#1E5F4E" stroke-width="3"/>`; }
+    if (mark) { const [x, y, rot] = edgeMid(mark); s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="markpulse" x="-52" y="-28" width="104" height="56" rx="8" fill="rgba(127,211,255,.16)" stroke="#7FD3FF" stroke-width="3"/></g>`; }
     // hit areas on top
     for (const e of edges) {
       const [x, y, rot] = edgeMid(e);
@@ -169,7 +170,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     for (const t of types) {
       const n = counts[t];
       const btn = h('button.part' + (tool === t ? '.sel' : '') + (n === 0 ? '.empty' : ''), { 'data-type': t, 'aria-label': PARTS[t].n },
-        h('span.pe', PARTS[t].e), PARTS[t].n, PARTS[t].note ? h('span.small.muted', { style: { fontSize: '.62rem' } }, PARTS[t].note) : null,
+        h('span.pe', { html: trayPic(t) }), PARTS[t].n, PARTS[t].note ? h('span.small.muted', { style: { fontSize: '.62rem' } }, PARTS[t].note) : null,
         n !== Infinity ? h('span.cnt', String(n)) : null);
       trayEl.appendChild(btn);
     }
@@ -186,18 +187,29 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       sim.justBurnt = true;
     }
     render(sim);
+    showReadout(sim);
     // status
     status.className = 'statusline';
-    if (sim.short) { status.classList.add('warn'); status.textContent = '⚠️ Short circuit. Current is skipping the bulb and rushing back to the battery. It\'s getting HOT.'; if (!last?.short && !quiet) { sfx('buzz'); buzz([60, 40, 60]); } }
-    else if (sim.justBurnt) { status.classList.add('warn'); status.textContent = comps.some(c => c.blown) ? '💨 The fuse melted. It cut the power before the wires overheated.' : '💥 Pop. Too much push burned out the bulb. Tap it for a new one.'; }
+    if (sim.short) { status.classList.add('warn'); status.textContent = 'Short circuit. Current is skipping the bulb and rushing back to the battery. It\'s getting HOT.'; if (!last?.short && !quiet) { sfx('buzz'); buzz([60, 40, 60]); } }
+    else if (sim.justBurnt) { status.classList.add('warn'); status.textContent = comps.some(c => c.blown) ? 'The fuse melted. It cut the power before the wires overheated.' : 'Pop. Too much power burned out the bulb. Tap it for a new one.'; }
     else if (sim.anyLight || Object.values(sim.motors).some(i => Math.abs(i) > 0.05)) {
       status.classList.add('ok');
-      status.textContent = sim.maxBulb > 0 && sim.maxBulb < 0.45 ? '🔅 It\'s on, but dim. The push is being shared.' : '✨ It works. Electrons are flowing around a full loop.';
+      status.textContent = sim.maxBulb > 0 && sim.maxBulb < 0.45 ? 'It\'s on, but dim. The push is being shared.' : 'It works. Electrons are flowing around a full loop.';
       if (!last?.anyLight && sim.anyLight && !quiet) { sfx('light'); buzz(20); }
     } else if (comps.some(c => c.type === 'switch' && !c.closed)) { status.classList.add('info'); status.textContent = 'The switch is OFF, so the loop has a gap. Tap the switch to flip it.'; }
     else { status.classList.add('info'); status.textContent = comps.length ? 'No full loop yet. Electrons need a path out of the battery and back again.' : 'Easy way: tap a part, then tap a dashed spot between two dots. Or drag it onto the board.'; }
     last = sim;
     onChange && onChange(sim, api);
+  }
+
+  // A clip-on meter's view of the battery: real volts and amps from the solver.
+  function showReadout(sim) {
+    const bats = comps.filter(c => c.type === 'battery');
+    if (!bats.length) { readout.textContent = ''; readout.className = 'readout'; return; }
+    const I = Math.abs(sim.el[bats[0].id]?.I || 0), V = Math.abs(sim.el[bats[0].id]?.Vd || 0);
+    const fmtI = I < 0.001 ? '0 mA' : I < 1 ? (I * 1000).toFixed(0) + ' mA' : I.toFixed(2) + ' A';
+    readout.className = 'readout' + (sim.short ? ' bad' : '');
+    readout.textContent = `Battery: ${V.toFixed(2)} V  ·  ${fmtI}  ·  ${(V * I).toFixed(2)} W`;
   }
 
   function place(type, edge) {
@@ -220,14 +232,14 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     menu = h('div.popmenu', { style: { left: (clientX - r.left) + 'px', top: (clientY - r.top) + 'px' } });
     const act = (label, fn) => menu.appendChild(h('button', { onclick: e => { e.stopPropagation(); fn(); closeMenu(); renderTray(); update(); } }, label));
     if (!removeOnly) {
-      if (c.type === 'switch') act(c.closed ? '⏻ Turn OFF' : '⏻ Turn ON', () => { c.closed = !c.closed; sfx('click'); ev('toggle', c); });
-      if (c.type === 'battery' || c.type === 'led') act('🔄 Flip', () => { c.dir *= -1; sfx('click'); ev('flip', c); });
-      if (c.burnt) act('💡 New bulb', () => { c.burnt = false; sfx('place'); });
-      if (c.blown) act('🧨 New fuse', () => { c.blown = false; sfx('place'); });
+      if (c.type === 'switch') act(c.closed ? 'Turn OFF' : 'Turn ON', () => { c.closed = !c.closed; sfx('click'); ev('toggle', c); });
+      if (c.type === 'battery' || c.type === 'led') act('Flip', () => { c.dir *= -1; sfx('click'); ev('flip', c); });
+      if (c.burnt) act('New bulb', () => { c.burnt = false; sfx('place'); });
+      if (c.blown) act('New fuse', () => { c.blown = false; sfx('place'); });
     }
-    if (!c.locked) act('🗑️ Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.type] !== undefined && counts[c.type] !== Infinity) counts[c.type]++; else if (counts[c.type] === undefined && !sandbox) counts[c.type] = 1; sfx('whoosh'); ev('remove', c); });
+    if (!c.locked) act('Remove', () => { comps = comps.filter(x => x !== c); if (counts[c.type] !== undefined && counts[c.type] !== Infinity) counts[c.type]++; else if (counts[c.type] === undefined && !sandbox) counts[c.type] = 1; sfx('whoosh'); ev('remove', c); });
     if (!menu.children.length) { menu = null; return; }
-    act('✖', () => { });
+    act('Close', () => { });
     board.appendChild(menu);
   }
 
@@ -257,7 +269,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
     if (tool) place(tool, edge);
     else {
       status.className = 'statusline info'; sfx('tap');
-      status.textContent = Object.values(counts).some(n => n > 0) ? '👇 Pick a part from the tray first (tap it), then tap a dashed spot.' : 'Nothing to add in this step. Tap a part that\'s already on the board.';
+      status.textContent = Object.values(counts).some(n => n > 0) ? 'Pick a part from the tray first (tap it), then tap a dashed spot.' : 'Nothing to add in this step. Tap a part that\'s already on the board.';
       ev('emptytap', edge);
     }
   }
@@ -311,7 +323,7 @@ export function createBoard({ cols, rows, tray = {}, preset = [], sandbox = fals
       else if (!(counts[d.type] > 0)) { cancelDrag(); return; }
       else {
         d.mode = 'drag'; tool = d.type; markSel();
-        d.ghost = h('div.dragghost', PARTS[d.type].e); document.body.appendChild(d.ghost);
+        d.ghost = h('div.dragghost', { html: trayPic(d.type) }); document.body.appendChild(d.ghost);
         render(last || simulate(cols, rows, comps));
       }
     }
@@ -424,21 +436,21 @@ export function circuitChallenge(el, cfg, done) {
         const here = comps.find(c => c.edge === at);
         if (st.type) {
           if (here && here.type === st.type) continue;
-          if (here && !here.locked) { b.highlight(at); b.setStatus('info', `💡 Something else is in the glowing spot. Tap it and choose Remove first.`); return; }
-          if (b.counts[st.type] > 0) { b.selectTool(st.type); b.highlight(at); b.setStatus('info', `💡 Put the ${PN(st.type)} in the glowing spot. (It's already picked for you: just tap the spot.)`); return; }
+          if (here && !here.locked) { b.highlight(at); b.setStatus('info', `Something else is in the glowing spot. Tap it and choose Remove first.`); return; }
+          if (b.counts[st.type] > 0) { b.selectTool(st.type); b.highlight(at); b.setStatus('info', `Put the ${PN(st.type)} in the glowing spot. (It's already picked for you: just tap the spot.)`); return; }
           const stray = comps.find(c => c.type === st.type && !c.locked && !sol.some(x => x.type === st.type && x.at === c.edge));
-          if (stray) { b.highlight(stray.edge); b.setStatus('info', `💡 This ${PN(st.type)} is in the wrong spot. Tap it, choose Remove, then tap Show me again.`); return; }
+          if (stray) { b.highlight(stray.edge); b.setStatus('info', `This ${PN(st.type)} is in the wrong spot. Tap it, choose Remove, then tap Show me again.`); return; }
         } else if (st.remove) {
           if (!here) continue;
-          b.highlight(at); b.setStatus('info', '💡 Tap the glowing wire and choose Remove.'); return;
+          b.highlight(at); b.setStatus('info', 'Tap the glowing wire and choose Remove.'); return;
         } else if (st.toggle) {
           if (here?.closed) continue;
-          b.highlight(at); b.setStatus('info', '💡 Tap the glowing switch to turn it ON.'); return;
+          b.highlight(at); b.setStatus('info', 'Tap the glowing switch to turn it ON.'); return;
         }
       }
       const extra = b.comps.find(c => !c.locked && !sol.some(x => (x.at || x.toggle) === c.edge));
-      if (extra) { b.highlight(extra.edge); b.setStatus('info', '💡 This part isn\'t needed. Tap it and choose Remove.'); return; }
-      b.setStatus('info', '💡 Almost there. Check that every part is in its glowing spot.');
+      if (extra) { b.highlight(extra.edge); b.setStatus('info', 'This part isn\'t needed. Tap it and choose Remove.'); return; }
+      b.setStatus('info', 'Almost there. Check that every part is in its glowing spot.');
     }
     function complete(skipped) {
       if (finished) return;
@@ -447,7 +459,7 @@ export function circuitChallenge(el, cfg, done) {
       b.highlight(null); b.closeMenu();
       if (skipped) b.lock();
       if (!skipped) { sfx('win'); buzz([20, 30, 20]); }
-      b.setStatus(skipped ? 'info' : 'ok', (skipped ? '⏭️ Skipped. ' : '') + (t.win || '🎉 Nailed it.'));
+      b.setStatus(skipped ? 'info' : 'ok', (skipped ? 'Skipped. ' : '') + (t.win || 'Done.'));
       nextButton(area, i + 1 < tasks.length ? 'Next →' : 'Next: the quiz. →', () => { i++; if (i < tasks.length) start(); else done({ ok: true }); });
     }
     b = createBoard({

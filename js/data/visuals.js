@@ -207,7 +207,7 @@ export function visual(key, fallback = '') {
 Object.assign(VISUALS, {
   outlet: compare({ t: '120 V outlet', i: 'plug', c: C.blue, rows: ['15 or 20 A circuit', 'lamps, TV, chargers', 'microwave, toaster', 'NEMA 5-15 / 5-20'] },
     { t: '240 V outlet', i: 'plug', c: C.amber, rows: ['30 to 50 A circuit', 'clothes dryer (30 A)', 'electric range (40-50 A)', 'EV charger, big AC'] }, { title: 'Two voltages in every US home', foot: '240 V comes from the two 120 V "legs" in your panel.' }),
-  acdc: svg(`${T(12, 18, 'AC: back and forth, 60 times a second', { a: 'start', size: 10.5, c: C.amber, w: 700 })}<line x1="10" x2="246" y1="62" y2="62" stroke="${C.line}"/>${wave(62, 34, 'amber', 10, 246, 59)}
+  acdc: svg(`${T(12, 18, 'AC: back and forth, 60 cycles a second', { a: 'start', size: 10.5, c: C.amber, w: 700 })}<line x1="10" x2="246" y1="62" y2="62" stroke="${C.line}"/>${wave(62, 34, 'amber', 10, 246, 59)}
     ${T(254, 32, '+170 V', { a: 'start', size: 9.5, c: C.muted, mono: true })}${T(254, 66, '0 V', { a: 'start', size: 9.5, c: C.muted, mono: true })}${T(254, 100, '−170 V', { a: 'start', size: 9.5, c: C.muted, mono: true })}
     <circle r="4" cy="62" fill="${C.blue}"><animate attributeName="cx" values="140;180;140" dur="1s" repeatCount="indefinite"/></circle>
     ${T(12, 130, 'DC: one direction, steady', { a: 'start', size: 10.5, c: C.blue, w: 700 })}<line x1="10" y1="150" x2="310" y2="150" stroke="${C.blue}" stroke-width="2.4"/>${dot('M10 150 H310', 6, 3)}

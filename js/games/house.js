@@ -55,7 +55,7 @@ export function breakerGame(el, cfg, done) {
         const over = a > c.max;
         const card = h('button.card', { style: { textAlign: 'left', borderColor: c.tripped ? 'var(--red)' : sel ? 'var(--yellow)' : 'var(--line)', background: c.tripped ? 'rgba(255,90,106,.15)' : c.ok ? 'rgba(75,227,138,.12)' : '' } },
           h('div.row', { style: { justifyContent: 'space-between' } }, h('b', `${c.e} ${c.n}`), h('span.pill' + (c.tripped ? '.p' : c.ok ? '.g' : '.y'), c.tripped ? '💥 TRIPPED' : `${c.max} A breaker`)),
-          h('div.bar', { style: { height: '14px', margin: '8px 0 4px' } }, h('i', { style: { width: pct + '%', background: over ? 'linear-gradient(90deg,#FF8C42,#FF5A6A)' : pct > 80 ? 'linear-gradient(90deg,#FFD23F,#FF8C42)' : 'linear-gradient(90deg,#4BE38A,#9BFFC4)' } })),
+          h('div.bar', { style: { height: '14px', margin: '8px 0 4px' } }, h('i', { style: { width: pct + '%', background: over ? 'linear-gradient(90deg,#E08A3C,#C0574A)' : pct > 80 ? 'linear-gradient(90deg,#E8B341,#E08A3C)' : 'linear-gradient(90deg,#6FD08C,#9BFFC4)' } })),
           h('div.small.muted', `${f1(a)} A of ${c.max} A`),
           h('div.choices', { style: { marginTop: '6px', minHeight: '10px' } }, c.items.map(it => h('span.choice', { style: { minHeight: '40px', fontSize: '.85rem', padding: '6px 10px' }, 'data-k': it.key }, `${it.e} ${it.w} W`))));
         card.onclick = e => {
@@ -114,7 +114,7 @@ export function houseLab(view) {
       list.appendChild(h('div.card', { style: { borderColor: c.tripped ? 'var(--red)' : 'var(--line)' } },
         h('div.row', { style: { justifyContent: 'space-between' } }, h('b', `${c.e} ${c.n}`),
           h('button.pill' + (c.tripped ? '.p' : '.g'), { style: { minHeight: '36px', padding: '4px 12px' }, onclick: () => { if (c.tripped) { c.tripped = false; c.on = {}; sfx('click'); toast('🔁 Breaker reset. Unplug something first next time.'); draw(); } } }, c.tripped ? '💥 Tripped – tap to reset' : `${c.max} A · ${f1(a)} A used`)),
-        h('div.bar', { style: { height: '12px', margin: '8px 0' } }, h('i', { style: { width: Math.min(100, a / c.max * 100) + '%', background: a / c.max > .8 ? 'linear-gradient(90deg,#FFD23F,#FF5A6A)' : '' } })),
+        h('div.bar', { style: { height: '12px', margin: '8px 0' } }, h('i', { style: { width: Math.min(100, a / c.max * 100) + '%', background: a / c.max > .8 ? 'linear-gradient(90deg,#E8B341,#C0574A)' : '' } })),
         h('div.choices', c.items.map(id => h('button.choice' + (c.on[id] && !c.tripped ? '.on' : ''), { style: { fontSize: '.85rem' }, onclick: () => {
           if (c.tripped) { toast('This breaker is tripped. Tap it to reset.'); sfx('wrong'); return; }
           c.on[id] = !c.on[id];

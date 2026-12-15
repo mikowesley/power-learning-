@@ -107,7 +107,7 @@ function bookCard(b, body) {
       ext(b.url, 'Open on Audible ↗', '.cyan')));
   function mark(e, s) {
     const paid = setBook(b.id, s);
-    sfx(paid ? 'coin' : 'tap'); if (paid) { buzz(20); toast(`📚 Book finished. +${paid} 🪙`); }
+    sfx(paid ? 'coin' : 'tap'); if (paid) { buzz(20); toast(`📚 Book finished. +${paid} coins`); }
     body.innerHTML = ''; books(body);
     body.querySelector(`[data-item="${b.id}"]`)?.scrollIntoView({ block: 'center' });
   }
@@ -133,7 +133,7 @@ function videoCard(v) {
   box.onchange = () => {
     const paid = setVideo(v.id, box.checked);
     card.classList.toggle('watched', box.checked);
-    sfx(paid ? 'coin' : 'tap'); if (paid) toast(`🎬 Watched. +${paid} 🪙`);
+    sfx(paid ? 'coin' : 'tap'); if (paid) toast(`🎬 Watched. +${paid} coins`);
   };
   const card = h('div.card.libitem.libvideo' + (on ? '.watched' : ''), { 'data-item': v.id },
     h('div.row', { style: { gap: '8px', alignItems: 'flex-start' } },

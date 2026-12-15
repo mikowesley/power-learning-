@@ -13,8 +13,8 @@
 .swipehint{text-align:center;font-weight:650;color:rgba(255,255,255,.65);font-size:.85rem;animation:none}
 
 /* power / house */
-.scene{background:linear-gradient(#66B1D9,#BDEBFF 70%,#7BD66A 70%);border-radius:10px;overflow:hidden;border:2px solid var(--line);position:relative}
-.scene.night{background:linear-gradient(#2E3438,#454F54 70%,#1F5A33 70%)}
+.scene{background-color:#161D21;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:16px 16px;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative}
+.scene.night{background-color:#0D1215}
 .scene svg{width:100%;display:block}
 .shopitem{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .shopitem .si{font-size:2rem;width:52px;height:52px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none}

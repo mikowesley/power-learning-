@@ -41,7 +41,7 @@ const OUT = process.env.OUT || '.';
   // highlight check mid-drag
   const [bx, by] = await center('.part[data-type="bulb"]'); const [ex, ey] = await center('rect[data-edge="v:0:2"]');
   await touch('touchStart', bx, by); for (let i = 1; i <= 10; i++) { await touch('touchMove', bx + (ex - bx) * i / 10, by + (ey - by) * i / 10); await p.waitForTimeout(16); }
-  check(await p.locator('svg rect[stroke="#FFD23F"]').count() === 1, 'target spot highlighted while dragging');
+  check(await p.locator('svg rect[stroke="#7FD3FF"][stroke-width="2.5"]').count() === 1, 'target spot highlighted while dragging');
   await p.screenshot({ path: OUT + '/drag-highlight.png' });
   await touch('touchEnd', 0, 0); await p.waitForTimeout(250);
   check(await p.locator('.part[data-type="bulb"] .cnt').textContent() === '0', 'bulb placed by drag');

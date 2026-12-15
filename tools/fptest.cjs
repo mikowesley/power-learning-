@@ -25,7 +25,7 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fai
   await p.goto(BASE + '/#/more'); await p.waitForTimeout(600);
   await p.locator('.tile', { hasText: 'Math cards' }).click(); await p.waitForTimeout(700);
   ok(await p.locator('[data-math]').count() === 22, '22 Math cards listed');
-  ok(await p.locator('[data-math="20"] .le').innerText() === '🔒', 'card for an unplayed level is locked');
+  ok(await p.locator('[data-math="20"] .le').getAttribute('data-state') === 'locked', 'card for an unplayed level is locked');
   await fits('Math card list');
   await p.locator('[data-math="7"]').click(); await p.waitForTimeout(600);
   ok(/kWh/.test(await p.locator('.mathformula').innerText()), 'card 7 shows its formula');
@@ -41,7 +41,7 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fai
   await fits('Math card');
   await p.reload(); await p.waitForTimeout(800);
   await p.goto(BASE + '/#/math'); await p.waitForTimeout(600);
-  ok(await p.locator('[data-math="7"] .le').innerText() === '✅', 'card 7 still solved after reload');
+  ok(await p.locator('[data-math="7"] .le').getAttribute('data-state') === 'done', 'card 7 still solved after reload');
 
   // "Estimate it" puzzle, played directly
   await p.goto(BASE + '/#/more'); await p.waitForTimeout(500);

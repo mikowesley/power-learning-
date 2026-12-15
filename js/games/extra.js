@@ -39,7 +39,7 @@ export function outletGame(el, cfg, done) {
   el.append(head, pic, msg);
   const outletDone = () => nextButton(el, 'Next →', () => done({ ok: true }));
   const help = helper(el, {
-    showMe: () => { pic.querySelectorAll(`[data-k="${asks[i].k}"]`).forEach(x => { if (x.getAttribute('fill') !== 'transparent') { x.setAttribute('fill', '#3DE0FF'); x.classList.add('markpulse'); } }); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing one. Tap it.'; },
+    showMe: () => { pic.querySelectorAll(`[data-k="${asks[i].k}"]`).forEach(x => { if (x.getAttribute('fill') !== 'transparent') { x.setAttribute('fill', '#7FD3FF'); x.classList.add('markpulse'); } }); msg.className = 'statusline info'; msg.textContent = '💡 It\'s the glowing one. Tap it.'; },
     skip: () => { i = asks.length; msg.className = 'statusline info'; msg.textContent = '⏭️ Skipped. Short slot = hot, tall slot = neutral, round hole = ground.'; outletDone(); },
   });
   pic.addEventListener('click', e => {
@@ -109,12 +109,12 @@ export function billGame(el, cfg, done) {
     const b = e.target.closest('[data-k]'); if (!b || i >= cfg.asks.length) return;
     const A = cfg.asks[i];
     if (b.dataset.k === A.k) {
-      sfx('right'); bulbBurst(); b.style.background = '#C9F7DC'; b.classList.remove('glowhint');
+      sfx('right'); bulbBurst(); b.style.background = '#BFE6CC'; b.classList.remove('glowhint');
       msg.className = 'statusline ok'; msg.innerHTML = '✅ ' + rich(A.why);
       i++; help.finish();
       if (i < cfg.asks.length) { head.querySelector('.gn').textContent = `${i + 1}/${cfg.asks.length}`; head.lastChild.innerHTML = rich(cfg.asks[i].t); help = mkHelp(); }
       else billDone();
-    } else { sfx('wrong'); buzz(30); help.miss(); b.style.background = '#FFD6DB'; setTimeout(() => b.style.background = '', 600); msg.className = 'statusline warn'; msg.textContent = 'Not that line. Look again.'; }
+    } else { sfx('wrong'); buzz(30); help.miss(); b.style.background = '#E6C4C0'; setTimeout(() => b.style.background = '', 600); msg.className = 'statusline warn'; msg.textContent = 'Not that line. Look again.'; }
   });
 }
 

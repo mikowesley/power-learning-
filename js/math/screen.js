@@ -27,7 +27,7 @@ export function mathScreen(view, id) {
     h('div.list', { style: { marginTop: '10px' } }, all.map(l => {
       const open = levelDone(l.id);
       return h('button.li' + (open ? '' : '.locked'), { 'data-math': l.id, onclick: () => { if (!open) { sfx('wrong'); toast('🔒 Finish this level first to open its Math card.'); return; } sfx('tap'); go('#/math/' + l.id); } },
-        h('span.le', mathDone(l.id) ? '✅' : open ? '🧮' : '🔒'), h('div.lx', h('b', `${l.id}. ${l.title}`), h('span', MATH[l.id].f)));
+        h('span.le', { 'data-state': mathDone(l.id) ? 'done' : open ? 'open' : 'locked', 'aria-label': mathDone(l.id) ? 'Solved' : open ? 'Open' : 'Locked' }, mathDone(l.id) ? '✅' : open ? '🧮' : '🔒'), h('div.lx', h('b', `${l.id}. ${l.title}`), h('span', MATH[l.id].f)));
     })));
 }
 
@@ -74,7 +74,7 @@ function card(view, id, inSheet) {
     if (LEVELS.filter(l => MATH[l.id] && !l.soon).every(l => mathDone(l.id))) award('mathall');
     if (right === M.qs.length) confetti(50);
     sfx(first ? 'coin' : 'tap');
-    box.appendChild(h('div.card.center', h('h2', right === M.qs.length ? '🎉 2 out of 2!' : `${right} out of 2`), first ? h('span.pill.y', `+${MATH_COINS} 🪙`) : null,
+    box.appendChild(h('div.card.center', h('h2', right === M.qs.length ? '2 out of 2' : `${right} out of 2`), first ? h('span.pill.y', `+${MATH_COINS} coins`) : null,
       inSheet ? h('button.btn.green', { style: { marginTop: '8px' }, onclick: () => closeSheet() }, 'Done ✓') :
         h('div.row', { style: { justifyContent: 'center', gap: '8px', marginTop: '8px' } },
           h('button.btn.small', { onclick: () => go('#/math') }, 'All Math cards'),

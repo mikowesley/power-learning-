@@ -31,12 +31,12 @@ export function linesGame(el, cfg, done) {
     const loss = kv ? Math.min(100, 2380 / (kv * kv) * 100) : 0;
     const melt = kv && loss >= 100;
     const got = kv ? Math.max(0, 100 - loss) : 0;
-    pic.innerHTML = `<svg viewBox="0 0 320 120" style="width:100%"><rect width="320" height="120" fill="#BDE7FF"/><rect y="95" width="320" height="25" fill="#7BD66A"/>
-      <text x="14" y="90" font-size="28">🌬️</text><text x="282" y="90" font-size="28">🏙️</text>
+    pic.innerHTML = `<svg viewBox="0 0 320 120" style="width:100%"><rect width="320" height="120" fill="#1A2227"/><rect y="95" width="320" height="25" fill="#2A3236"/>
+      <g transform="translate(28 95)"><line x1="0" y1="0" x2="0" y2="-42" stroke="#C9CFD3" stroke-width="2.5"/><g transform="translate(0 -42)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>${[0, 120, 240].map(r => `<rect x="-1.5" y="-18" width="3" height="18" rx="1" fill="#E6EAEC" transform="rotate(${r})"/>`).join('')}</g></g></g><g transform="translate(278 95)" fill="#262E32" stroke="#8C979E"><rect x="0" y="-24" width="10" height="24"/><rect x="11" y="-38" width="12" height="38"/><rect x="24" y="-18" width="10" height="18"/></g>
       ${[70, 130, 190, 250].map(x => `<g><line x1="${x}" y1="95" x2="${x - 8}" y2="45" stroke="#666" stroke-width="3"/><line x1="${x}" y1="95" x2="${x + 8}" y2="45" stroke="#666" stroke-width="3"/><line x1="${x - 14}" y1="48" x2="${x + 14}" y2="48" stroke="#666" stroke-width="3"/></g>`).join('')}
-      <path d="M40 60 Q100 75 130 50 Q160 75 190 50 Q220 75 250 50 Q270 65 290 60" fill="none" stroke="${melt ? '#FF3B3B' : loss > 20 ? '#FF8C42' : '#333'}" stroke-width="${melt ? 5 : 3}"/>
-      ${kv && loss > 5 ? Array.from({ length: Math.min(12, Math.round(loss / 4)) }, (_, i) => `<text x="${60 + i * 20}" y="${40 - (i % 2) * 8}" font-size="12">🔥</text>`).join('') : ''}
-      ${kv ? `<text x="160" y="20" text-anchor="middle" font-size="12" font-weight="900" fill="#123">${kv} kV · ${Math.round(I).toLocaleString()} amps</text>` : ''}</svg>`;
+      <path d="M40 60 Q100 75 130 50 Q160 75 190 50 Q220 75 250 50 Q270 65 290 60" fill="none" stroke="${melt ? '#D04A3A' : loss > 20 ? '#E08A3C' : '#C98A4A'}" stroke-width="${melt ? 5 : 3}"/>
+      ${kv && loss > 5 ? Array.from({ length: Math.min(12, Math.round(loss / 4)) }, (_, i) => `<path d="M${60 + i * 20} ${40 - (i % 2) * 8} q3 -5 0 -10 q-3 -5 0 -10" fill="none" stroke="#E08A3C" stroke-width="1.6" opacity=".8"/>`).join('') : ''}
+      ${kv ? `<text x="160" y="20" text-anchor="middle" font-size="12" font-weight="900" fill="#DDE4E8">${kv} kV · ${Math.round(I).toLocaleString()} amps</text>` : ''}</svg>`;
     stats.innerHTML = '';
     stats.append(h('div', h('b', kv ? Math.round(I).toLocaleString() + ' A' : '–'), h('span', 'current')), h('div', h('b', kv ? (melt ? '💥' : loss.toFixed(1) + '%') : '–'), h('span', 'lost as heat')), h('div', h('b', kv ? (melt ? '0' : got.toFixed(1)) + ' MW' : '–'), h('span', 'delivered')));
     return { loss, melt };
@@ -78,11 +78,11 @@ export function gridGame(el, cfg, done) {
     const ok = Math.abs(freq - 60) <= 0.25;
     dial.innerHTML = `<svg viewBox="0 0 260 150" style="width:100%;max-width:340px">
       <path d="M30 130 A100 100 0 0 1 230 130" fill="none" stroke="#5B6970" stroke-width="18"/>
-      <path d="M100 37 A100 100 0 0 1 160 37" fill="none" stroke="#4BE38A" stroke-width="18"/>
-      <g transform="translate(130 130) rotate(${ang})"><line x1="0" y1="0" x2="0" y2="-92" stroke="${ok ? '#4BE38A' : '#FF5A6A'}" stroke-width="6" stroke-linecap="round"/></g><circle cx="130" cy="130" r="9" fill="#fff"/>
-      <text x="130" y="110" text-anchor="middle" font-size="22" font-weight="900" fill="${ok ? '#4BE38A' : '#FF5A6A'}">${freq.toFixed(2)} Hz</text>
+      <path d="M100 37 A100 100 0 0 1 160 37" fill="none" stroke="#6FD08C" stroke-width="18"/>
+      <g transform="translate(130 130) rotate(${ang})"><line x1="0" y1="0" x2="0" y2="-92" stroke="${ok ? '#6FD08C' : '#C0574A'}" stroke-width="6" stroke-linecap="round"/></g><circle cx="130" cy="130" r="9" fill="#fff"/>
+      <text x="130" y="110" text-anchor="middle" font-size="22" font-weight="900" fill="${ok ? '#6FD08C' : '#C0574A'}">${freq.toFixed(2)} Hz</text>
       <text x="26" y="148" font-size="11" fill="#CED3D6" font-weight="800">59.5</text><text x="210" y="148" font-size="11" fill="#CED3D6" font-weight="800">60.5</text>
-      <text x="130" y="22" text-anchor="middle" font-size="12" fill="#FFD23F" font-weight="900">${ev}</text></svg>`;
+      <text x="130" y="22" text-anchor="middle" font-size="12" fill="#E8B341" font-weight="900">${ev}</text></svg>`;
     stats.innerHTML = '';
     stats.append(h('div', h('b', Math.round(sup) + ' MW'), h('span', 'supply')), h('div', h('b', Math.round(dem) + ' MW'), h('span', 'demand')), h('div', h('b', `${Math.round(Math.max(0, DUR - t))}s`), h('span', 'left in shift')));
   }
@@ -244,9 +244,9 @@ export function cityLab(view) {
     const sup = nuc + varr + flexUsed + Math.max(0, battFlow);
     const night = sun < 0.05;
     sky.innerHTML = `<svg viewBox="0 0 320 70" style="width:100%"><rect width="320" height="70" fill="${night ? '#272D30' : `rgb(${120 + sun * 70},${190 + sun * 40},255)`}"/>
-      <circle cx="${20 + (hour / 24) * 280}" cy="${60 - Math.max(0, sun) * 45}" r="10" fill="${night ? '#FFF6C8' : '#FFE45C'}"/>
-      ${Array.from({ length: 10 }, (_, i) => `<rect x="${10 + i * 31}" y="${40 - (i % 3) * 8}" width="22" height="${30 + (i % 3) * 8}" fill="#3A4348"/><rect x="${15 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/><rect x="${23 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#FFE45C' : '#7FB3FF'}"/>`).join('')}
-      <text x="8" y="14" font-size="11" font-weight="900" fill="#fff">⏰ ${String(Math.floor(hour)).padStart(2, '0')}:00 ${short ? '🌑 BLACKOUT.' : '✅ lights on'}</text></svg>`;
+      <circle cx="${20 + (hour / 24) * 280}" cy="${60 - Math.max(0, sun) * 45}" r="10" fill="${night ? '#FFE9B0' : '#E8B341'}"/>
+      ${Array.from({ length: 10 }, (_, i) => `<rect x="${10 + i * 31}" y="${40 - (i % 3) * 8}" width="22" height="${30 + (i % 3) * 8}" fill="#3A4348"/><rect x="${15 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#E8B341' : '#7FA8D0'}"/><rect x="${23 + i * 31}" y="${46 - (i % 3) * 8}" width="5" height="5" fill="${short ? '#333' : night ? '#E8B341' : '#7FA8D0'}"/>`).join('')}
+      <text x="8" y="14" font-size="11" font-weight="900" fill="#fff">${String(Math.floor(hour)).padStart(2, '0')}:00 ${short ? 'BLACKOUT' : 'lights on'}</text></svg>`;
     if (short && !lastBlack) { sfx('zap'); buzz(60); }
     lastBlack = short;
     stats.innerHTML = '';

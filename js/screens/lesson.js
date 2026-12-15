@@ -225,7 +225,7 @@ export function lessonScreen(view, id) {
       h('div.card', richEl('p', m.text), m.tip ? h('div.compare', { html: '<b>💡 Tip:</b> ' + rich(m.tip) }) : null),
       say('Do it now or later. It\'ll wait in <b>More → Missions</b>. Finish it for <b>+15 coins</b>!', 'happy', 52),
       st.done ? h('div.center.owned', '✅ Mission already completed.') :
-        h('button.btn.cyan', { onclick: e => { completeMission(L.id); sfx('coin'); coinFly(e.currentTarget, 5); toast('🔎 Mission complete. +15 🪙'); next(); } }, 'I did it'),
+        h('button.btn.cyan', { onclick: e => { completeMission(L.id); sfx('coin'); coinFly(e.currentTarget, 5); toast('🔎 Mission complete. +15 coins'); next(); } }, 'I did it'),
       st.done ? null : h('button.btn', { onclick: () => { S.missions[L.id] = { ...st, accepted: Date.now() }; save(); sfx('tap'); toast('📌 Saved to your missions'); next(); } }, '📌 I\'ll do it later'),
       h('button.btn.ghost', { onclick: () => next() }, st.done ? 'Continue →' : 'Skip')));
   }
@@ -258,7 +258,7 @@ export function lessonScreen(view, id) {
 
 export function snapCard(L, sn, done, after) {
   const box = h('div.card',
-    h('div.row', { style: { justifyContent: 'space-between', marginBottom: '6px' } }, h('span.pill', '🧩 Build it for real'), h('span.pill.y', '+30 🪙')),
+    h('div.row', { style: { justifyContent: 'space-between', marginBottom: '6px' } }, h('span.pill', '🧩 Build it for real'), h('span.pill.y', '+30 coins')),
     h('h2', sn.title),
     h('p.small.muted', 'Optional. Using a beginner kit like Snap Circuits Jr. SC-100. Part labels are printed on each piece.'),
     h('b', 'You need:'),
@@ -271,7 +271,7 @@ export function snapCard(L, sn, done, after) {
   chk.onclick = e => {
     if (!completeSnap(L.id)) return;
     chk.querySelector('.check').classList.add('on'); chk.querySelector('.check').textContent = '✓';
-    sfx('coin'); confetti(60); coinFly(chk, 6); toast('🧩 Real circuit built. +30 🪙');
+    sfx('coin'); confetti(60); coinFly(chk, 6); toast('🧩 Real circuit built. +30 coins');
     setTimeout(() => after && after(), 900);
   };
   box.appendChild(chk);

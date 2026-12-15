@@ -56,12 +56,13 @@ function circuitLab(view) {
   });
   view.append(b.el,
     h('div.card.small', { style: { marginTop: '12px' } },
-      h('b', '🧪 Try these experiments:'),
+      h('b', 'Try these experiments:'),
       h('ul', { style: { margin: '6px 0 0', paddingLeft: '20px' } },
-        h('li', 'Put 2 batteries in series with one bulb. What happens? 💥'),
+        h('li', 'Put 2 batteries in series with one bulb. What happens?'),
         h('li', 'Make an LED glow. Then flip it. LEDs only work one way.'),
         h('li', 'Add a resistor in front of the LED. Dimmer, but safer.'),
         h('li', 'Flip a battery next to a motor to reverse the spin.'),
         h('li', 'Make a short circuit with a fuse in the loop. The fuse melts to protect the battery.'))),
-    h('p.small.muted', 'Each battery here is 3 V (like 2 AAs). Bulbs are made for 3 V. Tap a part on the board to flip, switch or remove it.'));
+    h('p.small.muted', 'Each battery is a 2×AA pack (3 V). Bulbs are 2.5 V 0.3 A flashlight bulbs. Tap a part on the board to flip, switch or remove it.'),
+    h('div.card.small', h('b', 'Real world: '), 'The numbers under the board come from a real circuit solver (Ohm\'s law and Kirchhoff\'s laws). Two simplifications: each bulb keeps its hot resistance (about 10 Ω; a real filament is under 1 Ω when cold), and the LED has no burn-out limit here. On a real bench, always add a resistor in front of an LED.'));
 }

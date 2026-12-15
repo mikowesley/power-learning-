@@ -5,13 +5,13 @@ export const STAGE2 = [
     intro: 'Zoom out. 🔍 We\'re leaving the battery behind and heading into your walls. First stop: that little face on the wall. 🔌',
     cards: [
       { title: '120 volts of push', visual: 'outlet', text: 'A standard US [[outlet]] gives about 120 [[volts]]. That\'s 80 times a AA battery. Big appliances like clothes dryers and electric stoves use special 240-volt outlets.', ce: '🚰', compare: '120 V is a strong garden hose. 240 V is the fire hose for big jobs.' },
-      { title: 'AC: the back-and-forth', visual: 'acdc', text: 'Wall power is [[AC]], alternating current. Electrons don\'t race around the house. They wiggle back and forth, flipping direction 60 times every second (60 [[hertz]]).', compare: 'Like a saw cutting wood. It only moves back and forth, but it still gets the job done.' },
+      { title: 'AC: the back-and-forth', visual: 'acdc', text: 'Wall power is [[AC]], alternating current. Electrons don\'t race around the house. They wiggle back and forth, making 60 full back-and-forth cycles every second (60 [[hertz]]). That\'s 120 direction changes a second.', compare: 'Like a saw cutting wood. It only moves back and forth, but it still gets the job done.' },
       { title: 'DC: one way only', visual: 'dc', text: 'Batteries make [[DC]], direct current, which flows in one direction only. Phones, laptops, LEDs and solar panels all run on DC.' },
       { title: 'So why the little box?', visual: 'charger', text: 'The grid uses AC because its voltage is easy to raise and lower with [[transformers]], which is great for sending power far. Your charger turns 120 V AC into low-voltage DC for your phone.', compare: 'The charger is a translator. It speaks "wall" on one side and "phone" on the other.' },
       { title: 'Meet the 3 holes', visual: 'outletface', text: 'The short slot is **hot** ([[hot wire]]). The tall slot is **neutral** ([[neutral wire]]). The round hole is **ground** ([[ground wire]]), a safety path. The tall slot lets some plugs fit only one way.' },
     ],
     facts: ["In the 1880s and 1890s there was a \"War of the Currents.\" Thomas Edison pushed DC. George Westinghouse and Nikola Tesla backed AC. AC won the grid.", "The US grounded plug with a round third pin was patented in 1928 by Philip Labre, an engineering student.", "Niagara Falls powered one of the first big AC systems. In 1896 it sent electricity more than 20 miles to Buffalo, New York.", "A US 240-volt dryer outlet uses two 120-volt wires working together. That's called split-phase power.", "Plugs with one wider blade fit only one way. That keeps the metal shell of a lamp socket on the safer neutral side.", "Some old electric clocks count the grid's 60 wiggles per second to keep time. On 50-hertz power overseas, they'd run slow.", "Some new US outlets have USB ports built in. A tiny AC-to-DC converter hides inside the wall box."],
-    takeaway: 'US outlets give about 120 volts of AC, which flips direction 60 times a second. Batteries and gadgets use DC. Chargers turn AC into low-voltage DC.',
+    takeaway: 'US outlets give about 120 volts of AC, which goes back and forth 60 full cycles a second (60 Hz). Batteries and gadgets use DC. Chargers turn AC into low-voltage DC.',
     challenge: {
       type: 'combo', title: 'Outlet explorer',
       parts: [
@@ -32,8 +32,8 @@ export const STAGE2 = [
       { q: 'About how many volts does a standard US wall outlet give?', o: ['120 volts', '240 volts', '220 volts', '12 volts'], a: 0,
         ex: 'Standard US outlets give about 120 V. Big appliances like dryers and stoves use 240 V outlets.',
         alt: 'A AA battery is 1.5 V. A wall outlet is about 80 of those stacked up: roughly 120 V.' },
-      { q: 'In AC power, what do the electrons do?', o: ['Wiggle back and forth, flipping 60 times a second', 'Race around the house in one direction', 'Travel from the power plant to your outlet', 'Stay still while only the voltage moves'], a: 0,
-        ex: 'AC means alternating current: the flow flips direction 60 times per second in the US.',
+      { q: 'In AC power, what do the electrons do?', o: ['Wiggle back and forth, 60 cycles a second', 'Race around the house in one direction', 'Travel from the power plant to your outlet', 'Stay still while only the voltage moves'], a: 0,
+        ex: 'AC means alternating current: in the US the flow goes back and forth 60 full cycles per second (60 Hz).',
         alt: 'Imagine a saw going back and forth. It never travels across the room, but it still does work. That\'s AC.' },
       { q: 'What does your phone charger do?', o: ['Turns 120 V AC into low-voltage DC', 'Stores electricity for later', 'Turns DC into AC', 'Raises the voltage for faster charging'], a: 0,
         ex: 'The charger lowers the voltage and converts AC to the DC your phone battery needs.',

@@ -38,7 +38,7 @@ export function missionsScreen(view) {
     const row = h('div.card',
       h('div.row', { style: { justifyContent: 'space-between' } }, h('b', `${l.e} ${l.mission.title}`), m.done ? h('span.pill.g', '✓ Done') : m.accepted ? h('span.pill.y', 'In progress') : h('span.pill', 'New')),
       richEl('p', l.mission.text), l.mission.tip ? h('p.small.muted', { html: '💡 ' + rich(l.mission.tip) }) : null,
-      m.done ? null : h('button.btn.cyan.small', { style: { width: '100%' }, onclick: () => { completeMission(l.id); sfx('coin'); confetti(40); toast('🔎 Mission complete. +15 🪙'); view.innerHTML = ''; missionsScreen(view); } }, '✅ I did it.'));
+      m.done ? null : h('button.btn.cyan.small', { style: { width: '100%' }, onclick: () => { completeMission(l.id); sfx('coin'); confetti(40); toast('🔎 Mission complete. +15 coins'); view.innerHTML = ''; missionsScreen(view); } }, '✅ I did it.'));
     list.appendChild(row);
   });
   view.appendChild(list);

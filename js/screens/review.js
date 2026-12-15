@@ -61,7 +61,7 @@ function session(view, mode) {
       body.append(h('div.stack.fadein.center', { style: { marginTop: '6vh' } }, sparky(score === ids.length ? 'party' : 'happy', 96),
         h('h1', `${score} / ${ids.length}`),
         h('p.muted', mode === 'mistakes' ? (score ? `You fixed ${score} mistake${score > 1 ? 's' : ''}! Those are now in regular review.` : 'Those will come back again. Every try makes the memory stronger.') : 'Each right answer pushes that question further into the future.'),
-        h('div.row', { style: { justifyContent: 'center' } }, h('span.pill.y', `+${xp} XP`), h('span.pill.y', `+${coins} 🪙`)),
+        h('div.row', { style: { justifyContent: 'center' } }, h('span.pill.y', `+${xp} XP`), h('span.pill.y', `+${coins} coins`)),
         h('button.btn.green', { onclick: () => go('#/review') }, 'Done →')));
     },
   });

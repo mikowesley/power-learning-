@@ -35,9 +35,9 @@ export const GLOSSARY = {
   'resistor': { t: 'Resistor', fr: 'résistance (composant)', d: 'A part made to add resistance on purpose, to limit current and protect other parts like LEDs.' },
   // Stage 2
   'outlet': { t: 'Outlet (receptacle)', fr: 'prise de courant', d: 'The socket in your wall. Standard US outlets give about 120 volts and are usually on a 15 or 20 amp circuit.' },
-  'ac': { t: 'AC (alternating current)', fr: 'courant alternatif (CA)', d: 'Electricity that flips direction back and forth. In the US it flips 60 times a second (60 hertz). It comes out of wall outlets.' },
+  'ac': { t: 'AC (alternating current)', fr: 'courant alternatif (CA)', d: 'Electricity that flips direction back and forth. In the US it completes 60 back-and-forth cycles a second (60 hertz). It comes out of wall outlets.' },
   'dc': { t: 'DC (direct current)', fr: 'courant continu (CC)', d: 'Electricity that flows in one direction only. Batteries, phones and solar panels use DC.' },
-  'hertz': { t: 'Hertz (Hz)', fr: 'hertz (Hz)', d: 'How many times per second something repeats. US power flips direction at 60 Hz.' },
+  'hertz': { t: 'Hertz (Hz)', fr: 'hertz (Hz)', d: 'How many times per second something repeats. US power repeats its cycle 60 times a second: 60 Hz.' },
   'hot wire': { t: 'Hot wire', fr: 'fil de phase', d: 'The wire that brings power from the breaker to your outlet. Usually black (sometimes red). Always treat it as live.' },
   'neutral wire': { t: 'Neutral wire', fr: 'fil neutre', d: 'The wire that carries current back to complete the loop. Usually white. It can still be dangerous.' },
   'ground wire': { t: 'Ground wire', fr: 'fil de terre', d: 'A safety wire (green or bare copper) that gives stray electricity a safe path into the earth instead of through you. It\'s the round hole on a US outlet.' },

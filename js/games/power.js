@@ -3,7 +3,7 @@ import { h, rich } from '../core/ui.js';
 import { sfx, buzz, confetti, bulbBurst } from '../core/fx.js';
 
 import { helper, stepNext } from './assist.js';
-const bulbSVG = (on) => `<svg viewBox="-30 -30 60 70" width="54"><circle r="${on ? 28 : 0}" fill="#FFE45C" opacity="${on * .5}"/><circle r="16" fill="${on > .2 ? '#FFF6B0' : '#C9CFE0'}" stroke="#fff" stroke-width="2.5" opacity="${.5 + on / 2}"/><rect x="-8" y="14" width="16" height="12" rx="3" fill="#9AA3B5"/></svg>`;
+const bulbSVG = (on) => `<svg viewBox="-30 -30 60 70" width="54"><circle r="${on ? 28 : 0}" fill="#E8B341" opacity="${on * .5}"/><circle r="16" fill="${on > .2 ? '#FFE9B0' : '#8C979E'}" stroke="#fff" stroke-width="2.5" opacity="${.5 + on / 2}"/><rect x="-8" y="14" width="16" height="12" rx="3" fill="#9AA3B5"/></svg>`;
 
 // ---------- Generator crank ----------
 export function crankGame(el, cfg, done) {
@@ -17,10 +17,10 @@ export function crankGame(el, cfg, done) {
     const wheel = h('div.card.center', { style: { touchAction: 'none', padding: '8px' } });
     wheel.innerHTML = `<svg viewBox="0 0 260 220" style="width:100%;max-width:360px">
       <g transform="translate(130 110)">
-        <circle r="92" fill="#4B565B" stroke="#77878F" stroke-width="3"/>
-        ${Array.from({ length: 10 }, (_, i) => `<rect x="-8" y="-86" width="16" height="22" rx="4" fill="#E8833A" transform="rotate(${i * 36})"/>`).join('')}
-        <g id="rotor"><rect x="-50" y="-16" width="50" height="32" rx="6" fill="#FF5A6A"/><rect x="0" y="-16" width="50" height="32" rx="6" fill="#3D7BFF"/><text x="-25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">N</text><text x="25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">S</text>
-          <line x1="0" y1="0" x2="0" y2="-62" stroke="#ddd" stroke-width="6"/><circle cx="0" cy="-66" r="13" fill="#FFD23F" stroke="#B07A00" stroke-width="3"/></g>
+        <circle r="92" fill="#232B2F" stroke="#8C979E" stroke-width="2"/><circle r="70" fill="none" stroke="#3A464D"/>
+        ${Array.from({ length: 10 }, (_, i) => `<rect x="-8" y="-86" width="16" height="22" rx="2" fill="#C98A4A" stroke="#7A5530" transform="rotate(${i * 36})"/>`).join('')}
+        <g id="rotor"><rect x="-50" y="-16" width="50" height="32" rx="6" fill="#C0574A"/><rect x="0" y="-16" width="50" height="32" rx="6" fill="#4A7BA6"/><text x="-25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">N</text><text x="25" y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">S</text>
+          <line x1="0" y1="0" x2="0" y2="-62" stroke="#ddd" stroke-width="6"/><circle cx="0" cy="-66" r="13" fill="#E8B341" stroke="#8A6A1A" stroke-width="3"/></g>
         <circle r="6" fill="#fff"/>
       </g></svg>
       <div class="small muted">Spin the yellow handle in circles. (Or tap the crank button fast.)</div>`;
@@ -93,16 +93,16 @@ export function damGame(el, cfg, done) {
   function draw(out, dem) {
     const ok = Math.abs(out - dem) <= dem * 0.12;
     scene.innerHTML = `<svg viewBox="0 0 320 150" style="width:100%">
-      <rect x="0" y="0" width="320" height="150" fill="#9FD8FF"/>
-      <rect x="0" y="${130 - level}" width="150" height="${level + 20}" fill="#2B7BD6"/>
-      <polygon points="150,20 175,20 195,150 150,150" fill="#A8A29E" stroke="#78716C" stroke-width="2"/>
-      <rect x="175" y="${118}" width="${8 + gate.value / 5}" height="10" fill="#2B7BD6"/>
-      <circle cx="215" cy="128" r="13" fill="#E5E7EB" stroke="#555" stroke-width="2"/><g transform="translate(215 128)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${gate.value > 2 ? (60 / gate.value).toFixed(2) : 999}s" repeatCount="indefinite"/><rect x="-11" y="-2" width="22" height="4" fill="#555"/><rect x="-2" y="-11" width="4" height="22" fill="#555"/></g></g>
-      <path d="M228 135 Q270 140 320 138 L320 150 L228 150Z" fill="#2B7BD6" opacity="${.3 + gate.value / 150}"/>
-      <text x="70" y="18" font-size="12" font-weight="800" fill="#123">Reservoir ${Math.round(level)}%</text>
-      <text x="300" y="30" text-anchor="end" font-size="22">${ok ? '🏙️' : '🌆'}</text>
-      <text x="300" y="50" text-anchor="end" font-size="11" font-weight="800" fill="${ok ? '#0A7A3B' : '#B3261E'}">${ok ? 'lights on.' : out < dem ? 'flickering.' : 'wasting water.'}</text>
-      <text x="240" y="98" font-size="11" font-weight="900" fill="#123">⏰ ${String(Math.floor(t / DUR * 24)).padStart(2, '0')}:00</text></svg>`;
+      <rect x="0" y="0" width="320" height="150" fill="#1A2227"/>
+      <rect x="0" y="${130 - level}" width="150" height="${level + 20}" fill="#2E6E9E"/>
+      <polygon points="150,20 175,20 195,150 150,150" fill="#6B7880" stroke="#4A5358" stroke-width="2"/>
+      <rect x="175" y="${118}" width="${8 + gate.value / 5}" height="10" fill="#2E6E9E"/>
+      <circle cx="215" cy="128" r="13" fill="#C9CFD3" stroke="#555" stroke-width="2"/><g transform="translate(215 128)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${gate.value > 2 ? (60 / gate.value).toFixed(2) : 999}s" repeatCount="indefinite"/><rect x="-11" y="-2" width="22" height="4" fill="#555"/><rect x="-2" y="-11" width="4" height="22" fill="#555"/></g></g>
+      <path d="M228 135 Q270 140 320 138 L320 150 L228 150Z" fill="#2E6E9E" opacity="${.3 + gate.value / 150}"/>
+      <text x="70" y="18" font-size="12" font-weight="800" fill="#DDE4E8">Reservoir ${Math.round(level)}%</text>
+      <g transform="translate(268 38)" stroke="#8C979E" stroke-width="1"><rect x="0" y="-22" width="9" height="22" fill="#262E32"/><rect x="10" y="-32" width="11" height="32" fill="#262E32"/><rect x="22" y="-16" width="9" height="16" fill="#262E32"/>${[[3, -18], [13, -27], [16, -20], [25, -11]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3" height="3" stroke="none" fill="${ok ? '#E8C46A' : '#3A464D'}"/>`).join('')}</g>
+      <text x="300" y="50" text-anchor="end" font-size="11" font-weight="800" fill="${ok ? '#6FD08C' : '#FF7A5C'}">${ok ? 'lights on.' : out < dem ? 'flickering.' : 'wasting water.'}</text>
+      <text x="240" y="98" font-size="11" font-weight="900" fill="#DDE4E8">${String(Math.floor(t / DUR * 24)).padStart(2, '0')}:00</text></svg>`;
     stats.innerHTML = '';
     stats.append(h('div', h('b', Math.round(out) + ' MW'), h('span', 'your output')), h('div', h('b', { style: { color: ok ? 'var(--green)' : 'var(--red)' } }, Math.round(dem) + ' MW'), h('span', 'city demand')), h('div', h('b', Math.round(good / Math.max(t, 0.01) * 100) + '%'), h('span', 'time matched')));
   }
@@ -206,12 +206,12 @@ export function solarGame(el, cfg, done) {
     function draw() {
       const eff = Math.max(0, Math.cos((tilt - 45) * Math.PI / 180)) * (shade ? 0.3 : 1) * (dust ? 0.85 : 1);
       const pct = Math.round(eff * 100);
-      pic.innerHTML = `<svg viewBox="0 0 320 170" style="width:100%"><rect width="320" height="170" fill="#BDE7FF"/><rect y="140" width="320" height="30" fill="#7BD66A"/>
-        <circle cx="290" cy="30" r="20" fill="#FFE45C"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${270 - i * 30}" y1="${50 + i * 20}" x2="${190 - i * 30}" y2="${120 + i * 10}" stroke="#FFE45C" stroke-width="3" stroke-dasharray="6 6" opacity=".7"/>`).join('')}
-        <g transform="translate(140 130) rotate(${-tilt})"><rect x="-55" y="-6" width="110" height="12" rx="2" fill="#1E3A8A" stroke="#93C5FD" stroke-width="2"/>${dust ? '<rect x="-55" y="-6" width="110" height="12" fill="#A0855B" opacity=".45"/>' : ''}</g>
+      pic.innerHTML = `<svg viewBox="0 0 320 170" style="width:100%"><rect width="320" height="170" fill="#1A2227"/><rect y="140" width="320" height="30" fill="#2A3236"/>
+        <circle cx="290" cy="30" r="20" fill="#E8B341"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${270 - i * 30}" y1="${50 + i * 20}" x2="${190 - i * 30}" y2="${120 + i * 10}" stroke="#E8B341" stroke-width="3" stroke-dasharray="6 6" opacity=".7"/>`).join('')}
+        <g transform="translate(140 130) rotate(${-tilt})"><rect x="-55" y="-6" width="110" height="12" rx="2" fill="#1F3550" stroke="#5B7FA6" stroke-width="2"/>${dust ? '<rect x="-55" y="-6" width="110" height="12" fill="#A0855B" opacity=".45"/>' : ''}</g>
         <line x1="140" y1="130" x2="140" y2="150" stroke="#555" stroke-width="5"/>
-        ${shade ? '<g><rect x="215" y="70" width="12" height="75" fill="#7A4E2D"/><circle cx="221" cy="62" r="42" fill="#2E8B57"/><circle cx="195" cy="80" r="28" fill="#3CA66B"/></g>' : '<rect x="215" y="115" width="12" height="30" fill="#7A4E2D"/>'}
-        <text x="10" y="20" font-size="13" font-weight="900" fill="#123">tilt ${tilt}°</text></svg>`;
+        ${shade ? '<g><rect x="215" y="70" width="12" height="75" fill="#5A4630"/><circle cx="221" cy="62" r="42" fill="#3E5A48"/><circle cx="195" cy="80" r="28" fill="#4A6A52"/></g>' : '<rect x="215" y="115" width="12" height="30" fill="#5A4630"/>'}
+        <text x="10" y="20" font-size="13" font-weight="900" fill="#DDE4E8">tilt ${tilt}°</text></svg>`;
       meter.querySelector('.mv').textContent = pct + '%';
       if (!won && pct >= 95) finish(false, WIN[R.k]);
       else if (!won) { msg.className = 'statusline info'; msg.textContent = pct < 50 ? 'Weak output. Keep adjusting.' : 'Getting warmer...'; }
@@ -312,8 +312,8 @@ export function storageGame(el, cfg, done) {
   }
   function draw() {
     const W = 300, bw = 40;
-    chart.innerHTML = `<svg viewBox="0 0 ${W + 20} 150" style="width:100%"><text x="6" y="14" font-size="11" fill="#CED3D6" font-weight="800">🟨 solar  🟪 demand  · price per unit</text>
-      ${slots.map((s, i) => { const x = 14 + i * 50; return `<rect x="${x}" y="${130 - s.dem * 11}" width="${bw / 2}" height="${s.dem * 11}" fill="#B6BFC4"/><rect x="${x + bw / 2}" y="${130 - s.solar * 11}" width="${bw / 2}" height="${s.solar * 11}" fill="#FFD23F"/><text x="${x + bw / 2}" y="145" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">${s.t}</text><text x="${x + bw / 2}" y="${124 - s.dem * 11}" text-anchor="middle" font-size="10" fill="${s.price > 100 ? '#FF5A6A' : '#4BE38A'}" font-weight="900">$${s.price}</text>`; }).join('')}</svg>`;
+    chart.innerHTML = `<svg viewBox="0 0 ${W + 20} 150" style="width:100%"><text x="6" y="14" font-size="11" fill="#CED3D6" font-weight="600"><tspan fill="#E8B341">■</tspan> solar  <tspan fill="#B6BFC4">■</tspan> demand  · price per MWh</text>
+      ${slots.map((s, i) => { const x = 14 + i * 50; return `<rect x="${x}" y="${130 - s.dem * 11}" width="${bw / 2}" height="${s.dem * 11}" fill="#B6BFC4"/><rect x="${x + bw / 2}" y="${130 - s.solar * 11}" width="${bw / 2}" height="${s.solar * 11}" fill="#E8B341"/><text x="${x + bw / 2}" y="145" text-anchor="middle" font-size="10" fill="#fff" font-weight="800">${s.t}</text><text x="${x + bw / 2}" y="${124 - s.dem * 11}" text-anchor="middle" font-size="10" fill="${s.price > 100 ? '#C0574A' : '#6FD08C'}" font-weight="900">$${s.price}</text>`; }).join('')}</svg>`;
     rows.innerHTML = '';
     slots.forEach((s, i) => rows.appendChild(h('button.li', { onclick: () => { if (won) return; plan[i] = plan[i] === 0 ? 1 : plan[i] === 1 ? -1 : 0; sfx('click'); draw(); } },
       h('span.le', ['⏸️', '🔌', '💰'][plan[i] === 0 ? 0 : plan[i] === 1 ? 1 : 2]), h('div.lx', h('b', s.t), h('span', `Price $${s.price} per unit`)),

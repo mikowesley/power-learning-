@@ -101,7 +101,7 @@ export function dailyScreen(view) {
     return;
   }
   const intro = h('div.stack',
-    h('div.card.center', h('div', { style: { fontSize: '4rem' } }, P.e), h('h2', P.title), h('span.pill.y', '⏳ Only available today'), h('p.muted', 'Solve it for +30 🪙 and +30 XP.')),
+    h('div.card.center', h('div', { style: { fontSize: '4rem' } }, P.e), h('h2', P.title), h('span.pill.y', '⏳ Only available today'), h('p.muted', 'Solve it for +30 coins and +30 XP.')),
     say('A fresh puzzle every day. Miss a day? No worries, there\'s always a new one tomorrow.', 'happy', 52),
     h('button.btn', { onclick: start }, 'Start today\'s puzzle →'));
   view.append(intro);
@@ -119,7 +119,7 @@ export function dailyScreen(view) {
       confetti(100); sfx('win');
       body.innerHTML = '';
       body.append(h('div.stack.fadein.center', { style: { marginTop: '6vh' } }, sparky('party', 100), h('h1', `${score}/${total}!`), h('p', 'Daily challenge complete'),
-        h('div.row', { style: { justifyContent: 'center' } }, h('span.pill.y', '+30 🪙'), h('span.pill.y', '+30 XP')), h('p.muted', 'Come back tomorrow for a brand-new one.'),
+        h('div.row', { style: { justifyContent: 'center' } }, h('span.pill.y', '+30 coins'), h('span.pill.y', '+30 XP')), h('p.muted', 'Come back tomorrow for a brand-new one.'),
         h('button.btn.green', { onclick: () => go('#/map') }, 'Done →')));
     };
     if (P.kind === 'sort') sortGame(body, P.sort, r => finish(r.score, r.total));

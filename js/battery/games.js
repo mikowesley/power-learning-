@@ -5,7 +5,7 @@ import { nextButton, helper, stepNext } from '../games/assist.js';
 
 // ---------- Level 20: build a cell, layer by layer ----------
 export const CELL_LAYERS = [
-  { k: 'cu', t: 'Copper foil', c: '#D9823B', why: 'Copper foil goes at the bottom: it collects electrons from the anode side.' },
+  { k: 'cu', t: 'Copper foil', c: '#C98A4A', why: 'Copper foil goes at the bottom: it collects electrons from the anode side.' },
   { k: 'an', t: 'Anode (graphite)', c: '#444A57', why: 'Graphite goes on the copper. It\'s where lithium ions park while charged.' },
   { k: 'sep', t: 'Separator', c: '#F2F2F2', why: 'The separator sits in the middle so the anode and cathode never touch.' },
   { k: 'ca', t: 'Cathode (metal oxide)', c: '#3DA5FF', why: 'The cathode holds the lithium when the battery is empty.' },
