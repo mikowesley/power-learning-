@@ -12,7 +12,7 @@ export function reviewScreen(view, mode) {
   const answered = Object.keys(S.srs).filter(id => QBANK[id]);
   view.append(
     h('h1', '🧠 Review'),
-    say(due.length ? `I saved <b>${due.length}</b> question${due.length > 1 ? 's' : ''} for you right before you\'d forget ${due.length > 1 ? 'them' : 'it'}. Quick refresh?` : answered.length ? 'Your memory is fresh right now. I\'ll bring questions back right before you\'d forget them.' : 'Finish a lesson and I\'ll bring its questions back at just the right time.', 'happy', 58),
+    say(due.length ? `<b>${due.length}</b> question${due.length > 1 ? 's are' : ' is'} due: spaced review brings each one back right before you'd forget it.` : answered.length ? 'Nothing due right now. Questions come back right before you\'d forget them.' : 'Finish a lesson and its questions will come back here at the right time.'),
     h('div', { style: { height: '14px' } }),
     h('div.stack',
       h('button.li', { onclick: () => due.length && go('#/review/smart'), style: due.length ? { borderColor: 'var(--yellow)' } : { opacity: .7 } },
